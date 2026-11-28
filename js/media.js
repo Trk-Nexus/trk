@@ -52,7 +52,7 @@ const MIME_BY_EXT = {
   mpg:"video/mpeg", mpeg:"video/mpeg", mpe:"video/mpeg", m2v:"video/mpeg", m2ts:"video/mp2t", ts:"video/mp2t",
   avi:"video/x-msvideo", ogv:"video/ogg", "3gp":"video/3gpp",
   m4a:"audio/mp4", m4b:"audio/mp4", mp3:"audio/mpeg", flac:"audio/flac", ogg:"audio/ogg", oga:"audio/ogg",
-  opus:"audio/ogg", wav:"audio/wav", aac:"audio/aac", mid:"audio/midi", midi:"audio/midi",
+  opus:"audio/ogg", wav:"audio/wav", aac:"audio/aac", mka:"audio/x-matroska", weba:"audio/webm", mid:"audio/midi", midi:"audio/midi",
 };
 function mimeHintFor(name) {
   const ext = String(name || "").split(".").pop().toLowerCase();

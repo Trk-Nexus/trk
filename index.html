@@ -36,7 +36,7 @@
 <meta name="theme-color" content="#07080d">
 <!-- 🏷 trk255：いまの版。設定の「🔄 アプリの更新」だけに出す（帯には出さない）。
      sw.js の CACHE と同じ番号にそろえる（tools と tests が見張ります）。 -->
-<meta name="trk-build" content="trk328">
+<meta name="trk-build" content="trk329">
 <!-- 🍎 iOS のホーム画面アプリ（standalone）として開くための指定。
      iOS 26 以降は manifest が無くても standalone で開きますが、古い iOS のために残します。 -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -210,7 +210,7 @@
                 <button id="libReconnectBtn" type="button" hidden></button>
                 <button id="libRescanBtn" type="button" hidden data-i18n="libRescan"></button>
                 <label class="fileBtn small">
-                  <input id="mediaFile" type="file" accept="video/*,audio/*,.mid,.midi,.mkv,.mpg,.mpeg,.mpe,.m2v,.m2ts" multiple hidden>
+                  <input id="mediaFile" type="file" accept="video/*,audio/*,.mid,.midi,.mkv,.mka,.weba,.m4b,.mpg,.mpeg,.mpe,.m2v,.m2ts" multiple hidden>
                   <span data-i18n="libAddFile"></span>
                 </label>
                 <!-- 🎬 動画を読み込む：最初のフレームまで確かめて「映像つき」として記録し、そのまま全画面で流す -->
@@ -1028,6 +1028,15 @@
                   <option value="2">2%</option>
                   <option value="5">5%</option>
                   <option value="10">10%</option>
+                </select>
+              </label>
+              <label class="field" id="videoMaxCloseGestureField">
+                <span data-i18n="videoMaxCloseGesture"></span>
+                <select id="videoMaxCloseGesture">
+                  <option value="down" data-i18n="videoGestureDown"></option>
+                  <option value="right" data-i18n="videoGestureRight"></option>
+                  <option value="both" data-i18n="videoGestureBoth"></option>
+                  <option value="none" data-i18n="videoGestureNone"></option>
                 </select>
               </label>
               <!-- 🎬 trk262：映像を見るときの操作パネルの出かた（🖥 全画面ビューアと ▶ メディアプレーヤー） -->

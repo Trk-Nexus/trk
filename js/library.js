@@ -7,7 +7,7 @@
    文章は i18n.js にあります。 */
 "use strict";
 
-const MEDIA_EXT = ["mp4", "m4a", "m4b", "mp3", "ogg", "oga", "opus", "wav", "webm", "flac", "aac", "mov", "mkv", "mpg", "mpeg", "mpe", "m2v", "m2ts", "mid", "midi"];   /* 🔖 m4b（オーディオブック）も曲として扱う（trk170）
+const MEDIA_EXT = ["mp4", "m4a", "m4b", "mp3", "ogg", "oga", "opus", "wav", "webm", "flac", "aac", "mov", "mkv", "mpg", "mpeg", "mpe", "m2v", "m2ts", "mka", "weba", "mid", "midi"];   /* 🔖 m4b（オーディオブック）も曲として扱う（trk170）
    🎞 trk195：.mkv（Matroska）と .mpg（MPEG-PS）を一覧・フォルダーの取り込みに加えた。
    ただし「取り込める＝再生できる」ではありません。中身のコーデックがブラウザーに無ければ再生は失敗するので、
    そのときは media.js が理由（例：MPEG-2 映像・AC3 音声）を出します。 */

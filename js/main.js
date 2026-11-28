@@ -451,6 +451,19 @@ core.$("videoMaxWheelStep").addEventListener("change", e => {
   core.settings.videoMaxWheelStep = [2, 5, 10].includes(v) ? v : 5;
   core.saveUserPrefs();
 });
+/* 全画面の上端から戻るジェスチャー。APK 側が独自に処理する場合はそちらを優先。 */
+function showVideoMaxCloseGesture() {
+  const modes = ["down", "right", "both", "none"];
+  core.$("videoMaxCloseGesture").value = modes.includes(core.settings.videoMaxCloseGesture) ? core.settings.videoMaxCloseGesture : "down";
+  /* APK は独自の設定を持つため、効かない Web 側の項目を二重表示しない。 */
+  core.$("videoMaxCloseGestureField").hidden = !!(window.TrkApkUx && typeof window.TrkApkUx.setSwipe === "function");
+}
+core.on("settings", showVideoMaxCloseGesture);
+core.on("videoPrefsReset", showVideoMaxCloseGesture);
+core.$("videoMaxCloseGesture").addEventListener("change", e => {
+  core.settings.videoMaxCloseGesture = ["down", "right", "both", "none"].includes(e.target.value) ? e.target.value : "down";
+  core.saveUserPrefs();
+});
 /* 🎬 trk262：映像を見るときの操作パネルの出かた（full／bottom／always／none。既定は full＝今までどおり） */
 function showVideoMaxChrome() {
   const sel = core.$("videoMaxChrome");
@@ -645,6 +658,7 @@ core.$("videoStyle").value = core.settings.videoStyle;
 core.$("videoZoom").value = core.settings.videoZoom;
 showVideoZoom();
 showVideoMaxWheelStep();
+showVideoMaxCloseGesture();
 showVideoMaxChrome();
 core.$("fxPower").value = core.settings.fxPower;
 core.$("gameFxMode").value = core.settings.gameFxMode;
