@@ -91,7 +91,7 @@ function plWishMediaMatches(wish, item) {
   const kind = item && item.video === true ? "video"
     : mime.startsWith("video/") ? "video" : mime.startsWith("audio/") ? "audio"
       : /\.(?:mp4|m4v|mov|webm|mkv|avi|ogv|3gp|mpg|mpeg|mpe|m2v|m2ts)$/.test(name) ? "video"
-        : /\.(?:mp3|m4a|aac|ogg|oga|opus|wav|flac|fla|aif|aiff|mid|midi)$/.test(name) ? "audio" : "";
+        : /\.(?:mp3|m4a|m4b|mka|weba|aac|ogg|oga|opus|wav|flac|fla|aif|aiff|mid|midi)$/.test(name) ? "audio" : "";
   return kind === want;
 }
 /* 曲プロフィールの照合メモは表示タイトルに混ぜず、メモ単独と「メモ - 曲名」の候補を足す。

@@ -283,7 +283,8 @@ const LITE_ENUM_VALUES = {
 const TRK_ENUM_VALUES = {
   trkTabName: ["full", "short", "icon"],
   chartGen: ["1", "2", "3", "4"], // 🎼 1・2は旧方式、3はAタイプ（従来）、4はBタイプ（既定。遊びの文法。js/chart-gen.js）
-  mediaKeepLimit: ["1g", "5g", "unlimited"] // 🎵 保存棚の上限（ブラウザー側の容量上限は別に適用）
+  mediaKeepLimit: ["1g", "5g", "unlimited"], // 🎵 保存棚の上限（ブラウザー側の容量上限は別に適用）
+  videoMaxCloseGesture: ["down", "right", "both", "none"]
 };
 /* ⚖ trk279・trk281：⚙ の「段」。**見せる量**を選ぶだけで、値は変えません（js/settings-level.js が読みます）。
    1＝シンプル／2＝スタンダード（既定）／3＝プロ／4＝マスター／5＝ウィザード
@@ -331,6 +332,7 @@ const settings = {
   /* 🎬 trk262：映像を見るときの操作パネルの出かた（full／bottom／always／none。既定は今までどおり full）。
      値の寄せ方は js/viewer-chrome.js が持ち、🖥 全画面ビューアと ▶ メディアプレーヤーが同じ設定を見る。 */
   videoMaxChrome: pick(prefs.videoMaxChrome, ["full", "bottom", "always", "none"], "full"),
+  videoMaxCloseGesture: pick(prefs.videoMaxCloseGesture, ["down", "right", "both", "none"], "down"),
   videoKeys: savedVideoKeys,
   castPolicy: pick(prefs.castPolicy, ["off", "antenna"], "off"),
   backgroundPolicy: pick(prefs.backgroundPolicy, ["off", "antenna", "corner"], prefs.castPolicy === "antenna" ? "antenna" : "off"),
@@ -770,7 +772,7 @@ function askFactoryReset(onYes, onNo) {
 }
 function resetVideoPrefs() {
   settings.videoStyle = "color";
-  settings.videoZoom = 1; settings.videoMaxWheelStep = 5; settings.videoMaxChrome = "full"; settings.mediaSubsPos = "bottom"; settings.mediaSubsSize = "normal"; settings.mediaPipKeep = true; settings.mediaPipHideStage = true; settings.videoKeys = VIDEO_KEY_DEFAULTS.slice(); settings.castPolicy = "off"; settings.backgroundPolicy = "off"; settings.fxAntenna = false; settings.fxAntennaShape = "rod"; settings.fxAntennaCustomOn = ""; settings.fxAntennaCustomOff = ""; settings.mediaLoopTrigger = "toggle"; settings.mediaWallTrigger = "toggle"; settings.mediaWallStyle = "midnight"; settings.mediaWallClock = true; settings.mediaWallStopsVideo = true; settings.mediaExitKey = "Escape"; settings.mediaExitConfirm = true; settings.mediaResumeRewind = 0; settings.mediaWakeLock = true; settings.mediaWave = true; settings.libProgress = "all"; settings.mediaLyricsOpen = false;
+  settings.videoZoom = 1; settings.videoMaxWheelStep = 5; settings.videoMaxChrome = "full"; settings.videoMaxCloseGesture = "down"; settings.mediaSubsPos = "bottom"; settings.mediaSubsSize = "normal"; settings.mediaPipKeep = true; settings.mediaPipHideStage = true; settings.videoKeys = VIDEO_KEY_DEFAULTS.slice(); settings.castPolicy = "off"; settings.backgroundPolicy = "off"; settings.fxAntenna = false; settings.fxAntennaShape = "rod"; settings.fxAntennaCustomOn = ""; settings.fxAntennaCustomOff = ""; settings.mediaLoopTrigger = "toggle"; settings.mediaWallTrigger = "toggle"; settings.mediaWallStyle = "midnight"; settings.mediaWallClock = true; settings.mediaWallStopsVideo = true; settings.mediaExitKey = "Escape"; settings.mediaExitConfirm = true; settings.mediaResumeRewind = 0; settings.mediaWakeLock = true; settings.mediaWave = true; settings.libProgress = "all"; settings.mediaLyricsOpen = false;
   settings.bgDim = 0; settings.bgBlur = 0;
   /* ✨ TRKエフェクト（リッチ映像。js/tv-rich.js）の記憶も一緒に戻す */
   settings.tvRichId = "portrait_natural"; settings.tvRichPrev = ""; settings.tvRichCat = "portrait"; settings.tvRichOpen = true;   /* 初期状態に戻す＝欄は開いておく */
@@ -789,6 +791,7 @@ function resetVideoPrefs() {
   settings.previewStartShow = false;   /* ⏱ trk213：開始位置ボタンも初期値（出さない）へ */
   if (typeof view !== "undefined" && view) { try { view.style.filter = videoFilter(); } catch(_) {} }
   if (typeof menuVideoTick === "function") { try { menuVideoTick(); } catch(_) {} }
+  emit("videoPrefsReset");
 }
 function resetAudioPrefs() {
   settings.musicVolume = 0.7; settings.musicVolumeRestore = 0.7; settings.seVolume = 0.28; settings.seEnabled = false; settings.bannerPause = false; settings.bannerSongBtns = true;
@@ -2516,7 +2519,7 @@ function closeSettings() { if (phase === "title") { showScreen("selectScreen"); 
       🪶 軽量化のように core.js で決め打ちできるものは LITE_ENUM_VALUES へ、
       🐔 タブ表示名のように UI 側の定数と対になるものは TRK_ENUM_VALUES へ寄せる（読み込み順に左右されない）。 */
 const SETTING_ENUM_KEYS = ["specStyle", "specTheme", "mmdMotionKind", "fxPreset",
-  "liteMode", "liteFps", "liteMascot", "liteScale", "liteLibRows", "trkTabName", "chartGen", "mediaKeepLimit", "midiSoundProfile", "midiMixProfile"];
+  "liteMode", "liteFps", "liteMascot", "liteScale", "liteLibRows", "trkTabName", "chartGen", "mediaKeepLimit", "videoMaxCloseGesture", "midiSoundProfile", "midiMixProfile"];
 /* Importで弾いた理由（対応が変わるので、表示では区別して出す） */
 const SKIP_WHY = { enum:"prefSkipWhyId", type:"prefSkipWhyType", unknown:"prefSkipWhyUnknown", failed:"prefSkipWhyType" };
 /* trk247：設定JSONから「この版が知っているキー」だけを選び出す純関数。

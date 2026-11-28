@@ -483,7 +483,47 @@ function clearZoomGesture() {
   zoomPointers.clear(); dragState = null; pinchState = null;
   if (stage) stage.classList.remove("panning");
 }
-/* 動画を描く位置（ズームとずらしを反映）。100%・ずらし無しなら従来と同じ中央。 */
+/* ---- 上端からのフリックで戻る（タッチだけ。操作ボタンやピンチは横取りしない） ---- */
+let closeSwipe = null;
+function closeGesture() {
+  /* APK が独自設定と処理を持つ間は二重処理せず、APK のオフ設定も尊重する。 */
+  if (window.TrkApkUx && typeof window.TrkApkUx.setSwipe === "function") return "none";
+  const mode = core.settings && core.settings.videoMaxCloseGesture;
+  return ["down", "right", "both", "none"].includes(mode) ? mode : "down";
+}
+function startCloseSwipe(e) {
+  if (!isOn || e.pointerType !== "touch") return;
+  if (closeSwipe || e.isPrimary === false || zoomPointers.size) { closeSwipe = null; return; }
+  /* 拡大中は上端でも移動を優先する。 */
+  if (!stage.contains(e.target) || zoomView.zoom > 1.0001 || closeGesture() === "none") return;
+  const rect = root.getBoundingClientRect();
+  const y = e.clientY - rect.top;
+  if (rect.height <= 0 || y < 0 || y > rect.height * .18) return;
+  closeSwipe = { id:e.pointerId, x:e.clientX, y:e.clientY, t:Date.now(), moved:false };
+}
+function moveCloseSwipe(e) {
+  if (!closeSwipe || e.pointerId !== closeSwipe.id) return;
+  const dx = e.clientX - closeSwipe.x, dy = e.clientY - closeSwipe.y;
+  /* 長押しシークが始まった後は、フリックとして扱わない。 */
+  if (!closeSwipe.moved && Math.hypot(dx, dy) > 24) {
+    if (Date.now() - closeSwipe.t >= 450) { closeSwipe = null; return; }
+    closeSwipe.moved = true;
+  }
+}
+function endCloseSwipe(e) {
+  if (!closeSwipe || e.pointerId !== closeSwipe.id) return;
+  const swipe = closeSwipe; closeSwipe = null;
+  if (!isOn || !swipe.moved || Date.now() - swipe.t > 900) return;
+  const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y, mode = closeGesture();
+  if (((mode === "down" || mode === "both") && dy >= 64 && dy >= Math.abs(dx) * 1.35) ||
+      ((mode === "right" || mode === "both") && dx >= 64 && dx >= Math.abs(dy) * 1.35)) {
+    suppressHoldClick = true;
+    closeMax();
+  }
+}
+function cancelCloseSwipe() { closeSwipe = null; }
+
+/* 動画を描く位置（ズームとずらしを反映）。100%・ずらし無しなら従来どおり中央。 */
 function zoomFrame(W, H) {
   if (!hasFrames()) return null;
   const size = containSize(videoAspectNow(), W / H);
@@ -616,6 +656,7 @@ function closeMax() {
   if (!isOn) return;
   isOn = false;
   stopHoldSeek();   /* ⏩ 長押しシークも止める（trk188） */
+  cancelCloseSwipe();
   clearZoomGesture();   /* 🔍 trk212：つまんで移動の途中でも後始末する */
   if (window.TrkFrameInterp) { try { window.TrkFrameInterp.detach("max"); } catch (_) {} }
   stopLoop();
@@ -685,6 +726,11 @@ function build() {
   document.body.append(root);
 
   ctx = canvas.getContext("2d");
+  root.addEventListener("pointerdown", startCloseSwipe, true);
+  addEventListener("pointermove", moveCloseSwipe);
+  addEventListener("pointerup", endCloseSwipe);
+  addEventListener("pointercancel", cancelCloseSwipe);
+  addEventListener("blur", cancelCloseSwipe);
   /* ⏩ 左右長押しシーク（trk188）。pointerdown でいきなり pointer capture は取らない：
      短タップの click target が stage になり「黒いところをクリックで閉じる」と衝突し得るため、
      window 側の pointerup / pointerleave で掃除する。
@@ -769,6 +815,7 @@ window.TrkVideoMax = Object.freeze({
   toggle: toggleMax,
   isOpen: () => isOn,
   chromeMode,
+  closeGesture,
   chromeBars: () => {
     const vc = vcApi();
     return vc ? vc.bars(chromeMode(), { touched: !root.classList.contains("idle"), revealing: momentarilyRevealing(), paused: !!videoEl.paused }) : null;

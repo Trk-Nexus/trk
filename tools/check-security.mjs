@@ -172,6 +172,9 @@ const occurrences = (text, re) => [...text.matchAll(re)];
       validate("trkTabName", "full") && validate("trkTabName", "short") && validate("trkTabName", "icon") &&
       !validate("trkTabName", "constructor") && !validate("trkTabName", "__proto__") && !validate("trkTabName", "") &&
       !validate("trkTabName", "icon ") && !validate("trkTabName", "bogus") &&
+      ["down", "right", "both", "none"].every(v => validate("videoMaxCloseGesture", v)) &&
+      !validate("videoMaxCloseGesture", "constructor") && !validate("videoMaxCloseGesture", "bogus") &&
+      /const SETTING_ENUM_KEYS = \[[\s\S]*?"videoMaxCloseGesture"[\s\S]*?\]/.test(core) &&
       /* 一覧そのものも3種類ちょうど（あとから値を足すと「表示名」が増える＝UIの選択肢とずれる） */
       JSON.stringify(TRK_ENUM_VALUES.trkTabName) === JSON.stringify(["full", "short", "icon"]);
   } catch (_) {}
