@@ -23,11 +23,11 @@
     "vendor:update": "node tools/vendor-cdn.mjs --source=npm"
   },
   "dependencies": {
-    "@capacitor/android": "8.5.2",
-    "@capacitor/core": "8.5.2"
+    "@capacitor/android": "8.6.3",
+    "@capacitor/core": "8.6.3"
   },
   "devDependencies": {
-    "@capacitor/cli": "8.5.2",
+    "@capacitor/cli": "8.6.3",
     "typescript": "7.0.2"
   }
 }

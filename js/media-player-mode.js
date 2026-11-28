@@ -1103,8 +1103,12 @@ async function playSong(it, fromStart = true) {
   disposeGapless();
   fadeInPending = crossfadeSeconds() > 0;   /* 🎧 頭の立ち上げは「曲が変わったとき」だけ（再開のたびには掛けない） */
   core.video.muted = false; core.video.volume = core.settings.musicVolume; setRate(mediaRate);
-  try { await core.video.play(); } catch (_) { showMediaStatus("mediaLoadFailed"); }
+  /* 形式非対応だけを次の曲へのスキップ対象にする。自動再生制限や中断は曲のせいではない。 */
+  let played = true;
+  try { await core.video.play(); }
+  catch (e) { showMediaStatus("mediaLoadFailed"); if (e && e.name === "NotSupportedError") played = false; }
   renderMedia(); updateMediaSession();
+  return played;
 }
 function playPause() {
   if (!core.videoReady) return;
@@ -1125,13 +1129,17 @@ async function stepMedia(dir) {
   for (let i = 0; i < tries; i++) {
     const it = nextMediaSong(dir);
     if (!it) { showMediaStatus("mediaNoSongs"); return; }
-    await playSong(it, true);
-    if (!mediaActive()) return;
-    if (core.currentSong !== it || core.videoReady) break;   /* 鳴った、または途中で別の曲が選ばれた */
+    const played = await playSong(it, true);
+    if (!mediaActive() || core.currentSong !== it) return;   /* 途中で別の曲が選ばれた */
+    if (core.videoReady && played !== false) break;
     skipped.push(it.title || it.base || "");
     if (i === tries - 1) { showMediaStatus("mediaLoadFailed"); return; }
   }
-  if (skipped.length) showMediaStatus("mediaSkippedUnplayable", { n: skipped.length, name: skipped[0] });
+  if (!skipped.length) return;
+  /* 状態行は次の renderMedia() で上書きされるので、トーストでも知らせる。 */
+  const vars = { n: skipped.length, name: skipped[0] };
+  showMediaStatus("mediaSkippedUnplayable", vars);
+  if (typeof showToast === "function") window.Trk.play.showToast(tr("mediaSkippedUnplayable", vars));
 }
 function seekBy(delta) {
   if (!core.videoReady || !Number.isFinite(core.video.duration)) return;
