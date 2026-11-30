@@ -10,7 +10,9 @@ function setup() {
   const timers = new Map();
   const video = { duration: 100, currentTime: 50 };
   const note = { hidden: true };
+  /* 🎛 trk330：プレイヤーの中では既定オフ（❓謎設定 videoMaxHoldSeek）。ここは「プレイヤーの外」＝今までどおり */
   const context = vm.createContext({ videoEl: video, document: { hidden: false }, isOn: true,
+    window: {}, core: { settings: {} },
     playedByUs: true, seekNode: note, pokeChrome() {},
     stage: { getBoundingClientRect: () => ({ left: 0, width: 300 }) },
     setTimeout(fn, ms) { timers.set(++next, { fn, ms }); return next; }, clearTimeout(id) { timers.delete(id); } });

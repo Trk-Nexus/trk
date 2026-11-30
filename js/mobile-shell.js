@@ -214,7 +214,12 @@
     next.addEventListener("click", () => { if (window.TrkFX) window.TrkFX.next(); syncEffects(); });
     off.addEventListener("click", () => { if (window.TrkFX) window.TrkFX.off(); syncEffects(); });
     videoSelect.addEventListener("change", () => { if (window.TrkTV) window.TrkTV.select(videoSelect.value); syncEffects(); });
-    playButton.addEventListener("click", () => { const button = document.querySelector("#mediaPlayerMode .mediaPlayBtn"); if (button) button.click(); });
+    /* 🎛 trk330：プレイヤーの外（通常のエフェクトタブ）では、プレイヤーのボタンを探さず共有の再生要素を動かす
+       （プレイヤーの窓は、開いていないとボタンが無い。ハンドラの登録にも頼らない）。 */
+    playButton.addEventListener("click", () => {
+      if (!isMediaOpen()) { toggleSharedPlayback(); syncEffects(); return; }
+      const button = document.querySelector("#mediaPlayerMode .mediaPlayBtn"); if (button) button.click();
+    });
     advanced.addEventListener("click", () => {
       if (isMediaOpen()) window.TrkMediaPlayer.close();
       mediaEffects = false; setView("effects"); sync();
@@ -253,8 +258,33 @@
     const card = document.querySelector("#selectScreen .card");
     if (card) card.scrollTop = 0;
   }
+  /* 🎛 trk330：プレイヤーの外で、共有の再生要素を再生／一時停止する（音は止めずに操作できる）。
+     ゲーム中（タイトル以外）は何もしない（判定と記録に触らない）。 */
+  function toggleSharedPlayback() {
+    const video = core.video;
+    if (!core.videoReady || !video || core.phase !== "title") return false;
+    try {
+      if (video.paused || video.ended) {
+        if (video.ended) video.currentTime = 0;
+        video.muted = false;
+        video.volume = core.settings.musicVolume;
+        Promise.resolve(video.play()).catch(() => {});
+      } else video.pause();
+      return true;
+    } catch (_) { return false; }
+  }
   function navigate(name) {
     const open = isMediaOpen();
+    /* 🎛 trk330：再生→エフェクトは、既定で「通常のエフェクトタブ」。
+       プレイヤーを閉じるが、再生・位置・速度・音量はそのまま（closeMedia の keepPlayback）。
+       ❓謎設定 playerExitEffects をオフにすると、従来の簡略画面（プレイヤーの中のエフェクト）。 */
+    if (name === "effects" && open && core.settings.playerExitEffects !== false) {
+      mediaEffects = false;
+      window.TrkMediaPlayer.close(true, true);
+      setView("effects");
+      sync();
+      return;
+    }
     if (name === "effects" && open) mediaEffects = true;
     else if (name === "player") {
       mediaEffects = false;
@@ -355,11 +385,20 @@
     const filter = tv && typeof tv.filter === "function" ? tv.filter() : "none";
     document.body.style.setProperty("--trk-video-filter", filter || "none");
     const open = isMediaOpen();
-    now.hidden = !open;
+    /* 🎛 trk330：通常のエフェクトタブにも、曲名と再生／一時停止を出す（effectsNow・既定オン）。
+       プレイヤーの中では今までどおり（簡略画面）。 */
+    const showNow = open || core.settings.effectsNow !== false;
+    now.hidden = !showNow;
     const title = document.querySelector("#mediaPlayerMode .mediaDisplayTitle");
-    nowName.textContent = core.currentSong && title ? title.textContent : text.noTrack;
+    const song = core.currentSong;
+    const meta = song && window.Trk.library && typeof window.Trk.library.songDisplayMeta === "function" ? window.Trk.library.songDisplayMeta(song) : null;
+    nowName.textContent = song
+      ? ((open && title && title.textContent) || (meta && meta.title) || song.title || core.baseName(core.mediaName) || "trk!")
+      : text.noTrack;
     playButton.textContent = core.video && !core.video.paused ? text.pause : text.play;
     playButton.disabled = !core.videoReady || !core.currentSong;
+    /* 🎛 trk330：プレイヤーの外でもボタンが何をするか言えるように（読み上げ名を状態で変える） */
+    playButton.setAttribute("aria-label", playButton.disabled ? text.noTrack : playButton.textContent);
   }
   function visibleModal() {
     return [...document.querySelectorAll('.plOverlay,[role="dialog"][aria-modal="true"]')].some(node => {
@@ -539,6 +578,10 @@
   }
   for (const event of ["language", "screen", "phase", "studyOpen", "studyClose"]) core.on(event, sync);
   for (const event of ["fxRack", "tvChange", "songSelected", "mediaReady", "songTags", "skin", "lite"]) core.on(event, syncEffects);
+  /* 🎛 trk330：設定（通常タブの曲名・再生ボタン）を変えたら、開き直さずに出し入れする */
+  core.on("options", syncEffects);
+  /* ⚠ プレイヤーを閉じたときの曲名・再生ボタンの向きは、既存の watchOverlay（overlay の開閉 → sync）が
+     受け持つ（sync が syncEffects を呼ぶ）。ここで二重に包まない。 */
   core.on("language", uiButtonSync);
   /* 🎛 置き場所の設定が変わったら、その場で動かす（開き直さない） */
   core.on("settings", () => { if (state.enabled) fxSync(); });

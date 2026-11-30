@@ -353,6 +353,17 @@ const settings = {
      （メディアプレイヤーへ入るときと同じで、曲が途切れない。エフェクトを触っても音が消えない）。
      オンにすると昔の動き＝閉じたときに止めて、プレビューの開始位置から鳴らし直す（不具合の再現用）。 */
   mediaReloadOnExit: prefs.mediaReloadOnExit === true,
+  /* 🎛 trk330：メディアプレイヤーの操作（🍎・🤖 の trk-apk 実機確認から上流へ）。
+     playerExitEffects … 再生タブ→エフェクトタブへの移動を「通常のエフェクトタブ」にするか（既定は true）。
+                          false は ❓謎設定で、従来の簡略画面（プレイヤーの中のエフェクト）へ戻す。
+     effectsNow … 通常のエフェクトタブに、曲名と再生／一時停止を出すか（既定は true）。
+     videoMaxHoldSeek … 全画面（プレイヤーの中）の左右長押しでシークするか（既定は false）。
+                        プレイヤー以外の全画面では今までどおり（この設定は見ません）。
+     ⚠ 画面（APK）の設定ではないので、端末の localStorage ではなく core.settings に持つ
+        （設定の書き出し・読み込み・全リセットに乗る）。 */
+  playerExitEffects: prefs.playerExitEffects !== false,
+  effectsNow: prefs.effectsNow !== false,
+  videoMaxHoldSeek: prefs.videoMaxHoldSeek === true,
   judgeOrdered: prefs.judgeOrdered === true, /* ❓謎設定：MANUALの判定を昔のやり方（時刻順・色違いは常にMISS）にする（既定はオフ＝js/judge-match.js の "smart"） */
   /* ❓謎設定：🧊フリーズ（凍結）の解除をワンタップにする（trk215）。既定はオフ＝🔒を3秒長押しで解除する。
      凍結は「守る」ための仕組みなので、一括で管理・解除したい人向けの暫定の抜け道として置く。 */
@@ -916,6 +927,7 @@ function resetAllPrefs() {
   settings.catchNitroBonus = true; settings.catchBlastNext = false; settings.mediaRepeat = "off"; settings.mediaShuffle = false; settings.mediaRate = 1; settings.mediaLoopTrigger = "toggle"; settings.videoKeys = VIDEO_KEY_DEFAULTS.slice(); settings.mediaResumeRewind = 0; settings.mediaWakeLock = true; settings.mediaWave = true; settings.libProgress = "all"; settings.mediaLyricsOpen = false;
   settings.judge = "standard"; settings.rate = 1; settings.shortMode = "off"; settings.shortMode = "off";
   settings.hidden = false; settings.sudden = false; settings.modMirror = false; settings.modRandom = false; settings.showMasterDiff = false; settings.escNoReturn = false; settings.judgeOrdered = false; settings.mediaReloadOnExit = false;
+  settings.playerExitEffects = true; settings.effectsNow = true; settings.videoMaxHoldSeek = false;   /* 🎛 trk330：プレイヤーの操作も工場出荷状態へ */
   settings.favQuickUnfreeze = false;   /* ⭐ trk215：凍結の解除は3秒長押しへ戻す */
   settings.favs = {}; settings.songFav = [];   /* ⭐ trk215：お気に入りのフォルダ（2軍〜ピン・凍結）も工場出荷状態へ */
   settings.mascot = "skin"; settings.vrmFrame = "full";

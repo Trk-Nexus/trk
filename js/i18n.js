@@ -55,6 +55,9 @@ const TEXT = {
     /* 🖥 trk222：拡大率・アイコンの大きさ・画面の形の固定・エフェクト欄の置き場所 */
     uiScaleLabel:"拡大率", uiScaleNormal:"100%（標準）", uiScaleHint:"PC型の画面（選曲・設定）と、下の再生バーを、まとめて大きく／小さくします。ステージははみ出さず、1枚に収まったままです。ゲーム中は100%で表示します（盤面が欠けないように）。スマホ型では、画面の並びはそのまま（画面の大きさに合わせます）で、下の再生バーだけが拡大します。",
     uiDensityLabel:"🧱 表示の密度", uiDensityAutoOption:"自動（窓の広さに合わせる）", uiDensityWindow:"窓が {w}×{h} なので、いまは「{level}」にしています。", uiDensityRoomy:"ゆったり（余白ひろめ）", uiDensityNormal:"ふつう", uiDensityCompact:"ぎゅっと（余白せまめ）", uiDensityDense:"ぎっしり（いちばん詰める）", uiDensityHint:"余白・行間・曲リストの高さ・一覧の列数を変えて、1画面に多く出します。文字の大きさは変えません。既定は 自動（窓が狭いほど詰め、広いほどゆったり）。「縮小は詰めて見せる」がオンの 75%・50% では、密度は拡大率から決まります（ぎゅっと・ぎっしり）。", uiScaleCompactLabel:"縮小（75%・50%）は「詰めて多く見せる」で行う", uiScaleCompactHint:"オン：75%・50% でも文字と全体の大きさは100%のまま、余白と行間を詰めて多く出します（PCで小さくするより読みやすい）。オフ：これまでどおり全体を小さく描きます。125%はどちらでも文字を大きくします。", uiDensityAuto:"いまは拡大率 {n}% から自動で決めています（下の選択は使いません）。", fixedIconSize:"アイコンの大きさを100%で固定する", fixedIconSizeHint:"オンにすると、拡大してもアイコン（絵文字）の大きさは変わりません。字だけを大きくしたいときに便利です。",
+    /* 🎛 trk330：通常のエフェクトタブの「いまの曲」と再生／一時停止（既定オン） */
+    effectsNow:"通常のエフェクトタブに、曲名と再生／一時停止を表示する",
+    effectsNowHint:"曲を選んでいる間は、エフェクトのタブのいちばん上に「いまの曲」と再生／一時停止のボタンを出します。プレイヤーを開いていなくても、その場で曲を止めたり続きから鳴らしたりできます（ゲーム中は出ません）。曲を選んでいないときはボタンを押せません。オフにすると、この行はプレイヤーの中だけに出ます。",
     fxInLibrary:"スマホ型で、エフェクトの欄をライブラリにも出す", fxInLibraryHint:"オフのときは、エフェクトの欄（音楽・映像・くわし・TRKアンプ・TRKエフェクト・MIX）をエフェクトのタブにまとめます。ライブラリのタブのまま触りたい人はオンにしてください。エフェクトのタブには、どちらでも同じ欄が出ます。",
     uiModeLock:"画面の形は、常に選んだものを使う", uiModeLockHint:"オフにすると、開くたびに端末へ合わせて選び直します（スマホならスマホ型、PCならPC型）。右上の 📱／🖥 は押すたびに PC ↔ スマホ を入れ替え、オンなら次に開いたときも同じ形で始まります。",
     playerBarSeekLock:"バーに触れても位置を移動しない", playerBarSeekLockHint:"オンにすると、下の再生バーの線（再生位置）に触っても、曲の位置が動かなくなります。誤って触れてしまい、頭へ飛ぶのを防ぎたいときにどうぞ。オフ（既定）なら、バーの線を押す・なぞると、その位置へ移動します（ライブラリの試聴中でも動かせます）。",
@@ -345,6 +348,9 @@ const TEXT = {
     layoutClassic:"横スクロール", layoutVertical:"縦・左レーン", layoutCenter:"縦・中央レーン", layoutCommentary:"解説動画風",
     videoStyle:"背景映像", videoZoom:"背景映像の拡大・縮小", videoMaxWheelStep:"全画面の拡大・縮小（ホイール1回）",
     videoMaxCloseGesture:"全画面を閉じる（上端からスワイプ）", videoGestureDown:"下へ", videoGestureRight:"右へ", videoGestureBoth:"下または右へ", videoGestureNone:"使わない",
+    /* 🎛 trk330：プレイヤーの中の全画面の、左右長押し（巻き戻し／早送り）。既定オフ */
+    videoMaxHoldSeek:"プレイヤーの全画面で、左右の長押しによる巻き戻し・早送りを使う",
+    videoMaxHoldSeekHint:"既定（チェックなし）では、メディアプレイヤーの中の全画面で左右を長押ししても位置は動きません（指を置いたまま触れてしまう誤操作を防ぐため）。オンにすると、全画面映像の左半分を長押しで巻き戻し、右半分で早送りできます。押したままにすると加速し、指を離す・画面を離れる・画面が隠れると止まります。長く続いたときは約15秒で止まります。プレイヤーの外の全画面（TVドック）は、この設定に関係なく今までどおりです。",
     videoMaxChrome:"映像の操作パネル", videoChromeFull:"触れると上下に出す（今までどおり）", videoChromeBottom:"触れると下だけ出す", videoChromeAlways:"下のバーを常に出す", videoChromeNone:"何も出さない（映像だけ）",
     videoChromeHint:"🖥 全画面と ▶ メディアプレーヤーの映像に効きます。暗くする膜は出しません。「何も出さない」でも ESC・映像の外のクリック・画面の端（上下24px）に触れると、3秒だけ操作を出せます。", videoSkin:"スキン標準", videoColor:"オリジナル（カラー）", videoMono:"モノクロ", videoDim:"暗め", videoOff:"非表示",
     scrollSpeed:"スクロール速度", fxPower:"ヒットエフェクトの強さ", gameFxMode:"プレイ中の追加演出", gameFxFull:"全部見せる", gameFxSoft:"控えめ", gameFxOff:"追加演出オフ", gameFxHint:"音声エフェクターとは別の、画面・揺れ・光の演出だけを調整します。", hideUI:"プレイ中のドン／カッ文字を隠す",
@@ -666,6 +672,9 @@ tfHeading:"🔤 題字の書体（導入する書体）", tfLabel:"題字に使�
     /* 🖥 trk222: zoom, icon size, locking the layout, where the effect panels live */
     uiScaleLabel:"Zoom", uiScaleNormal:"100% (standard)", uiScaleHint:"Makes the PC layout (song screen, settings) and the bottom player bar larger or smaller together. Everything still fits on one screen — nothing gets cut off. During play it stays at 100% so the lanes are never clipped. On the phone layout the screen still fits itself to the display and only the bottom player bar grows.",
     uiDensityLabel:"🧱 Density", uiDensityAutoOption:"Automatic (fit the window)", uiDensityWindow:"The window is {w}×{h}, so it is set to “{level}” right now.", uiDensityRoomy:"Roomy", uiDensityNormal:"Normal", uiDensityCompact:"Compact", uiDensityDense:"Dense", uiDensityHint:"Spacing, list height and columns — the text size stays the same. Automatic (the default) packs tighter in a small window and breathes in a big one. While “compact on shrink” is on, the 75% / 50% zoom picks the density for you (compact / dense).", uiScaleCompactLabel:"On shrink (75% / 50%), pack tighter instead", uiScaleCompactHint:"On: at 75% / 50% the text stays at 100% and only the spacing tightens, so more fits (easier to read on a desktop than making everything smaller). Off: shrinks the whole stage as before. 125% always enlarges the text.", uiDensityAuto:"Zoom is {n}% — density is automatic (the selector below is ignored).", fixedIconSize:"Keep icons at 100%", fixedIconSizeHint:"When on, icons (emoji) stay the same size while the text grows. Useful when you only want bigger text.",
+    /* 🎛 trk330：now playing row on the normal Effects tab (on by default) */
+    effectsNow:"Show the track name and play / pause on the normal Effects tab",
+    effectsNowHint:"While a track is picked, the Effects tab shows “now playing” with a play / pause button at the top. You can stop the song or resume where it was without opening the player (it is hidden while a game is running). The button is disabled until a track is ready. Turn this off to show the row only inside the player.",
     fxInLibrary:"On the phone layout, also show the effect panels in Library", fxInLibraryHint:"When off, the effect panels (audio, video, advanced, TRK amp, TRK effects, MIX) are gathered in the Effects tab. Turn this on if you would rather tweak them while staying in the Library tab. Either way, the Effects tab always shows the same panels.",
     uiModeLock:"Always use the layout you chose", uiModeLockHint:"When off, trk! picks the layout again on every launch (phone layout on a phone, desktop on a PC). The 📱／🖥 button at the top right swaps PC ↔ Phone; when this is on, the next launch starts in the same layout.",
     playerBarSeekLock:"Touching the bar never moves the position", playerBarSeekLockHint:"When on, touching the position line on the bottom player bar no longer moves the song. Useful if you keep skipping to the start by accident. When off (default), pressing or dragging the line jumps to that position — even while a song is previewing in the library.",
@@ -956,6 +965,9 @@ tfHeading:"🔤 題字の書体（導入する書体）", tfLabel:"題字に使�
     layoutClassic:"Horizontal", layoutVertical:"Vertical · left", layoutCenter:"Vertical · center", layoutCommentary:"Commentary",
     videoStyle:"Background video", videoZoom:"Background video zoom", videoMaxWheelStep:"Full-screen zoom (per wheel notch)",
     videoMaxCloseGesture:"Close full-screen (swipe from top)", videoGestureDown:"Down", videoGestureRight:"Right", videoGestureBoth:"Down or right", videoGestureNone:"Off",
+    /* 🎛 trk330：full-screen hold-to-seek inside the player (off by default) */
+    videoMaxHoldSeek:"In the player, hold the left or right side of the full screen to seek",
+    videoMaxHoldSeekHint:"By default (unchecked) holding the left or right side of the full-screen video inside the media player does not move the position, so a resting thumb cannot skip by accident. Turn this on to hold the left half to rewind and the right half to fast-forward. Holding accelerates; releasing, leaving the screen or hiding the window stops it, and it stops after about 15 seconds either way. Full-screen video outside the player (the TV dock) keeps working as before whatever this setting says.",
     videoMaxChrome:"Video controls", videoChromeFull:"Show top and bottom on touch (as before)", videoChromeBottom:"Show only the bottom bar on touch", videoChromeAlways:"Always show the bottom bar", videoChromeNone:"Show nothing (video only)",
     videoChromeHint:"Applies to the full-screen viewer and the video in the media player. No dimming overlay is added. Even with “Show nothing”, ESC, clicking outside the video, or touching the top/bottom 24 px edge shows the controls for 3 seconds.", videoSkin:"Skin default", videoColor:"Original color", videoMono:"Monochrome", videoDim:"Dimmed", videoOff:"Off",
     scrollSpeed:"Scroll speed", fxPower:"Hit effect intensity", gameFxMode:"Extra gameplay effects", gameFxFull:"Full", gameFxSoft:"Soft", gameFxOff:"Extra effects off", gameFxHint:"Controls visual hits, sway and glow only. Sound effects are separate.", hideUI:"Hide Don/Ka text during play",
@@ -1334,6 +1346,9 @@ tfHeading:"🔤 Title font (import a font file)", tfLabel:"Font for the title", 
     uiScaleCompactHint:"开启：75%／50% 时文字与整体大小保持 100%，只收紧余白与行距以显示更多内容（在电脑上比整体缩小更好读）。关闭：与以往相同，把整个画面缩小。125% 两种情况下都会放大文字。",
     uiDensityAuto:"目前由缩放比例 {n}% 自动决定（下方选择不会生效）。",
     fixedIconSize:"图标大小固定为 100%", fixedIconSizeHint:"开启后，即使放大，图标（表情符号）的大小也不变。只想放大文字时很方便。",
+    /* 🎛 trk330：now playing row on the normal Effects tab (on by default) */
+    effectsNow:"在普通的效果标签页显示曲名和播放／暂停",
+    effectsNowHint:"选中曲目后，效果标签页顶部会显示“正在播放”和播放／暂停按钮。即使不打开播放器，也可以在这里停止歌曲或从原位置继续（游戏中不显示）。未选择曲目时按钮不可用。关闭后，这一行只在播放器内显示。",
     fxInLibrary:"手机版时，在媒体库中也显示效果栏", fxInLibraryHint:"关闭时，效果栏（音乐、映像、详细、TRK 放大器、TRK 特效、MIX）会集中到「音效」标签页。若想留在媒体库标签页操作，请开启。无论哪种，音效标签页都会显示同样的栏。",
     uiModeLock:"始终使用所选的画面布局", uiModeLockHint:"关闭时，每次打开都会按设备重新选择（手机用手机版，电脑用电脑版）。右上角的 📱／🖥 按一次即可在电脑 ↔ 手机之间切换；开启时，下次打开也会沿用相同的布局。",
     playerBarSeekLock:"触摸播放条也不移动播放位置", playerBarSeekLockHint:"开启后，触摸底部播放条上的进度线不会改变歌曲位置。适合不小心碰到就跳回开头的情况。关闭（默认）时，按住或拖动进度线就会跳到该位置——在媒体库试听时也可以拖动。",
@@ -1623,6 +1638,9 @@ tfHeading:"🔤 Title font (import a font file)", tfLabel:"Font for the title", 
     layoutClassic:"横向", layoutVertical:"纵向·左侧", layoutCenter:"纵向·居中", layoutCommentary:"解说视频风",
     videoStyle:"背景视频", videoZoom:"背景视频缩放", videoMaxWheelStep:"全屏缩放（滚轮1格）",
     videoMaxCloseGesture:"关闭全屏（从顶部滑动）", videoGestureDown:"向下", videoGestureRight:"向右", videoGestureBoth:"向下或向右", videoGestureNone:"关闭",
+    /* 🎛 trk330：full-screen hold-to-seek inside the player (off by default) */
+    videoMaxHoldSeek:"在播放器的全屏中，长按左右两侧快退／快进",
+    videoMaxHoldSeekHint:"默认（不勾选）时，在媒体播放器的全屏中长按左右两侧不会移动位置（避免手指停留时误操作）。开启后，长按全屏画面的左半部分可快退、右半部分可快进。按住会逐渐加速；松开、离开画面或窗口被隐藏时停止，最长约 15 秒也会停止。播放器之外的全屏（TV 底座）不受此设置影响，仍与以前一样。",
     videoMaxChrome:"视频操作面板", videoChromeFull:"触摸时显示上下（和以前一样）", videoChromeBottom:"触摸时只显示下方", videoChromeAlways:"始终显示下方", videoChromeNone:"什么都不显示（只有视频）",
     videoChromeHint:"作用于全屏显示和媒体播放器中的视频。不会加暗色遮罩。即使选择“什么都不显示”，按 ESC、点击视频外，或触摸屏幕上下 24px 的边缘，也会显示 3 秒的操作面板。", videoSkin:"皮肤默认", videoColor:"原色", videoMono:"黑白", videoDim:"调暗", videoOff:"隐藏",
     scrollSpeed:"滚动速度", fxPower:"打击特效强度", gameFxMode:"游戏额外演出", gameFxFull:"完整", gameFxSoft:"柔和", gameFxOff:"关闭额外演出", gameFxHint:"只调整打击画面、摇摆和光效；声音效果器另行设置。", hideUI:"游戏中隐藏Don/Ka文字",
@@ -1994,6 +2012,9 @@ typoLabel:"🔤 字体搭配", typoOff:"不使用（保持皮肤字体）", typo
     /* 🖥 trk222: 확대율, 아이콘 크기, 화면 형태 고정, 이펙트栏 위치 */
     uiScaleLabel:"확대율", uiScaleNormal:"100%(표준)", uiScaleHint:"PC형 화면(곡 선택・설정)과 아래쪽 재생 바를 함께 크게/작게 합니다. 화면은 한 장에 그대로 담겨 잘리지 않습니다. 플레이 중에는 100%로 표시합니다(레인이 잘리지 않도록). 휴대폰형은 화면 배치가 그대로이며(화면 크기에 맞춤), 아래쪽 재생 바만 확대됩니다.",
     uiDensityLabel:"🧱 표시 밀도", uiDensityAutoOption:"자동(창 크기에 맞춤)", uiDensityWindow:"창 크기가 {w}×{h}라서 지금은 \"{level}\"로 표시합니다.", uiDensityRoomy:"여유", uiDensityNormal:"보통", uiDensityCompact:"빽빽", uiDensityDense:"밀집", uiDensityHint:"여백·행간·목록 높이·열 수를 바꿔 한 화면에 더 많이 표시합니다. 글자 크기는 그대로입니다. 기본값은 자동(창이 좁으면 빽빽하게, 넓으면 여유롭게)입니다. “축소 시 조밀하게”가 켜져 있으면 75%·50%에서 확대율이 밀도 단계를 정합니다(빽빽·밀집).", uiScaleCompactLabel:"축소(75%·50%) 시 조밀하게 표시", uiScaleCompactHint:"켜면 75%·50%에서도 글자와 전체 크기는 100%로 두고 여백·행간만 조여 더 많이 보입니다(바탕화면에서 전체를 작게 하는 것보다 읽기 쉽습니다). 끄면 이전처럼 전체가 작아집니다. 125%는 어느 쪽이든 글자를 크게 합니다.", uiDensityAuto:"확대율 {n}%에서 자동으로 정해집니다(아래 선택은 쓰이지 않습니다).", fixedIconSize:"아이콘 크기를 100%로 고정", fixedIconSizeHint:"켜면 확대해도 아이콘(이모지) 크기는 그대로입니다. 글자만 크게 하고 싶을 때 편리합니다.",
+    /* 🎛 trk330：now playing row on the normal Effects tab (on by default) */
+    effectsNow:"일반 효과 탭에 곡 이름과 재생／일시정지를 표시",
+    effectsNowHint:"곡을 고른 동안 효과 탭 맨 위에 “지금 재생 중”과 재생／일시정지 버튼을 표시합니다. 플레이어를 열지 않아도 그 자리에서 곡을 멈추거나 이어서 재생할 수 있습니다(게임 중에는 표시하지 않습니다). 곡을 고르지 않으면 버튼을 누를 수 없습니다. 끄면 이 줄은 플레이어 안에서만 표시됩니다.",
     fxInLibrary:"휴대폰형에서 이펙트栏을 라이브러리에도 표시", fxInLibraryHint:"끄면 이펙트栏(음악·영상·상세·TRK 앰프·TRK 이펙트·MIX)을 효과 탭에 모읍니다. 라이브러리 탭에 머문 채 만지고 싶다면 켜세요. 효과 탭에는 어느 쪽이든 같은 栏이 나옵니다.",
     uiModeLock:"화면 형태는 항상 선택한 것을 사용", uiModeLockHint:"끄면 열 때마다 기기에 맞춰 다시 고릅니다(휴대폰은 휴대폰형, PC는 PC형). 오른쪽 위의 📱／🖥 는 누를 때마다 PC ↔ 휴대폰을 바꾸며, 켜져 있으면 다음에 열 때도 같은 형태로 시작합니다.",
     playerBarSeekLock:"바를 만져도 재생 위치를 이동하지 않음", playerBarSeekLockHint:"켜면 아래쪽 재생 바의 위치선을 만져도 곡의 위치가 바뀌지 않습니다. 실수로 눌러 처음으로 돌아가는 것을 막고 싶을 때 사용하세요. 끄면(기본) 바의 선을 누르거나 끌면 그 위치로 이동합니다(라이브러리 미리듣기 중에도 이동할 수 있습니다).",
@@ -2283,6 +2304,9 @@ typoLabel:"🔤 字体搭配", typoOff:"不使用（保持皮肤字体）", typo
     layoutClassic:"가로", layoutVertical:"세로 · 왼쪽", layoutCenter:"세로 · 중앙", layoutCommentary:"해설 영상풍",
     videoStyle:"배경 영상", videoZoom:"배경 영상 확대·축소", videoMaxWheelStep:"전체 화면 확대·축소 (휠 1회)",
     videoMaxCloseGesture:"전체 화면 닫기 (위쪽에서 스와이프)", videoGestureDown:"아래로", videoGestureRight:"오른쪽으로", videoGestureBoth:"아래 또는 오른쪽", videoGestureNone:"사용 안 함",
+    /* 🎛 trk330：full-screen hold-to-seek inside the player (off by default) */
+    videoMaxHoldSeek:"플레이어 전체 화면에서 좌우를 길게 눌러 되감기／빨리 감기",
+    videoMaxHoldSeekHint:"기본값(체크 해제)에서는 미디어 플레이어의 전체 화면에서 좌우를 길게 눌러도 위치가 움직이지 않습니다(손가락이 머물 때의 실수를 막기 위해서입니다). 켜면 전체 화면의 왼쪽 절반을 길게 눌러 되감기, 오른쪽 절반을 길게 눌러 빨리 감기를 할 수 있습니다. 누르고 있으면 점점 빨라지고, 손을 떼거나 화면을 벗어나거나 창이 숨겨지면 멈추며, 길어져도 약 15초에서 멈춥니다. 플레이어 바깥의 전체 화면(TV 도크)은 이 설정과 관계없이 지금까지와 같습니다.",
     videoMaxChrome:"영상 조작 패널", videoChromeFull:"터치하면 위아래 표시 (지금까지와 같음)", videoChromeBottom:"터치하면 아래만 표시", videoChromeAlways:"아래 막대를 항상 표시", videoChromeNone:"아무것도 표시하지 않음 (영상만)",
     videoChromeHint:"전체 화면과 미디어 플레이어의 영상에 적용됩니다. 어둡게 하는 막은 넣지 않습니다. \"아무것도 표시하지 않음\"이어도 ESC, 영상 바깥 클릭, 화면 위·아래 24px 가장자리를 터치하면 3초 동안 조작을 표시합니다.", videoSkin:"스킨 기본", videoColor:"원본 컬러", videoMono:"흑백", videoDim:"어둡게", videoOff:"숨기기",
     scrollSpeed:"스크롤 속도", fxPower:"히트 이펙트 강도", gameFxMode:"플레이 추가 연출", gameFxFull:"전체", gameFxSoft:"약하게", gameFxOff:"추가 연출 끄기", gameFxHint:"타격 화면·흔들림·빛만 조절합니다. 사운드 이펙트는 별도입니다.", hideUI:"플레이 중 Don/Ka 글자 숨기기",

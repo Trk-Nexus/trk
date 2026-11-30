@@ -82,7 +82,7 @@ describe("trk263：配線（本文の目印）", () => {
     assert.ok(src.includes("const keepPip = pipExitPlan({"));
     assert.ok(src.includes("keep: core.settings.mediaPipKeep !== false"));
     assert.ok(src.includes("close: restore === true"));
-    assert.ok(src.includes('if (keepPip) exitPlan = "keep";'), "残すときは再生を続ける");
+    assert.ok(src.includes('if (keepPip || keepPlayback) exitPlan = "keep";'), "残すときは再生を続ける（trk330：再生 → エフェクトの移動でも止めない）");
     assert.ok(src.includes("if (exitPlan !== \"keep\") core.video.pause();"));
     assert.ok(src.includes("exitPlan === \"keep\" && !keepPip"), "画中画の間は音量を下げない");
   });

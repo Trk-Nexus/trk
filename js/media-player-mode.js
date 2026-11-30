@@ -1110,6 +1110,58 @@ async function playSong(it, fromStart = true) {
   renderMedia(); updateMediaSession();
   return played;
 }
+/* ============ 🎧 trk330：イヤホン・ロック画面の「再生／一時停止」を 1 か所で受ける ============
+   Android（trk-apk）で「押しても再開できない画面がある」と分かったので、上流でも受け口を 1 つにする。
+   ・1 回の押下で 1 回だけ切り替える。押しっぱなしの繰り返し・離したとき（keyup）は何もしない
+     ＝ブラウザは play／pause（または toggle）を 1 回だけ渡すので、ここでは「いまの状態」を見て決める。
+   ・画面ごとの登録（fx-dock＝タイトル画面用、ここ＝プレイヤー用）に頼らず、どの画面でも
+     共有の再生要素（core.video）を直接動かす。ハンドラが未登録でも止まらない。
+   ・画面のフォーカスで予約された「再開」（audio-keep の自動再開）があれば取り消してから切り替える
+     ＝押したのに勝手に鳴り出す、を防ぐ。
+   ・🎮 遊んでいる最中は、これまでどおりプレイの再開／一時停止を通す（記録のため）。
+   ・ダブルタップの「次へ／前へ」は奪わない（ここでは nexttrack／previoustrack を触らない）。 */
+const DISPATCH_ACTIONS = ["toggle", "play", "pause"];
+function dispatchPlan(action, state) {
+  const s = state || {};
+  if (!s.ready) return "none";                                  /* 再生できる曲がない */
+  if (s.phase === "playing") return "pauseGame";                /* 遊んでいる最中はプレイ側へ */
+  if (s.phase === "paused") return action === "pause" ? "none" : "resumeGame";
+  const playing = !!s.playing && !s.ended;
+  if (action === "play") return playing ? "none" : "play";
+  if (action === "pause") return playing ? "pause" : "none";
+  return playing ? "pause" : "play";                            /* toggle：1 回の押下で 1 回だけ */
+}
+function mediaDispatch(action) {
+  const act = DISPATCH_ACTIONS.includes(action) ? action : "toggle";
+  if (!core.videoReady || !core.video || typeof core.video.play !== "function") return "none";
+  const state = { ready:!!core.videoReady, phase:core.phase, playing:!core.video.paused, ended:!!core.video.ended };
+  const plan = dispatchPlan(act, state);
+  if (plan === "none") return plan;
+  window.Trk.audioKeep && typeof window.Trk.audioKeep.cancel === "function" && window.Trk.audioKeep.cancel();
+  try {
+    if (plan === "pauseGame") window.Trk.play.pauseGame();
+    else if (plan === "resumeGame") window.Trk.play.resumeGame();
+    else if (plan === "pause") core.video.pause();
+    else {
+      if (core.video.ended) { try { core.video.currentTime = 0; } catch (_) {} }
+      core.video.muted = false; core.video.volume = core.settings.musicVolume;
+      wakeAudioContexts();
+      const p = core.video.play();
+      if (p && typeof p.catch === "function") p.catch(() => {});
+    }
+  } catch (_) {}
+  return plan;
+}
+function wakeAudioContexts() {
+  try {
+    const ac = window.Trk.media && window.Trk.media.audioCtx;
+    if (ac && ac.state === "suspended" && typeof ac.resume === "function") ac.resume().catch(() => {});
+  } catch (_) {}
+  try { const fx = window.TrkFX; if (fx && typeof fx.wake === "function") fx.wake(false); } catch (_) {}
+  try { if (typeof wakeAudio === "function") wakeAudio(); } catch (_) {}
+}
+window.TrkMediaDispatch = action => mediaDispatch(action);
+
 function playPause() {
   if (!core.videoReady) return;
   if (reverseActive || reverseLoading) { stopReverse(true, false); renderMedia(); return; }
@@ -1246,8 +1298,9 @@ async function sessionSong(dir) {
 function installMediaSession() {
   const ms = navigator.mediaSession; if (!ms) return;
   const act = (name, fn) => { try { ms.setActionHandler(name, fn); } catch (_) {} };
-  act("play", () => mediaActive() ? playPause() : (core.phase === "paused" ? window.Trk.play.resumeGame() : core.video.play().catch(() => {})));
-  act("pause", () => mediaActive() ? playPause() : (core.phase === "playing" ? window.Trk.play.pauseGame() : core.video.pause()));
+  /* 🎧 trk330：プレイヤーの中も外も、同じ受け口で切り替える（画面のハンドラ登録に頼らない） */
+  act("play", () => { window.TrkMediaDispatch("play"); if (mediaActive()) renderMedia(); });
+  act("pause", () => { window.TrkMediaDispatch("pause"); if (mediaActive()) renderMedia(); });
   act("previoustrack", () => mediaActive() ? stepMedia(-1) : sessionSong(-1));
   act("nexttrack", () => mediaActive() ? stepMedia(1) : sessionSong(1));
   act("seekbackward", d => seekBy(-(d && d.seekOffset || 10)));
@@ -2097,7 +2150,9 @@ function mediaExitPlan(st) {
   if (st.reloadOnExit === true) return "reload";    /* ❓謎設定（不具合の再現） */
   return st.previewEnabled === true ? "keep" : "pause";   /* プレビューがオフならタイトルでは鳴らさない */
 }
-function closeMedia(restore = true) {
+/* 🎛 trk330：keepPlayback＝再生を保ったまま閉じる（再生→エフェクトの移動で使う）。
+   速度・位置・音量・再生の有無はそのまま。プレイヤー画面固有のスリープ・区間ループ・逆再生だけは解除する。 */
+function closeMedia(restore = true, keepPlayback = false) {
   if (!mediaOpen) return;
   if (window.TrkVideoMax && window.TrkVideoMax.isOpen()) window.TrkVideoMax.close();   /* 🖥 全画面表示も一緒に閉じる */
   /* 📌 画中画（trk164 → trk263）：設定がオンなら、手で閉じたときは小窓を残す。
@@ -2119,7 +2174,11 @@ function closeMedia(restore = true) {
   clearTimeout(mediaChromeTimer); mediaChromeTimer = 0;   /* 🎬 trk262：隠すタイマーも止める */
   if (dialog) dialog.classList.remove("mediaChromeIdle");
   clearInterval(loopTimer); loopTimer = 0; stopReverse(false, true); clearMediaLoop(true);
-  saveMediaPosition(); core.video.playbackRate = 1;
+  if (!keepPlayback) saveMediaPosition();   /* 🎛 trk330：移動では「続きの位置」を書かない（閉じた所＝エフェクトで鳴っている位置とずれるため） */
+  if (!keepPlayback) core.video.playbackRate = 1;
+  /* 🎛 trk330：移動では、この 1 回だけタイトル画面の自動停止（stopPreview）を止める。
+     音を止めずにエフェクトを触れるようにするため。印は成功しても失敗しても必ず外す。 */
+  if (keepPlayback) window._trkKeepTitlePlayback = true;
   /* 🚪 抜け方（trk206）。既定は「そのまま流す」＝プレイヤーで聴いていた曲が曲リストでも途切れない */
   let exitPlan = mediaExitPlan({
     close: restore === true, phase: core.phase,
@@ -2127,7 +2186,7 @@ function closeMedia(restore = true) {
     previewEnabled: core.settings.previewEnabled === true,
   });
   /* 📌 trk263：画中画を残すときは止めない（止めると小窓が止まった絵になる） */
-  if (keepPip) exitPlan = "keep";
+  if (keepPip || keepPlayback) exitPlan = "keep";   /* 🎛 trk330：移動では止めない（設定より優先） */
   if (exitPlan !== "keep") core.video.pause();
   updateWakeLock();   /* 🔆 閉じたら即解放（mediaOpen=false → 不要） */
   if (stageRaf) { cancelAnimationFrame(stageRaf); stageRaf = 0; }
@@ -2137,7 +2196,10 @@ function closeMedia(restore = true) {
   if (exitPlan === "reload" && typeof startPreview === "function") setTimeout(window.Trk.library.startPreview, 50);
   /* 流し続けるときは位置を動かさず、音量だけ選曲中のプレビュー相当へ静かに戻す（library.js）
      📌 trk263：画中画で見ている間は、プレイヤーの音量のまま（小さくしない） */
-  else if (exitPlan === "keep" && !keepPip && window.Trk.library && typeof window.Trk.library.previewContinue === "function") window.Trk.library.previewContinue();
+  else if (exitPlan === "keep" && !keepPip && window.Trk.library && typeof window.Trk.library.previewContinue === "function") window.Trk.library.previewContinue(keepPlayback);
+  /* 🎛 trk330：移動のときは音量も位置も触らない（プレイヤーで聴いていた音量のまま、エフェクトを触れる） */
+  /* 🎛 trk330：印はこの処理が終わったら必ず外す（次の選曲・画面移動へ持ち越さない） */
+  if (keepPlayback) setTimeout(() => { window._trkKeepTitlePlayback = false; }, 0);
   if (keepPip && typeof showToast === "function") window.Trk.play.showToast(tr("mediaPipKeepOn"));
   if (mediaReturnFocus && mediaReturnFocus.isConnected) mediaReturnFocus.focus();   /* 🎥 開いた入口へ焦点を戻す（trk186） */
   else if (powerButton) powerButton.focus();
@@ -2758,7 +2820,7 @@ addEventListener("DOMContentLoaded", () => {
 window.TrkMediaPlayer = { open:openMedia, close:closeMedia, isOpen:mediaActive, play:playSong, step:stepMedia,
   /* trk164: テスト用の素の関数（DOM不要の決定だけを取り出して検証できる） */
   resumeRewindSeconds, rewindResumePosition, planSleepFade, pipSupported, wakeLockSupported,
-  mediaExitPlan };
+  mediaExitPlan, dispatchPlan };
 /* ⏮ 常に最初から再生（trk193）：設定画面や曲名タブのバーで変わった値を、ここへも反映する */
 window.TrkMediaStartZeroSync = on => { if (startZeroNode) startZeroNode.checked = on === true; };
 window.Trk.overlay.set("media", false);
