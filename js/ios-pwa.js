@@ -150,7 +150,8 @@
      ・ヘルプを隠す設定（helpText = off）の人には出さない
      ・「trk!にようこそ！」など、ほかの窓が開いている間は待つ（重ねて出さない） */
   function anotherDialogOpen() {
-    return [...document.querySelectorAll('[role="dialog"][aria-modal="true"]')].some(node => {
+    /* 🗔 trk333（M2）：素の <dialog>（showModal）になった確認・プレイリストの窓も数える */
+    return [...document.querySelectorAll('dialog[open],.plOverlay,.instOverlay,.iosInstall,[role="dialog"][aria-modal="true"]')].some(node => {
       if (node === overlay) return false;
       if (node.closest("[hidden]") || node.hidden) return false;
       return true;

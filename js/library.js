@@ -2394,17 +2394,36 @@ function onLongPress(elm, open) {
   elm.addEventListener("contextmenu", e => { if (plLastPointer === "touch") e.preventDefault(); });   /* スマホ長押しのメニュー防止 */
 }
 
-/* 中央に出す小さいダイアログ（プレイリスト設定・曲プロフィールで使う） */
+/* 中央に出す小さいダイアログ（プレイリスト設定・曲プロフィールで使う）
+   🗔 trk333（M2）：自前のオーバーレイ（role="dialog"・Esc・外側クリック）をやめ、素の <dialog> に。
+   ・`showModal()` で開くので、焦点の閉じ込め・Esc・戻しはブラウザが持ちます
+   ・背景クリックは `closedby="any"`（未対応のブラウザは、自前の外側クリックが受け持つ）
+   ・1 枚だけ出す（開いているものがあれば先に閉じる＝今までの `querySelectorAll(".plOverlay")` と同じ）
+   ・見つけやすさの印 `plDialogOpen` は残します（モーダルを数える側が使っています） */
 function plDialog(title) {
-  document.querySelectorAll(".plOverlay").forEach(x => x.remove());
-  const ov = el("div", "plOverlay"), card = el("div", "plCard");
-  const esc = e => { if (e.key === "Escape") close(); };
-  const close = () => { document.removeEventListener("keydown", esc); ov.remove(); };
-  document.addEventListener("keydown", esc);
-  ov.addEventListener("click", e => { if (e.target === ov) close(); });
-  card.append(el("b", "plCardTitle", title));
-  ov.append(card); document.body.append(ov);
-  return { card, close };
+  document.querySelectorAll("dialog.plDialogOpen").forEach(x => { try { x.close(); } catch (_) {} x.remove(); });
+  const dlg = document.createElement("dialog");
+  dlg.className = "plDialog plDialogOpen";
+  dlg.setAttribute("aria-labelledby", "plDialogTitle");
+  try { if (typeof HTMLDialogElement !== "undefined" && "closedBy" in HTMLDialogElement.prototype) dlg.setAttribute("closedby", "any"); } catch (_) {}
+  const card = el("div", "plCard");
+  const titleEl = el("b", "plCardTitle", title);
+  titleEl.id = "plDialogTitle";
+  card.append(titleEl);
+  const close = () => {
+    try { if (dlg.open) dlg.close(); } catch (_) {}
+    try { dlg.remove(); } catch (_) {}
+  };
+  /* closedby="any" を知らないブラウザだけ、外側クリックで閉じる */
+  dlg.addEventListener("click", e => {
+    if (e.target !== dlg) return;
+    if (typeof HTMLDialogElement !== "undefined" && "closedBy" in HTMLDialogElement.prototype) return;
+    close();
+  });
+  dlg.addEventListener("cancel", close);
+  dlg.append(card); document.body.append(dlg);
+  try { if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", ""); } catch (_) { dlg.setAttribute("open", ""); }
+  return { card, close, dialog: dlg };
 }
 function plRow(labelText, node) { const r = el("label", "plRow"); r.append(el("span", "plRowLabel", labelText), node); return r; }
 

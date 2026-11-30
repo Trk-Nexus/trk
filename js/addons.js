@@ -424,43 +424,25 @@ function consentState(entry) {
   return consentStateCache.get(entry) || "stale";   /* 検証前は安全側に倒す */
 }
 function askConsent(name, onYes, onNo) {
-  const wrap = document.createElement("div");
-  wrap.setAttribute("role", "dialog");
-  wrap.setAttribute("aria-modal", "true");
-  wrap.dataset.trkAsk = "consent";   /* 見つけやすさのために印を付ける（テスト・支援技術） */
-  wrap.style.cssText = "position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:16px";
-  const card = document.createElement("div");
-  card.style.cssText = "max-width:min(92vw,500px);background:#16181d;color:#f2f3f5;border:2px solid #ffb020;border-radius:14px;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.6);font:15px/1.65 system-ui,sans-serif";
-  const title = document.createElement("b");
-  title.textContent = tr("addonConsentTitle"); title.style.cssText = "font-size:17px";
-  const file = document.createElement("div");
-  file.textContent = tr("addonConsentFile", { name: name || "(text)" });
-  file.style.cssText = "opacity:.8;font-size:13px;margin-top:4px;word-break:break-all";
-  const body = document.createElement("div");
-  body.textContent = String(tr("addonConsentBody")).replace(/\*\*/g, "");
-  body.style.cssText = "margin:10px 0 4px;white-space:pre-line";
-  const hint = document.createElement("div");
-  hint.textContent = tr("addonConsentHint");
-  hint.style.cssText = "opacity:.65;font-size:12px;margin-bottom:12px";
-  const rowBox = document.createElement("div");
-  rowBox.style.cssText = "display:flex;gap:10px;flex-wrap:wrap";
-  const yes = document.createElement("button");
-  yes.type = "button"; yes.textContent = tr("addonConsentYes");
-  yes.style.cssText = "flex:1 1 auto;min-height:44px;padding:10px 14px;border-radius:10px;border:0;background:#ffb020;color:#1a1a1a;font-weight:700;font-size:15px;cursor:pointer";
-  const no = document.createElement("button");
-  no.type = "button"; no.textContent = tr("addonConsentNo");
-  no.style.cssText = "flex:1 1 auto;min-height:44px;padding:10px 14px;border-radius:10px;border:1px solid #555;background:#22252b;color:#f2f3f5;font-size:15px;cursor:pointer";
-  const close = () => { document.removeEventListener("keydown", onKey); wrap.remove(); };
-  const onKey = e => { if (e.key === "Escape") { close(); if (typeof onNo === "function") onNo(); } };
-  yes.addEventListener("click", () => { close(); if (typeof onYes === "function") onYes(); });
-  no.addEventListener("click", () => { close(); if (typeof onNo === "function") onNo(); });
-  wrap.addEventListener("click", e => { if (e.target === wrap) { close(); if (typeof onNo === "function") onNo(); } });
-  document.addEventListener("keydown", onKey);
-  rowBox.append(yes, no);
-  card.append(title, file, body, hint, rowBox);
-  wrap.append(card);
-  (document.body || document.documentElement).append(wrap);
-  try { no.focus(); } catch (_) {}
+  /* 🗔 trk333（M2）：自前のオーバーレイをやめ、素の <dialog> ＋ showModal() に。
+     組み立ては core.js の buildDialog を借ります（Esc・焦点の閉じ込め・戻しはブラウザが持ちます）。
+     ⚠ 同意は「はい」を押したときだけ実行します（Esc・外側クリック・✕ は「いいえ」）。 */
+  const build = window.Trk && window.Trk.core && window.Trk.core.buildDialog;
+  if (typeof build !== "function") {   /* core が壊れているときの保険：同意は取らずに断る */
+    if (typeof onNo === "function") onNo();
+    return null;
+  }
+  return build({
+    mark: "consent",
+    border: "#ffb020",
+    title: tr("addonConsentTitle"),
+    body: tr("addonConsentFile", { name: name || "(text)" }) + "\n" + String(tr("addonConsentBody")).replace(/\*\*/g, ""),
+    hint: tr("addonConsentHint"),
+    yesLabel: tr("addonConsentYes"),
+    noLabel: tr("addonConsentNo"),
+    yesBg: "#ffb020", yesInk: "#1a1a1a",
+    onYes, onNo,
+  });
 }
 /* 同意 → 実行 → 保存（installText は同意の後にだけ呼ぶ） */
 function installWithConsent(text, filename, allowRawCode = false) {

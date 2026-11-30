@@ -401,7 +401,10 @@
     playButton.setAttribute("aria-label", playButton.disabled ? text.noTrack : playButton.textContent);
   }
   function visibleModal() {
-    return [...document.querySelectorAll('.plOverlay,[role="dialog"][aria-modal="true"]')].some(node => {
+    /* 🗔 trk333（M2）：プレイリスト等の小ダイアログは素の <dialog>（showModal）になった。
+       開いている <dialog> と、まだ自前のオーバーレイのままの窓（ようこそ・インストール案内）を数える。
+       印 .trk-dialog-open は player-bar.js も同じ意味で使います（文字列は tools とテストで固定）。 */
+    return [...document.querySelectorAll('dialog[open],.plOverlay,.instOverlay,.iosInstall,[role="dialog"][aria-modal="true"]')].some(node => {
       if (node.closest("[hidden]")) return false;
       if (node.classList.contains("mediaDialog")) return false;
       return true;
@@ -597,7 +600,7 @@
      プレイ中は、無関係な変化を走査しない。 */
   new MutationObserver(records => {
     if (!state.enabled || core.phase !== "title") return;
-    const modal = node => node.nodeType === 1 && (node.matches('.plOverlay,[role="dialog"][aria-modal="true"],.instOverlay,.iosInstall') || node.querySelector('.plOverlay,[role="dialog"][aria-modal="true"],.instOverlay,.iosInstall'));
+    const modal = node => node.nodeType === 1 && (node.matches('dialog[open],.plOverlay,.instOverlay,.iosInstall,[role="dialog"][aria-modal="true"]') || node.querySelector('dialog[open],.plOverlay,.instOverlay,.iosInstall,[role="dialog"][aria-modal="true"]'));
     if (records.some(r => r.type === "attributes" ? modal(r.target) : [...r.addedNodes, ...r.removedNodes].some(modal))) sync();
   }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["hidden"] });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true }); else init();
