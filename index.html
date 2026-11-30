@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- 🔠 trk332：OS の「文字を大きく」（iOS の Dynamic Type・Android のフォントサイズ）に追随する。
+     知らないブラウザは属性を無視するだけ（今までどおり）。1rem の基準は css/style.css の .trk-type-ui が持ちます。 -->
+<meta name="text-scale" content="scale">
 <title>trk! — AGRG</title>
 <!-- 検索結果に出る説明文。og:description（SNSカード）と同じ文面に揃える（trk132） -->
 <meta name="description" content="万能なブラウザ再生プレイヤー。完全無料。手持ちの音楽、画像、漫画、小説、そして音ゲーを楽しめます。データは、端末の中だけ。">
@@ -36,7 +39,7 @@
 <meta name="theme-color" content="#07080d">
 <!-- 🏷 trk255：いまの版。設定の「🔄 アプリの更新」だけに出す（帯には出さない）。
      sw.js の CACHE と同じ番号にそろえる（tools と tests が見張ります）。 -->
-<meta name="trk-build" content="trk330">
+<meta name="trk-build" content="trk332">
 <!-- 🍎 iOS のホーム画面アプリ（standalone）として開くための指定。
      iOS 26 以降は manifest が無くても standalone で開きますが、古い iOS のために残します。 -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -62,7 +65,7 @@
 </script>
 </head>
 
-<body>
+<body class="trk-type-ui">
 <!-- 🚫 trk256（S3）：JavaScript が止まっていると真っ暗な画面になるので、理由を1枚だけ出す。
      CSS が読めない場合にも見えるよう、見た目はこの中に直書きする（JS は使わない）。 -->
 <noscript>
@@ -76,7 +79,7 @@
 </noscript>
 <!-- 💬 trk191: アドオン引き出しの置き場所（slot "drawer"・API v2）。中身が無いときは非表示で、クリックも妨げない -->
 <div id="addonDrawerHost" class="addonDrawerHost"></div>
-<div id="stage" data-layout="classic" data-phase="title">
+<div id="stage" class="trk-type-ui" data-layout="classic" data-phase="title">
   <canvas id="view" width="1920" height="1080"></canvas>
   <canvas id="fx" width="1920" height="1080"></canvas>
   <canvas id="vrmCanvas" hidden></canvas>

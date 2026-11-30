@@ -66,7 +66,8 @@ describe("trk256 S2 オフラインでも書類を開ける", () => {
 
 describe("trk256 S3 JavaScript が止まっているときの案内", () => {
   test("<noscript> が body の先頭近くにあり、理由を書いている", () => {
-    const body = html.indexOf("<body>");
+    /* 🔠 trk332：<body> に画面の型（class="trk-type-ui"）が付いたので、属性つきでも見つける */
+    const body = html.search(/<body\b/);
     const noscript = html.indexOf("<noscript>");
     assert.ok(body > 0 && noscript > body, "<body> のあとにある");
     const block = html.slice(noscript, html.indexOf("</noscript>", noscript));

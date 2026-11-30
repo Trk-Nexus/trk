@@ -253,6 +253,9 @@
     const navRect = nav && !nav.hidden && typeof nav.getBoundingClientRect === "function" ? nav.getBoundingClientRect() : null;
     const navHeight = nav && !nav.hidden ? ((navRect && navRect.height > 0 ? navRect.height : nav.offsetHeight) || 66) : 0;
     root.style.setProperty("--trk-playerbar-offset", `${barOffset(navHeight, atBottom ? "bottom" : "above")}px`);
+    /* 🧭 trk332：下部ナビの実寸も変数に入れておく（css/style.css が、下のバーに焦点が隠れないよう
+       scroll-padding-bottom と下余白に使う）。ナビが無い PC では 0。 */
+    root.style.setProperty("--trk-mobile-nav-h", `${navHeight ? Math.round(navHeight) : 0}px`);
     /* PC は 1920×1080 のステージを縮小して見せる。余白は縮小前の座標に直して渡す。
        🖥 trk223（2026-10-31 レビュー②）：拡大率を入れたので、ステージの「設計の高さ」は 1080 とは限らない
        （125% なら 864px、50% なら 2160px）。/1080 で割ると 125% では余白が足りず、50% では余りすぎるので、
