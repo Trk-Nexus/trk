@@ -220,9 +220,13 @@ function syncChrome() {
   const vc = vcApi();
   const m = chromeMode();
   const idle = root.classList.contains("idle");
-  const show = vc
+  const want = vc
     ? vc.bars(m, { touched: !idle, revealing: momentarilyRevealing(), paused: !!videoEl.paused })
     : { top: !idle, bottom: false };
+  /* 🎯 trk334：焦点が中にあるバーは隠さない（`hidden` にすると、その中のボタンはタブ順から
+     消えて焦点が body へ落ちる＝WCAG 2.4.11）。full は「触れた」でしか出さないので、
+     キーボードで中を辿っているあいだも見えている必要がある。 */
+  const show = vc ? vc.holdForFocus(want, { top: focusInside(topBar), bottom: focusInside(bottomBar) }) : want;
   const key = m + "|" + (show.top ? 1 : 0) + "|" + (show.bottom ? 1 : 0) + "|" + (idle ? 1 : 0);
   if (key === chromeShownKey) return;
   chromeShownKey = key;
@@ -231,6 +235,11 @@ function syncChrome() {
   if (bottomBar) bottomBar.hidden = !show.bottom;
   if (hintNode) hintNode.hidden = m !== "full" || !show.bottom;
   root.classList.toggle("chromeShown", !!show.bottom);
+}
+/* その帯の中に焦点があるか（帯が無い・隠れているときは false） */
+function focusInside(barEl) {
+  if (!barEl || barEl.hidden || !document.activeElement) return false;
+  return barEl.contains(document.activeElement);
 }
 function pokeChrome() {
   if (!root) return;
@@ -805,6 +814,10 @@ function build() {
   closeNode.addEventListener("click", () => closeMax());
   fsNode.addEventListener("click", toggleBrowserFullscreen);
   root.addEventListener("pointermove", onViewerMove);
+  /* 🎯 trk334：キーボードで帯へ入ったら出したままにする（出る／消えるで焦点を落とさない）。
+     focusin／focusout はバブルのを 1 つずつ。chromeShownKey を空にして、次の判断を通す。 */
+  root.addEventListener("focusin", () => { chromeShownKey = ""; syncChrome(); });
+  root.addEventListener("focusout", () => { chromeShownKey = ""; setTimeout(() => { if (isOn) syncChrome(); }, 0); });
   root.addEventListener("pointerdown", e => { if (chromeMode() === "none" && insideEdgeZone(e.clientY)) revealChrome(); else pokeChrome(); });
   document.addEventListener("fullscreenchange", syncFsLabel);
   document.addEventListener("webkitfullscreenchange", syncFsLabel);
