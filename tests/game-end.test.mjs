@@ -51,7 +51,7 @@ function makeContext({
 
 function runEndGameWithRecordFailure() {
   const nodes = new Map();
-  const shown = [], statuses = [], errors = [], emitted = [];
+  const shown = [], statuses = [], errors = [], emitted = [], announced = [];
   const node = id => {
     if (!nodes.has(id)) {
       const value = { id, hidden:false, textContent:"", innerHTML:"", children:[], append(...children) { this.children.push(...children); } };
@@ -72,6 +72,8 @@ function runEndGameWithRecordFailure() {
     setStatus(...args) { statuses.push(args); },
     esc:text => String(text), el(_tag, _className, text) { return { textContent:text }; },
     baseName:name => name,
+    /* 🗣 trk333：結果の知らせ（焦点は動かさない）。呼ばれた文だけ覚える */
+    announce(text) { announced.push(text); },
   };
   const sandbox = {
     core, leadIn:null, runShort:0,
@@ -81,13 +83,15 @@ function runEndGameWithRecordFailure() {
     currentAcc:() => 100, currentScore:() => 123456,
     recordPlay() { throw new Error("storage unavailable"); },
     runMods:() => [], rateKey:() => null, rateUnranked:() => false,
-    showStar:() => false, tr:key => key,
+    showStar:() => false,
+    /* tr の代役は、差し込んだ値を文に残す（知らせの文を確かめるため） */
+    tr:(key, vars) => (vars ? `${key}:${Object.values(vars).join("/")}` : key),
     console:{ error(...args) { errors.push(args); } },
   };
   const context = vm.createContext(sandbox);
   vm.runInContext(`${endGameLogic}\nglobalThis.runEndGame = endGame;`, context);
   context.runEndGame(false);
-  return { core, nodes, shown, statuses, errors, emitted };
+  return { core, nodes, shown, statuses, errors, emitted, announced };
 }
 
 test("tickClock catches a paused terminal video before its paused/seeking early return in every mode", () => {
@@ -143,6 +147,9 @@ test("a record-storage failure cannot block the visible and populated result scr
   assert.equal(result.nodes.get("endScreen").heading.textContent, "finished");
   assert.match(result.nodes.get("result").innerHTML, /123,456/);
   assert.equal(result.errors.length, 1);
+  /* 🗣 trk333：記録の保存に失敗しても、結果の知らせは出す（読み上げのための 1 文） */
+  assert.equal(result.announced.length, 1, "the result is announced once");
+  assert.match(result.announced[0], /123,456/, "the announcement carries the score");
 });
 
 test("game.js owns ended/pause handling and keeps the result visible if record saving fails", () => {

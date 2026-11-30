@@ -218,8 +218,11 @@
   /* ---------- 画面の重なり ---------- */
   function mediaOpen() { return !!(window.TrkMediaPlayer && window.TrkMediaPlayer.isOpen()); }
   function studyOpen() { return !!(document.body && document.body.classList.contains("study-room-open")); }
+  /* 🗔 trk333（M2）：プレイリスト等の小ダイアログは素の <dialog>（showModal）になったので、
+     開いている <dialog> も数える（mobile-shell.js の visibleModal と同じ顔ぶれ）。 */
+  const MODAL_SELECTOR = 'dialog[open],.plOverlay,.instOverlay,.iosInstall,[role="dialog"][aria-modal="true"]';
   function modalOpen() {
-    const nodes = document.querySelectorAll('.plOverlay,.instOverlay,.iosInstall,[role="dialog"][aria-modal="true"]');
+    const nodes = document.querySelectorAll(MODAL_SELECTOR);
     return [...nodes].some(node => {
       if (node.closest && node.closest("[hidden]")) return false;
       if (node.closest && node.closest("#mediaPlayerMode")) return false;   /* 再生画面は別に数える */
@@ -603,7 +606,7 @@
   /* バーの出し入れに関わる窓か（modalOpen() と同じ顔ぶれ） */
   function isOverlayNode(node) {
     if (!node || node.nodeType !== 1) return false;
-    return !!(node.matches && node.matches('.plOverlay,.instOverlay,.iosInstall,[role="dialog"][aria-modal="true"],#welcomeBox'));
+    return !!(node.matches && node.matches(`${MODAL_SELECTOR},#welcomeBox`));
   }
   function watchShell() {
     if (typeof MutationObserver !== "function" || !document.body) return;

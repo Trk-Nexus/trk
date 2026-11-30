@@ -739,47 +739,82 @@ const gameplayFxPower = () => settings.fxPower * gameplayFxMultiplier();
 /* ♻️ 全設定リセットの確認ダイアログ。
    ?reset=all はリンクを踏むだけで（ノーツ・音量・映像・キー・プレイリストまで）消えるため、
    実行前にここで一度止めます。&force=1 を付けたときだけ、そのまま実行します。
-   ダイアログは素のDOMで作るので、ほかの機能が壊れていても出せます（ESC・外側クリック＝やめる）。 */
-function askFactoryReset(onYes, onNo) {
-  const wrap = document.createElement("div");
-  wrap.setAttribute("role", "dialog");
-  wrap.setAttribute("aria-modal", "true");
-  wrap.dataset.trkAsk = "factory";   /* 見つけやすさのために印を付ける（テスト・支援技術） */
-  wrap.style.cssText = "position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:16px";
+
+   🗔 trk333（M2）：自前のオーバーレイ（role="dialog"・Esc・焦点の閉じ込め・戻し）をやめ、
+   **素の <dialog> ＋ showModal()** にしました（modern-web-guidance の ui-components/dialog・Rule 1）。
+   このアプリで唯一「ほかの機能が壊れていても出せ」る必要がある確認なので、
+   `document.body || document.documentElement` へ素の DOM で組むところは残しています。
+   ・Esc・焦点の閉じ込め・戻し・背景の操作止めはブラウザが持ちます
+   ・背景クリックは `closedby="any"`（未対応のブラウザは、自前の外側クリックが受け持つ）
+   ・Esc は「ダイアログの cancel」＝やめる、として onNo を 1 回だけ呼びます */
+function buildDialog({ mark, border, title, body, hint, yesLabel, noLabel, yesBg, yesInk, onYes, onNo }) {
+  const dlg = document.createElement("dialog");
+  dlg.dataset.trkAsk = mark;              /* 見つけやすさのために印を付ける（テスト・支援技術） */
+  dlg.setAttribute("aria-labelledby", "trkAskTitle");
+  dlg.className = "trkAskDialog";
+  /* 背景クリックで閉じる宣言（対応ブラウザはこれだけで Esc も外側も効く） */
+  try { if (typeof HTMLDialogElement !== "undefined" && "closedBy" in HTMLDialogElement.prototype) dlg.setAttribute("closedby", "any"); } catch (_) {}
+  dlg.style.cssText = `--trk-ask-border:${border};--trk-ask-yes-bg:${yesBg};--trk-ask-yes-ink:${yesInk}`;
   const card = document.createElement("div");
-  card.style.cssText = "max-width:min(92vw,470px);background:#16181d;color:#f2f3f5;border:2px solid #ff3d7f;border-radius:14px;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.6);font:15px/1.65 system-ui,sans-serif";
-  const title = document.createElement("b");
-  title.textContent = "♻️ " + tr("factoryAskTitle");
-  title.style.cssText = "font-size:17px";
-  const body = document.createElement("div");
-  body.textContent = tr("factoryAskBody");
-  body.style.cssText = "margin:8px 0 4px;white-space:pre-line";
-  const hint = document.createElement("div");
-  hint.textContent = tr("factoryForceHint");
-  hint.style.cssText = "opacity:.65;font-size:12px;margin-bottom:12px";
+  card.className = "trkAskCard";
+  const titleEl = document.createElement("b");
+  titleEl.id = "trkAskTitle";
+  titleEl.className = "trkAskTitle";
+  titleEl.textContent = title;
+  const bodyEl = document.createElement("div");
+  bodyEl.className = "trkAskBody";
+  bodyEl.textContent = body;
+  const hintEl = document.createElement("div");
+  hintEl.className = "trkAskHint";
+  hintEl.textContent = hint;
   const rowBox = document.createElement("div");
-  rowBox.style.cssText = "display:flex;gap:10px;flex-wrap:wrap";
+  rowBox.className = "trkAskRow";
   const yes = document.createElement("button");
-  yes.type = "button"; yes.textContent = tr("factoryAskYes");
-  yes.style.cssText = "flex:1 1 auto;min-height:44px;padding:10px 14px;border-radius:10px;border:0;background:#ff3d7f;color:#fff;font-weight:700;font-size:15px;cursor:pointer";
+  yes.type = "button"; yes.className = "trkAskBtn trkAskYes"; yes.textContent = yesLabel;
   const no = document.createElement("button");
-  no.type = "button"; no.textContent = tr("factoryAskNo");
-  no.style.cssText = "flex:1 1 auto;min-height:44px;padding:10px 14px;border-radius:10px;border:1px solid #555;background:#22252b;color:#f2f3f5;font-size:15px;cursor:pointer";
-  const close = () => { document.removeEventListener("keydown", onKey); wrap.remove(); };
-  const onKey = e => {
-    if (e.key !== "Escape") return;
-    close();
-    if (typeof onNo === "function") onNo();
+  no.type = "button"; no.className = "trkAskBtn trkAskNo"; no.textContent = noLabel;
+  let done = false;
+  const finish = (which) => {
+    if (done) return;
+    done = true;
+    try { if (dlg.open) dlg.close(); } catch (_) {}
+    try { dlg.remove(); } catch (_) {}
+    const fn = which === "yes" ? onYes : onNo;
+    if (typeof fn === "function") fn();
   };
-  yes.addEventListener("click", () => { close(); if (typeof onYes === "function") onYes(); });
-  no.addEventListener("click", () => { close(); if (typeof onNo === "function") onNo(); });
-  wrap.addEventListener("click", e => { if (e.target === wrap) { close(); if (typeof onNo === "function") onNo(); } });
-  document.addEventListener("keydown", onKey);
+  yes.addEventListener("click", () => finish("yes"));
+  no.addEventListener("click", () => finish("no"));
+  /* cancel ＝ Esc（とブラウザの戻る操作）。やめた側を 1 回だけ呼ぶ */
+  dlg.addEventListener("cancel", () => { finish("no"); });
+  /* closedby="any" を知らないブラウザだけ、外側クリックで閉じる（知っているブラウザでは二重に効かせない） */
+  dlg.addEventListener("click", e => {
+    if (e.target !== dlg) return;
+    if (typeof HTMLDialogElement !== "undefined" && "closedBy" in HTMLDialogElement.prototype) return;
+    finish("no");
+  });
   rowBox.append(yes, no);
-  card.append(title, body, hint, rowBox);
-  wrap.append(card);
-  (document.body || document.documentElement).append(wrap);
+  card.append(titleEl, bodyEl, hintEl, rowBox);
+  dlg.append(card);
+  (document.body || document.documentElement).append(dlg);
+  try {
+    if (typeof dlg.showModal === "function") dlg.showModal();
+    else dlg.setAttribute("open", "");   /* とても古いブラウザ：せめて出して、ボタンで閉じられるように */
+  } catch (_) { dlg.setAttribute("open", ""); }
   try { no.focus(); } catch (_) {}
+  return dlg;
+}
+function askFactoryReset(onYes, onNo) {
+  return buildDialog({
+    mark: "factory",
+    border: "#ff3d7f",
+    title: "♻️ " + tr("factoryAskTitle"),
+    body: tr("factoryAskBody"),
+    hint: tr("factoryForceHint"),
+    yesLabel: tr("factoryAskYes"),
+    noLabel: tr("factoryAskNo"),
+    yesBg: "#ff3d7f", yesInk: "#fff",
+    onYes, onNo,
+  });
 }
 function resetVideoPrefs() {
   settings.videoStyle = "color";
@@ -1418,6 +1453,18 @@ function idbStore(dbName, store = "kv", opts = null) {
 /* ---------- ステータス表示（言語を変えると訳し直す） ---------- */
 const statusState = {};
 function setStatus(id, key, vars) { statusState[id] = key ? { key, vars } : null; renderStatus(id); }
+/* 🗣 trk333（U-5）：焦点を奪わずに 1 文だけ読み上げる（結果画面のお知らせなど）。
+   `#trkLive` は index.html にある `role="status" aria-live="polite"` の、画面に出ない箱です。
+   ・焦点は動かさない（読み上げだけが受け取る）
+   ・同じ文でも読み直されるように、いったん空にしてから次のフレームで入れる
+   ・箱が無い／aria-live を知らない環境では、何も起きないだけ */
+function announce(text) {
+  const box = $("trkLive");
+  if (!box) return "";
+  box.textContent = "";
+  requestAnimationFrame(() => { box.textContent = text || ""; });
+  return text || "";
+}
 function renderStatus(id) {
   const n = $(id), s = statusState[id]; if (!n) return;
   n.textContent = !s ? "" : (typeof s.key === "function" ? s.key() : tr(s.key, s.vars));
@@ -3049,7 +3096,7 @@ window.view = view;
 window.windows = windows;
 /* 領域（window.Trk.core）：コア状態の正規の場所。window直下の旧互換名は frozen js/fx.js が読む5件だけ。 */
 window.Trk = window.Trk || {};
-window.Trk.core = Object.assign(window.Trk.core || {}, { cleanMediaQueue, clampCrossfade, $, applyUiScale, fitStage, uiScaleValue, UI_SCALES, UI_DENSITIES, UI_DENSITY_CHOICES, DENSITY_BY_SCALE, DENSITY_WINDOW_STEPS, densityFromScale, densityFromWindow, libListHeight, applyDensityClasses, uiDensityValue, uiDensityAuto, uiScaleCompactOn, uiScaleShrinks, renderStoragePersist, storageLimitsIgnored, requestStoragePersist, storagePersistState, BEST_KEY, CAPTION_MS, CUSTOM_SKIN_MAX, KEY_PRESETS, PAD_DEFAULTS, SKIN_FORMAT, TRK_ENUM_VALUES, TV_PARAM_FAV_MAX, VIDEO_KEY_DEFAULTS, activeMascot, applyLanguage, applyNoteVars, baseName, buildSkinGrid, buildSkinNow, chartSummary, clampTvBlur, clampTvDim, cleanTvParamFavorites, closeSettings, ctx, customSkinDefs, downloadBlob, downloadJSON, el, emit, esc, extOf, fmtDate, fmtTime, fontFamily, formatKey, formatPadBind, fx, gameplayFxMultiplier, gameplayFxPower, hashString, idbStore, isPclMascot, keyCodeOf, keysLabel, laneCol, laneColor, laneName, modsUnranked, mulberry32, noteShape, num, on, openSettings, pick, prefsForSave, refreshSeedSecrets, rememberMusicVolume, renderAllStatuses, renderStatus, safeHttpUrl, safeLink, safeModeHref, safeName, saveCustomSkins, saveUserPrefs, savedSkinAtBoot, setPhase, setStatus, settings, showScreen, skin, slotLane, slotOfKey, stage, syncPickers, syncTypeClass, takeAmpReset, travelMs, updateChartButtons, updateKeyUI, updateTouchKeys, validCode, validPadBind, vctx, video, view, windows });
+window.Trk.core = Object.assign(window.Trk.core || {}, { cleanMediaQueue, clampCrossfade, $, applyUiScale, fitStage, uiScaleValue, UI_SCALES, UI_DENSITIES, UI_DENSITY_CHOICES, DENSITY_BY_SCALE, DENSITY_WINDOW_STEPS, densityFromScale, densityFromWindow, libListHeight, applyDensityClasses, uiDensityValue, uiDensityAuto, uiScaleCompactOn, uiScaleShrinks, renderStoragePersist, storageLimitsIgnored, requestStoragePersist, storagePersistState, BEST_KEY, CAPTION_MS, CUSTOM_SKIN_MAX, KEY_PRESETS, PAD_DEFAULTS, SKIN_FORMAT, TRK_ENUM_VALUES, TV_PARAM_FAV_MAX, VIDEO_KEY_DEFAULTS, activeMascot, applyLanguage, applyNoteVars, baseName, buildSkinGrid, buildSkinNow, chartSummary, clampTvBlur, clampTvDim, cleanTvParamFavorites, closeSettings, ctx, customSkinDefs, downloadBlob, downloadJSON, el, emit, esc, extOf, fmtDate, fmtTime, fontFamily, formatKey, formatPadBind, fx, gameplayFxMultiplier, gameplayFxPower, hashString, idbStore, isPclMascot, keyCodeOf, keysLabel, laneCol, laneColor, laneName, modsUnranked, mulberry32, noteShape, num, on, openSettings, pick, prefsForSave, refreshSeedSecrets, rememberMusicVolume, renderAllStatuses, renderStatus, safeHttpUrl, safeLink, safeModeHref, safeName, saveCustomSkins, saveUserPrefs, savedSkinAtBoot, setPhase, setStatus, settings, showScreen, skin, slotLane, slotOfKey, stage, syncPickers, syncTypeClass, buildDialog, announce, tr, takeAmpReset, travelMs, updateChartButtons, updateKeyUI, updateTouchKeys, validCode, validPadBind, vctx, video, view, windows });
 /* catch.js／stage.js はこの正規アクセサを差し替える（旧window.activeMods別名はtrk90で廃止）。 */
 Object.defineProperty(window.Trk.core, "activeMods", { configurable:true, get:() => activeMods, set:v => { activeMods = v; } });
 Object.defineProperty(window.Trk.core, "analysis", { configurable:true, get:() => analysis, set:v => { analysis = v; } });

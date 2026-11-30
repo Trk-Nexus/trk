@@ -343,7 +343,8 @@ describe("trk220 逃げ道と重なりを残す", () => {
   test("ナビは、別の窓（プレイリスト・ようこそ・インストール案内）が開いたら引っ込める", () => {
     assert.ok(shellSrc.includes("nav.hidden = core.phase !== \"title\""), "タイトル画面のときだけ出す");
     assert.ok(shellSrc.includes("blockingModal"), "窓が開いているかを見る");
-    assert.ok(shellSrc.includes(".plOverlay,[role=\"dialog\"][aria-modal=\"true\"]"), "モーダルを数える");
+    /* trk333（M2）：素の <dialog>（showModal）も窓として数える */
+    assert.ok(shellSrc.includes("dialog[open],.plOverlay,.instOverlay,.iosInstall,[role=\"dialog\"][aria-modal=\"true\"]"), "モーダルを数える");
   });
 
   test("再生画面の開閉は、core の overlay の窓口を包んで受け取る（メディアプレーヤーはイベントを出さない）", () => {

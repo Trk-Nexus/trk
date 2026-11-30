@@ -271,6 +271,14 @@ function endGame(failed = false) {
   if (song.license) cr.append(core.el("div", "", `${tr("songLicense")}: ${song.license}`));
   if (song.source !== "pack") cr.append(core.el("div", "", tr("creditNote")));
   core.emit("resultRecorded", rec);   /* 🏅 称号（記録の後の履歴で決める） */
+  /* 🗣 trk333（U-5）：結果を、焦点を動かさずに 1 文で読み上げる。
+     画面（#endScreen）は [hidden] を外すだけなので、焦点は押した所（または本文）に残ります。
+     `role="status"` の箱へ文を置くだけなので、キーボードの位置も見た目も動きません。 */
+  core.announce(tr("resultAnnounce", {
+    grade, score: Number(score).toLocaleString(), acc: acc.toFixed(2),
+    perfect: core.stats.perfect || 0, good: core.stats.good || 0, miss: core.stats.miss || 0,
+    combo: core.stats.maxCombo || 0,
+  }));
 }
 
 /* ---------- セリフ ---------- */

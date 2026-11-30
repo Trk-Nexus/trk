@@ -93,6 +93,29 @@ body.trk-type-fixed, #stage[data-phase="play"]{font-size:16px}
    ・📖 書斎の本文は行長（1 行の文字数）が読みやすさの主役なので、既にある
      「本文・振り仮名の大きさ」の設定に任せ、ここでは動かしません */
 
+/* ===== 1.7 📝 trk333：折り返しの作法（U-5） =====
+   modern-web-guidance の user-experience/form-factor-adaptation より：
+   ・短い見出し（h1〜h3）は `text-wrap: balance`（行の長さをそろえ、最後に 1 語だけ落ちるのを防ぐ）
+   ・本文（p・li・.hint など読み物）は `text-wrap: pretty`（最後の行の孤立語を避ける）
+   ・`*` には付けない（レイアウトの負担。balance は「短い塊」にだけ効く）
+   `text-wrap` を知らないブラウザは、この宣言を黙って捨てて今までどおり折り返します（fallback 不要）。
+   ⚠ 1 行に収めたい行（曲名・URL・時間など、`white-space:nowrap` と `text-overflow:ellipsis`
+     を組にしている所＝`.bannerTitle` や `.study-shelf-title`）は、この規則の対象外にしています。
+     折り返すと省略記号の意味が消えるためです。 */
+:where(h1, h2, h3, h4, .setTitle, .plCardTitle, .trkAskTitle) {
+  text-wrap: balance;
+}
+:where(p, li, .hint, .trkAskBody, .trkAskHint, .plHint, .plShareComment, .vfComment,
+  .guideStep span, .welcomeLead, .setHelp) {
+  text-wrap: pretty;
+}
+
+/* 読み上げだけに渡す文（画面には出さない）。live 領域を焦点の当たらない所に置くための型 */
+.trk-sr-only{
+  position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;
+  overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+}
+
 /* ===== 2. 土台 ===== */
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -1543,6 +1566,34 @@ body.plDragging .libTab[data-pl]{outline:1px dashed var(--ui-border);outline-off
   background:rgba(20,20,24,.94);color:#fff;border:1px solid var(--ui-border);font-size:.875rem;box-shadow:0 8px 24px rgba(0,0,0,.4);
   opacity:0;pointer-events:none;transition:.25s}
 .plToast.on{opacity:1;transform:translateX(-50%)}
+/* 🗔 trk333（M2）：素の <dialog> の見た目（確認・プレイリストの小ダイアログ）
+   modern-web-guidance の ui-components/dialog より：
+   ・`dialog:modal` に overscroll-behavior（ダイアログの中のスクロールが、後ろの画面へ伝わらない）
+   ・`::backdrop` にも overscroll-behavior（背景の上でのスクロールも同じ）
+   ・背景の暗さは ::backdrop（自前の膜は作らない） */
+dialog.trkAskDialog, dialog.plDialog{
+  margin:auto;border:0;border-radius:16px;padding:0;background:transparent;color:var(--ui-text);
+  max-width:min(92vw,520px);max-height:min(86dvh,720px);overflow:visible;
+}
+dialog.trkAskDialog:modal, dialog.plDialog:modal{overscroll-behavior:contain}
+dialog.trkAskDialog::backdrop, dialog.plDialog::backdrop{overscroll-behavior:contain;background:rgba(3,5,12,.72)}
+dialog.trkAskDialog[open], dialog.plDialog[open]{animation:none}
+@media (prefers-reduced-motion:reduce){ dialog.trkAskDialog, dialog.plDialog{transition:none} }
+/* 確認（♻️ 全リセット・アドオンの同意）：色は呼び出し側が --trk-ask-* で渡す */
+.trkAskCard{
+  max-width:min(92vw,500px);background:#16181d;color:#f2f3f5;border:2px solid var(--trk-ask-border,#ff3d7f);
+  border-radius:14px;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.6);font:15px/1.65 system-ui,sans-serif;
+}
+.trkAskTitle{font-size:1.0625rem}
+.trkAskBody{margin:8px 0 4px;white-space:pre-line}
+.trkAskHint{opacity:.65;font-size:.75rem;margin-bottom:12px}
+.trkAskRow{display:flex;gap:10px;flex-wrap:wrap}
+.trkAskBtn{flex:1 1 auto;min-height:44px;padding:10px 14px;border-radius:10px;font-size:.9375rem;cursor:pointer}
+.trkAskYes{border:0;background:var(--trk-ask-yes-bg,#ff3d7f);color:var(--trk-ask-yes-ink,#fff);font-weight:700}
+.trkAskNo{border:1px solid #555;background:#22252b;color:#f2f3f5}
+/* プレイリストの小ダイアログ（中身は今までの .plCard のまま） */
+dialog.plDialog .plCard{max-height:min(86dvh,720px);overflow:auto}
+/* 🗔 trk333：まだ自前のオーバーレイのままの窓（ようこそ・インストール案内）は、今までどおり */
 .plOverlay{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:16px}
 .plCard{display:flex;flex-direction:column;gap:10px;min-width:290px;max-width:92vw;max-height:82vh;overflow:auto;padding:18px;border-radius:16px;
   border:1px solid var(--ui-border);background:var(--ui-panel);box-shadow:var(--ui-shadow)}
