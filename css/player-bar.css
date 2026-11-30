@@ -30,7 +30,7 @@ body.trk-density-dense { --trk-pb-dens-pad: .5; --trk-pb-dens-gap: .65; --trk-pb
   background: var(--ui-panel); color: var(--ui-text);
   border-top: 1px solid var(--ui-border);
   box-shadow: 0 -8px 26px rgba(0, 0, 0, .35);
-  font-size: 13px;
+  font-size:.8125rem;
 }
 .trk-playerbar[hidden] { display: none !important; }
 
@@ -72,7 +72,7 @@ body.trk-density-dense { --trk-pb-dens-pad: .5; --trk-pb-dens-gap: .65; --trk-pb
   position: relative; flex: 0 0 auto; width: 44px; height: 44px; overflow: hidden;
   display: grid; place-items: center;
   border: 1px solid var(--ui-border); border-radius: 10px;
-  background: var(--ui-soft); color: var(--ui-muted); font-size: 20px;
+  background: var(--ui-soft); color: var(--ui-muted); font-size:1.25rem;
 }
 .trk-pb-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .trk-pb-art img[hidden] { display: none; }
@@ -80,11 +80,11 @@ body.trk-density-dense { --trk-pb-dens-pad: .5; --trk-pb-dens-gap: .65; --trk-pb
 /* ---------- 曲名 ---------- */
 .trk-pb-meta { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .trk-pb-title {
-  font-size: 14px; font-weight: 800; line-height: 1.25;
+  font-size:.875rem; font-weight: 800; line-height: 1.25;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .trk-pb-artist {
-  font-size: 12px; color: var(--ui-muted); line-height: 1.25;
+  font-size:.75rem; color: var(--ui-muted); line-height: 1.25;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .trk-pb-artist:empty { display: none; }
@@ -94,7 +94,7 @@ body.trk-density-dense { --trk-pb-dens-pad: .5; --trk-pb-dens-gap: .65; --trk-pb
 .trk-pb-transport button, .trk-pb-actions button {
   min-width: 36px; min-height: 36px; display: grid; place-items: center;
   border: 1px solid transparent; border-radius: 10px;
-  background: transparent; color: var(--ui-text); font-size: 16px; cursor: pointer;
+  background: transparent; color: var(--ui-text); font-size:1rem; cursor: pointer;
   touch-action: manipulation;
 }
 .trk-pb-transport button:hover, .trk-pb-actions button:hover { background: var(--ui-button-hover); }
@@ -103,7 +103,7 @@ body.trk-density-dense { --trk-pb-dens-pad: .5; --trk-pb-dens-gap: .65; --trk-pb
    「隠さない」設定で ✕ を出さないときは、こちらで確実に消す */
 .trk-pb-actions button[hidden] { display: none !important; }
 .trk-pb-play {
-  min-width: 42px !important; min-height: 42px !important; font-size: 18px !important;
+  min-width: 42px !important; min-height: 42px !important; font-size:1.125rem !important;
   border-color: var(--ui-border) !important; background: var(--ui-soft) !important;
 }
 .trk-pb-play:hover { background: var(--ui-button-hover) !important; }
@@ -125,7 +125,7 @@ body.trk-density-dense { --trk-pb-dens-pad: .5; --trk-pb-dens-gap: .65; --trk-pb
 /* ---------- 音量・開く・閉じる ---------- */
 .trk-pb-actions { flex: 0 0 auto; display: flex; align-items: center; gap: 4px; }
 .trk-pb-vol { display: flex; align-items: center; gap: 6px; padding: 0 4px; color: var(--ui-muted); }
-.trk-pb-vol span { font-size: 15px; }
+.trk-pb-vol span { font-size:.9375rem; }
 .trk-pb-vol input { width: 92px; accent-color: var(--ui-accent); }
 
 /* ---------- 幅の狭いとき（スマホ・縦型のスタンド） ---------- */
@@ -133,8 +133,8 @@ body.trk-density-dense { --trk-pb-dens-pad: .5; --trk-pb-dens-gap: .65; --trk-pb
   .trk-playerbar { gap: 8px; min-height: 56px; padding: 8px max(10px, env(safe-area-inset-right)) 8px max(10px, env(safe-area-inset-left)); }
   .trk-pb-art { width: 40px; height: 40px; border-radius: 9px; }
   .trk-pb-time, .trk-pb-vol { display: none; }
-  .trk-pb-title { font-size: 13px; }
-  .trk-pb-artist { font-size: 11px; }
+  .trk-pb-title { font-size:.8125rem; }
+  .trk-pb-artist { font-size:.6875rem; }
 }
 @media (max-width: 520px) {
   /* 🎵 trk226：🎲🔁⧉ が増えたぶん、狭い画面では詰める（曲名は省略記号で残す） */

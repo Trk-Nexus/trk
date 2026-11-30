@@ -6,7 +6,7 @@
 #libPanel .libHead .study-launch-title::after{content:"　♫";font-size:.72em;color:var(--ui-muted);opacity:.65}
 #libPanel .libHead .study-launch-title:focus-visible{outline:2px solid var(--ui-accent);outline-offset:4px;border-radius:4px}
 /* 📚 書斎を開くボタン（曲リストの右側。長押しに気づかなくても入れるように、設定に関係なく常に出します） */
-#libPanel .libHeadRight #studyOpenBtn{padding:5px 12px;font-size:14px;line-height:1.25;border-radius:10px;
+#libPanel .libHeadRight #studyOpenBtn{padding:5px 12px;font-size:.875rem;line-height:1.25;border-radius:10px;
   border:1px solid var(--ui-accent);background:var(--ui-button);color:var(--ui-accent);white-space:nowrap}
 #libPanel .libHeadRight #studyOpenBtn:hover{color:var(--ui-accent);border-color:var(--ui-accent)}
 
@@ -23,11 +23,11 @@
   border-bottom:1px solid rgba(255,255,255,.1);background:linear-gradient(90deg,rgba(70,54,36,.28),rgba(19,24,33,.72))}
 .study-brand{min-width:170px}
 .study-brand h2{margin:0;color:#f6d79a;font-size:clamp(20px,2vw,30px);letter-spacing:.06em}
-.study-status{min-height:1.2em;margin-top:3px;color:#c6d6e4;font-size:12px}
+.study-status{min-height:1.2em;margin-top:3px;color:#c6d6e4;font-size:.75rem}
 .study-import-actions{display:flex;justify-content:flex-end;align-items:center;gap:7px;flex-wrap:wrap}
 .study-file-btn,.study-close-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:7px 12px;
   border:1px solid rgba(255,255,255,.18);border-radius:10px;background:rgba(255,255,255,.06);color:#f3f0e8;
-  font-size:13px;font-weight:800;cursor:pointer;transition:background .15s,border-color .15s,transform .1s}
+  font-size:.8125rem;font-weight:800;cursor:pointer;transition:background .15s,border-color .15s,transform .1s}
 .study-file-btn:hover,.study-close-btn:hover{background:rgba(255,209,102,.13);border-color:rgba(255,209,102,.58);color:#ffe2a2}
 .study-file-btn:active,.study-close-btn:active{transform:scale(.98)}
 .study-close-btn{background:rgba(124,40,50,.18);border-color:rgba(255,130,140,.26)}
@@ -38,53 +38,53 @@
 .study-shelf{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;border:1px solid rgba(255,255,255,.1);
   border-radius:14px;background:rgba(255,255,255,.035)}
 .study-shelf-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 12px 8px;color:#f5dfa9}
-.study-shelf-title{all:unset;max-width:62%;overflow:hidden;color:#f5dfa9;font-size:15px;font-weight:850;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;touch-action:manipulation}
+.study-shelf-title{all:unset;max-width:62%;overflow:hidden;color:#f5dfa9;font-size:.9375rem;font-weight:850;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;touch-action:manipulation}
 .study-shelf-title::after{content:"　＋";color:#d8b46c;font-size:.8em;opacity:.8}
 .study-shelf-title:focus-visible{outline:2px solid #ffd166;outline-offset:3px;border-radius:4px}
-.study-count{color:#aeb5c0;font-size:11px;font-variant-numeric:tabular-nums}
+.study-count{color:#aeb5c0;font-size:.6875rem;font-variant-numeric:tabular-nums}
 .study-shelf-btns{display:flex;align-items:center;gap:4px}
 .study-icon-btn{position:relative;min-height:29px;padding:4px 8px;border:1px solid rgba(255,255,255,.14);border-radius:8px;
-  background:rgba(255,255,255,.04);color:#e6e0d4;font-size:11px;font-weight:800}
+  background:rgba(255,255,255,.04);color:#e6e0d4;font-size:.6875rem;font-weight:800}
 .study-icon-btn:hover{border-color:rgba(255,209,102,.5);background:rgba(255,209,102,.12);color:#ffe2a2}
 .study-icon-btn[aria-pressed="true"]{border-color:rgba(255,209,102,.68);background:rgba(255,209,102,.18);color:#ffedc2}
 .study-badge{display:inline-block;min-width:16px;margin-left:3px;padding:0 4px;border-radius:9px;background:rgba(255,209,102,.22);
-  color:#ffe6b0;font-size:10px;line-height:16px;text-align:center}
+  color:#ffe6b0;font-size:.625rem;line-height:16px;text-align:center}
 .study-search{width:calc(100% - 20px);margin:0 10px 6px;padding:8px 10px;border:1px solid rgba(255,255,255,.15);border-radius:9px;
-  background:#10131b;color:#f4f2ed;font-size:13px}
-.study-shelf-filter{display:flex;align-items:center;gap:6px;margin:0 10px 7px;color:#a9b2be;font-size:10px;font-weight:750}
+  background:#10131b;color:#f4f2ed;font-size:.8125rem}
+.study-shelf-filter{display:flex;align-items:center;gap:6px;margin:0 10px 7px;color:#a9b2be;font-size:.625rem;font-weight:750}
 .study-shelf-filter select{flex:1;min-width:0;padding:5px 7px;border:1px solid rgba(255,255,255,.14);border-radius:8px;
-  background:#11151e;color:#eef0f4;font-size:11px}
+  background:#11151e;color:#eef0f4;font-size:.6875rem}
 .study-shelf-filter select:disabled{opacity:.5;cursor:not-allowed}
-.study-shelf-draghint{margin:0 10px 4px;color:#aeb5c0;font-size:9px;line-height:1.4}
+.study-shelf-draghint{margin:0 10px 4px;color:#aeb5c0;font-size:.5625rem;line-height:1.4}
 .study-shelf-list{display:flex;flex:1 1 0;flex-direction:column;gap:5px;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:3px 8px 6px}
 .study-book-card,.study-folder-card{display:flex;align-items:stretch;gap:4px;min-width:0;padding:4px;border:1px solid rgba(255,255,255,.07);border-radius:10px;background:rgba(0,0,0,.18)}
 .study-book-card:hover,.study-folder-card:hover{border-color:rgba(255,209,102,.35);background:rgba(255,255,255,.045)}
 .study-folder-card{border-color:rgba(255,209,102,.16);background:linear-gradient(100deg,rgba(255,209,102,.055),rgba(0,0,0,.18))}
 .study-book-open,.study-folder-open{display:flex;align-items:center;gap:9px;flex:1;min-width:0;padding:7px;border:0;border-radius:7px;background:transparent;text-align:left;color:inherit}
 .study-book-open:hover,.study-folder-open:hover{border:0;background:rgba(255,255,255,.055);color:#fff}
-.study-folder-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:42px;border-radius:8px;background:linear-gradient(145deg,rgba(255,209,102,.25),rgba(255,255,255,.035));font-size:20px}
-.study-shelf-back{align-self:stretch;min-height:32px;overflow:hidden;padding:6px 9px;border:1px dashed rgba(255,209,102,.28);border-radius:8px;background:rgba(255,209,102,.055);color:#f5dfa9;font-size:11px;font-weight:800;text-align:left;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.study-folder-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:42px;border-radius:8px;background:linear-gradient(145deg,rgba(255,209,102,.25),rgba(255,255,255,.035));font-size:1.25rem}
+.study-shelf-back{align-self:stretch;min-height:32px;overflow:hidden;padding:6px 9px;border:1px dashed rgba(255,209,102,.28);border-radius:8px;background:rgba(255,209,102,.055);color:#f5dfa9;font-size:.6875rem;font-weight:800;text-align:left;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
 .study-shelf-back:hover{border-color:rgba(255,209,102,.58);background:rgba(255,209,102,.12)}
-.study-drag-handle{min-width:25px!important;padding:5px 4px!important;color:#9ea5b0;font-size:12px!important;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.study-drag-handle{min-width:25px!important;padding:5px 4px!important;color:#9ea5b0;font-size:.75rem!important;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 .study-drag-handle:active{cursor:grabbing}
 .study-drag-handle[draggable="false"]{opacity:.45;cursor:not-allowed}
 .study-dragging{opacity:.45;border-color:rgba(117,216,255,.65)!important}
 .study-drop-target{border-color:rgba(117,216,255,.9)!important;background:rgba(80,190,255,.16)!important;box-shadow:inset 0 0 0 1px rgba(117,216,255,.25)}
-.study-book-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:42px;border-radius:8px;background:linear-gradient(145deg,rgba(255,209,102,.18),rgba(255,255,255,.035));font-size:20px}
+.study-book-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:42px;border-radius:8px;background:linear-gradient(145deg,rgba(255,209,102,.18),rgba(255,255,255,.035));font-size:1.25rem}
 .study-book-copy{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
-.study-book-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
-.study-book-sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#aeb5c0;font-size:10px;font-weight:600}
-.study-book-snippet{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#8c95a3;font-size:10px}
+.study-book-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.8125rem}
+.study-book-sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#aeb5c0;font-size:.625rem;font-weight:600}
+.study-book-snippet{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#8c95a3;font-size:.625rem}
 .study-book-tools{display:flex;align-items:flex-start;gap:2px;flex:none}
-.study-tool-btn{min-width:31px;padding:5px 7px;border-radius:7px;background:transparent;border-color:transparent;color:#c3c6ce;font-size:14px}
+.study-tool-btn{min-width:31px;padding:5px 7px;border-radius:7px;background:transparent;border-color:transparent;color:#c3c6ce;font-size:.875rem}
 .study-tool-btn:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);color:#fff}
 .study-delete-btn{color:#e7a2a2}.study-delete-btn:hover{border-color:rgba(255,100,100,.45);color:#ffbaba}
 .study-more-btn{width:100%;min-height:32px;margin-top:2px;padding:6px;border:1px dashed rgba(255,255,255,.2);border-radius:9px;
-  background:transparent;color:#cfd5de;font-size:11px;font-weight:800}
+  background:transparent;color:#cfd5de;font-size:.6875rem;font-weight:800}
 .study-more-btn:hover{border-color:rgba(255,209,102,.5);color:#ffe2a2}
-.study-shelf-empty,.study-shelf-more{padding:14px 10px;text-align:center;color:#aeb5c0;font-size:12px;line-height:1.55}
+.study-shelf-empty,.study-shelf-more{padding:14px 10px;text-align:center;color:#aeb5c0;font-size:.75rem;line-height:1.55}
 .study-shelf-foot{display:flex;justify-content:space-between;gap:8px;padding:7px 10px;border-top:1px solid rgba(255,255,255,.08);
-  color:#8f98a6;font-size:10px;line-height:1.4}
+  color:#8f98a6;font-size:.625rem;line-height:1.4}
 
 /* ===== 🔖 しおり一覧 ===== */
 .study-bookmark-list{display:flex;flex-direction:column;gap:5px;overflow-y:auto;overscroll-behavior:contain;padding:3px 8px 8px}
@@ -93,18 +93,18 @@
 .study-bookmark-card:hover{border-color:rgba(255,209,102,.5)}
 .study-bookmark-open{display:flex;align-items:center;gap:9px;flex:1;min-width:0;padding:7px;border:0;border-radius:7px;background:transparent;text-align:left;color:inherit}
 .study-bookmark-open:hover{border:0;background:rgba(255,255,255,.05);color:#fff}
-.study-bookmark-icon{display:grid;place-items:center;flex:0 0 34px;width:34px;height:38px;border-radius:8px;background:rgba(255,209,102,.14);font-size:17px}
+.study-bookmark-icon{display:grid;place-items:center;flex:0 0 34px;width:34px;height:38px;border-radius:8px;background:rgba(255,209,102,.14);font-size:1.0625rem}
 .study-bookmark-copy{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
-.study-bookmark-copy strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
-.study-bookmark-copy span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#a9b2be;font-size:10px}
-.study-bookmark-unset{min-width:31px;padding:5px 7px;border-radius:7px;background:transparent;border-color:transparent;color:#e7a2a2;font-size:14px}
+.study-bookmark-copy strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.75rem}
+.study-bookmark-copy span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#a9b2be;font-size:.625rem}
+.study-bookmark-unset{min-width:31px;padding:5px 7px;border-radius:7px;background:transparent;border-color:transparent;color:#e7a2a2;font-size:.875rem}
 .study-bookmark-unset:hover{border-color:rgba(255,100,100,.45);color:#ffbaba}
 
 /* ===== 取り込みの進み具合 ===== */
 .study-import-wrap{margin:0 10px 8px;padding:7px 9px;border:1px solid rgba(117,216,255,.22);border-radius:10px;background:rgba(80,190,255,.06)}
-.study-import-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px;color:#cfe4f4;font-size:11px;font-weight:750}
+.study-import-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px;color:#cfe4f4;font-size:.6875rem;font-weight:750}
 .study-import-cancel{min-height:24px;padding:2px 8px;border:1px solid rgba(255,140,140,.35);border-radius:7px;background:rgba(124,40,50,.22);
-  color:#ffd6d6;font-size:10px;font-weight:800}
+  color:#ffd6d6;font-size:.625rem;font-weight:800}
 .study-import-cancel:hover{border-color:rgba(255,140,140,.7);background:rgba(124,40,50,.4)}
 .study-import-track{height:7px;overflow:hidden;border-radius:99px;background:rgba(255,255,255,.1)}
 .study-import-fill{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#75d8ff,#ffd166);transition:width .18s}
@@ -114,18 +114,18 @@
 .study-welcome{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;width:100%;min-height:0;padding:25px;text-align:center;
   border:1px dashed rgba(255,255,255,.14);border-radius:14px;background:radial-gradient(circle at 50% 40%,rgba(255,209,102,.08),transparent 55%)}
 .study-welcome-mark{display:grid;place-items:center;width:76px;height:76px;border:1px solid rgba(255,209,102,.28);border-radius:24px;
-  background:rgba(255,209,102,.075);color:#ffdc94;font-size:42px;box-shadow:0 0 35px rgba(255,209,102,.1)}
+  background:rgba(255,209,102,.075);color:#ffdc94;font-size:2.625rem;box-shadow:0 0 35px rgba(255,209,102,.1)}
 .study-welcome h3{margin:0;color:#f6d79a;font-size:clamp(19px,2vw,28px)}
-.study-welcome p{max-width:780px;margin:0;color:#c2c6ce;font-size:13px;line-height:1.7}
-.study-welcome .study-supported{color:#9199a7;font-size:11px}
-.study-welcome .study-shortcuts{margin-top:8px;color:#9ca8b8;font-size:11px}
+.study-welcome p{max-width:780px;margin:0;color:#c2c6ce;font-size:.8125rem;line-height:1.7}
+.study-welcome .study-supported{color:#9199a7;font-size:.6875rem}
+.study-welcome .study-shortcuts{margin-top:8px;color:#9ca8b8;font-size:.6875rem}
 .study-book-view{display:flex;flex:1;flex-direction:column;min-width:0;min-height:0;overflow:hidden}
 .study-book-heading{display:flex;align-items:center;gap:9px;padding:0 0 8px}
 .study-book-heading-text{flex:1;min-width:0}
 .study-book-heading h3{overflow:hidden;margin:0;color:#f6e7c5;font-size:clamp(16px,1.5vw,21px);text-overflow:ellipsis;white-space:nowrap}
-.study-current-meta{margin-top:3px;color:#aab1be;font-size:11px}
+.study-current-meta{margin-top:3px;color:#aab1be;font-size:.6875rem}
 .study-small-btn{min-height:34px;padding:7px 10px;border:1px solid rgba(255,255,255,.16);border-radius:9px;background:rgba(255,255,255,.06);
-  color:#f4f2ed;font-size:12px;font-weight:800;white-space:nowrap}
+  color:#f4f2ed;font-size:.75rem;font-weight:800;white-space:nowrap}
 .study-small-btn:hover{border-color:rgba(255,209,102,.55);background:rgba(255,209,102,.12);color:#ffe4ac}
 .study-small-btn:disabled{opacity:.36}
 .study-small-btn.study-danger-btn{color:#ffc9c9;border-color:rgba(255,130,140,.28)}
@@ -133,30 +133,30 @@
 .study-auto-scroll-btn[aria-pressed="true"]{border-color:rgba(255,209,102,.75);background:rgba(255,209,102,.18);color:#ffe4ac}
 .study-toolbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:7px 8px;margin-bottom:8px;border:1px solid rgba(255,255,255,.09);
   border-radius:11px;background:rgba(255,255,255,.035)}
-.study-option{display:inline-flex;align-items:center;gap:6px;min-width:0;color:#c4c8d1;font-size:11px;font-weight:750}
-.study-option select{max-width:220px;min-width:105px;padding:6px 8px;border:1px solid rgba(255,255,255,.15);border-radius:8px;background:#11151e;color:#f3f3f6;font-size:12px}
-.study-check-option{display:inline-flex;align-items:center;gap:5px;min-height:31px;padding:4px 7px;border-radius:8px;color:#d0d3da;font-size:11px;font-weight:750}
+.study-option{display:inline-flex;align-items:center;gap:6px;min-width:0;color:#c4c8d1;font-size:.6875rem;font-weight:750}
+.study-option select{max-width:220px;min-width:105px;padding:6px 8px;border:1px solid rgba(255,255,255,.15);border-radius:8px;background:#11151e;color:#f3f3f6;font-size:.75rem}
+.study-check-option{display:inline-flex;align-items:center;gap:5px;min-height:31px;padding:4px 7px;border-radius:8px;color:#d0d3da;font-size:.6875rem;font-weight:750}
 .study-check-option input{accent-color:#ffd166}
 .study-check-option:hover{background:rgba(255,255,255,.04)}
 .study-tv-check{border:1px solid rgba(117,216,255,.18);background:rgba(80,190,255,.045)}
 .study-zoom-group{display:inline-flex;align-items:center;gap:3px;padding:2px 4px;border:1px solid rgba(255,255,255,.12);border-radius:9px}
-.study-zoom-group button{min-width:28px;min-height:26px;padding:2px 6px;border-radius:6px;font-size:12px;font-weight:900}
-.study-zoom-label{min-width:44px;color:#dfe3ea;font-size:10px;font-variant-numeric:tabular-nums;text-align:center}
-.study-advanced-hint{margin:3px 6px 7px;color:#aeb5c0;font-size:10px;line-height:1.5}
-.study-advanced-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 6px;color:#cfd4dd;font-size:11px;font-weight:750}
-.study-advanced-row select{max-width:min(190px,52vw);padding:5px 7px;border:1px solid rgba(255,255,255,.15);border-radius:7px;background:#11151e;color:#eef0f4;font-size:11px}
+.study-zoom-group button{min-width:28px;min-height:26px;padding:2px 6px;border-radius:6px;font-size:.75rem;font-weight:900}
+.study-zoom-label{min-width:44px;color:#dfe3ea;font-size:.625rem;font-variant-numeric:tabular-nums;text-align:center}
+.study-advanced-hint{margin:3px 6px 7px;color:#aeb5c0;font-size:.625rem;line-height:1.5}
+.study-advanced-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 6px;color:#cfd4dd;font-size:.6875rem;font-weight:750}
+.study-advanced-row select{max-width:min(190px,52vw);padding:5px 7px;border:1px solid rgba(255,255,255,.15);border-radius:7px;background:#11151e;color:#eef0f4;font-size:.6875rem}
 .study-read-filter-row input[type=range]{flex:1;min-width:90px;max-width:min(220px,52vw);accent-color:#ffd166}
-.study-read-filter-value{min-width:40px;color:#ffe4ac;font-size:11px;text-align:right;font-variant-numeric:tabular-nums}
+.study-read-filter-value{min-width:40px;color:#ffe4ac;font-size:.6875rem;text-align:right;font-variant-numeric:tabular-nums}
 .study-export-folder-controls{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end}
-.study-export-folder-controls .study-small-btn{padding:5px 7px;font-size:10px;white-space:nowrap}
-.study-export-folder-name{margin:2px 12px 5px;color:#aeb5c0;font-size:10px;line-height:1.4;overflow-wrap:anywhere}
+.study-export-folder-controls .study-small-btn{padding:5px 7px;font-size:.625rem;white-space:nowrap}
+.study-export-folder-name{margin:2px 12px 5px;color:#aeb5c0;font-size:.625rem;line-height:1.4;overflow-wrap:anywhere}
 .study-key-row{min-height:34px}
-.study-key-capture{display:inline-flex;align-items:center;gap:7px;min-height:29px;padding:4px 8px;border:1px solid rgba(255,255,255,.16);border-radius:7px;background:rgba(255,255,255,.045);color:#f0eee8;font-size:10px;font-weight:750;cursor:pointer}
+.study-key-capture{display:inline-flex;align-items:center;gap:7px;min-height:29px;padding:4px 8px;border:1px solid rgba(255,255,255,.16);border-radius:7px;background:rgba(255,255,255,.045);color:#f0eee8;font-size:.625rem;font-weight:750;cursor:pointer}
 .study-key-capture kbd{min-width:22px;padding:3px 5px;border:1px solid rgba(255,255,255,.16);border-radius:5px;background:#0e1219;color:#ffe2a2;font:700 11px/1.2 ui-monospace,monospace;text-align:center}
 .study-key-capture:hover,.study-key-capture.study-capture-active{border-color:rgba(255,209,102,.65);background:rgba(255,209,102,.12);color:#ffe2a2}
 .study-find-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:0 0 6px}
-.study-find{flex:1;min-width:130px;max-width:320px;padding:6px 9px;border:1px solid rgba(255,255,255,.16);border-radius:8px;background:#10131b;color:#f4f2ed;font-size:12px}
-.study-find-count{min-width:max-content;color:#aeb7c4;font-size:11px;font-variant-numeric:tabular-nums}
+.study-find{flex:1;min-width:130px;max-width:320px;padding:6px 9px;border:1px solid rgba(255,255,255,.16);border-radius:8px;background:#10131b;color:#f4f2ed;font-size:.75rem}
+.study-find-count{min-width:max-content;color:#aeb7c4;font-size:.6875rem;font-variant-numeric:tabular-nums}
 .study-find-count[data-state="none"]{color:#f3b0b0}
 
 /* ===== TVペイン ===== */
@@ -170,10 +170,10 @@
 #studyRoom .study-tv-screen>#video.study-tv-video-visible{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;
   max-width:none!important;max-height:none!important;opacity:1!important;object-fit:contain;pointer-events:none;z-index:1;background:#000}
 #studyRoom .study-tv-screen>#video.study-tv-video-hidden{display:none!important;opacity:0!important}
-.study-tv-empty{position:relative;z-index:2;max-width:80%;padding:8px;text-align:center;color:#a9b2bd;font-size:12px}
+.study-tv-empty{position:relative;z-index:2;max-width:80%;padding:8px;text-align:center;color:#a9b2bd;font-size:.75rem}
 .study-tv-label{position:absolute;right:8px;bottom:7px;left:8px;z-index:3;overflow:hidden;padding:5px 8px;border-radius:6px;background:linear-gradient(90deg,rgba(0,0,0,.72),rgba(0,0,0,.16));
-  color:#fff;font-size:11px;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 4px #000}
-.study-tv-caption{padding:5px 6px 0;color:#8f9aa8;font-size:10px;text-align:center}
+  color:#fff;font-size:.6875rem;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 4px #000}
+.study-tv-caption{padding:5px 6px 0;color:#8f9aa8;font-size:.625rem;text-align:center}
 .study-tv-caption .study-tv-hint{color:#7f8c9c}
 /* 🖥 TVの見た目（書斎の中だけの飾り。映像フィルター本体は設定側のものを使う） */
 .study-tv-screen[data-look="crt"]{border:6px solid #3a2e22;border-radius:22px;background:radial-gradient(ellipse at 50% 50%,#25332a,#080a09 80%);
@@ -221,9 +221,9 @@
 .study-hit-right{right:0;justify-content:flex-end;padding-right:clamp(8px,2vw,24px);background:linear-gradient(270deg,rgba(0,0,0,.18),transparent)}
 .study-hit span{font-size:clamp(26px,5vw,66px);font-weight:300;text-shadow:0 2px 8px #000}
 .study-image-stage:hover .study-hit{opacity:.52}
-.study-image-hint{position:absolute;right:10px;bottom:8px;left:10px;z-index:4;overflow:hidden;text-align:center;color:rgba(255,255,255,.54);font-size:10px;text-overflow:ellipsis;white-space:nowrap;pointer-events:none;text-shadow:0 1px 4px #000}
+.study-image-hint{position:absolute;right:10px;bottom:8px;left:10px;z-index:4;overflow:hidden;text-align:center;color:rgba(255,255,255,.54);font-size:.625rem;text-overflow:ellipsis;white-space:nowrap;pointer-events:none;text-shadow:0 1px 4px #000}
 .study-zoom-chip{position:absolute;top:8px;right:10px;z-index:5;padding:3px 7px;border:1px solid rgba(255,255,255,.18);border-radius:8px;
-  background:rgba(4,6,10,.7);color:#e9edf4;font-size:10px;font-variant-numeric:tabular-nums;pointer-events:none;opacity:0;transition:opacity .18s}
+  background:rgba(4,6,10,.7);color:#e9edf4;font-size:.625rem;font-variant-numeric:tabular-nums;pointer-events:none;opacity:0;transition:opacity .18s}
 .study-image-stage[data-zoom-active="1"] .study-zoom-chip{opacity:1}
 
 /* ===== 文章リーダー ===== */
@@ -240,7 +240,7 @@
   border-radius:8px;background-color:var(--study-theme-page);background-image:var(--study-theme-page-image);background-size:var(--study-theme-page-size);
   color:var(--study-theme-ink);font-family:var(--study-theme-font);
   font-size:calc(clamp(16px,1.15vw,22px) * var(--study-text-size));line-height:var(--study-text-leading);white-space:pre-wrap;overflow-wrap:anywhere;scroll-behavior:smooth}
-.study-text-stats{min-width:max-content;color:#8c95a3;font-size:10px;font-variant-numeric:tabular-nums}
+.study-text-stats{min-width:max-content;color:#8c95a3;font-size:.625rem;font-variant-numeric:tabular-nums}
 .study-text-page ruby{ruby-position:over}
 .study-text-page rt{font-size:.55em;color:inherit}
 mark.study-search-hit{border-radius:3px;background:rgba(255,196,60,.42);color:inherit;box-shadow:0 0 0 1px rgba(255,170,20,.5)}
@@ -368,9 +368,9 @@ mark.study-search-hit[data-current="1"]{background:#ff9d2e;color:#1a1200;box-sha
 .study-text-stage[data-theme="dream"] .study-text-page,.study-text-stage[data-theme="prism"] .study-text-page{box-shadow:0 3px 16px rgba(43,36,70,.12)}
 .study-editor-notice{display:flex;flex:0 0 auto;align-items:flex-start;justify-content:space-between;gap:12px;margin:0 0 8px;padding:9px 11px;border:1px solid rgba(117,216,255,.22);border-radius:9px;background:rgba(80,190,255,.055)}
 .study-editor-notice-copy{display:flex;flex:1;flex-direction:column;gap:3px;min-width:0}
-.study-editor-notice label{color:#e4edf6;font-size:11px;font-weight:850}
-.study-editor-notice p{margin:0;color:#aebdca;font-size:10px;line-height:1.45}
-.study-editor-meta{display:flex;flex-direction:column;align-items:flex-end;gap:4px;min-width:max-content;color:#aeb5c0;font-size:10px;text-align:right}
+.study-editor-notice label{color:#e4edf6;font-size:.6875rem;font-weight:850}
+.study-editor-notice p{margin:0;color:#aebdca;font-size:.625rem;line-height:1.45}
+.study-editor-meta{display:flex;flex-direction:column;align-items:flex-end;gap:4px;min-width:max-content;color:#aeb5c0;font-size:.625rem;text-align:right}
 .study-editor-stats{font-variant-numeric:tabular-nums}
 .study-editor-save-status{overflow-wrap:anywhere}
 .study-editor-save-status[data-state="studyEditorSaving"],.study-editor-save-status[data-state="studyEditorUnsaved"]{color:#ffe1a0}
@@ -386,16 +386,16 @@ mark.study-search-hit[data-current="1"]{background:#ff9d2e;color:#1a1200;box-sha
 .study-reader-footer{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:8px 0 0}
 .study-progress-wrap{display:flex;align-items:center;gap:8px;flex:1;min-width:120px;padding:3px 8px;border:1px solid rgba(255,255,255,.1);border-radius:9px;background:rgba(255,255,255,.035)}
 .study-progress-wrap input[type=range]{flex:1;min-width:45px;accent-color:#ffd166;touch-action:pan-y}
-.study-page-count{min-width:max-content;color:#b7bdc7;font-size:11px;font-variant-numeric:tabular-nums}
-.study-progress-done{min-height:26px;padding:3px 7px;border-radius:7px;font-size:10px}
+.study-page-count{min-width:max-content;color:#b7bdc7;font-size:.6875rem;font-variant-numeric:tabular-nums}
+.study-progress-done{min-height:26px;padding:3px 7px;border-radius:7px;font-size:.625rem}
 .studyTextProgress{min-width:max-content}
 
 /* ===== ❓ キーの説明 ===== */
 .study-help{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,6,10,.72);backdrop-filter:blur(4px)}
 .study-help-card{display:flex;flex-direction:column;gap:10px;width:min(640px,100%);max-height:100%;overflow:auto;padding:18px;
   border:1px solid rgba(255,209,102,.28);border-radius:16px;background:linear-gradient(160deg,rgba(26,30,39,.99),rgba(12,15,21,.99));box-shadow:0 20px 60px rgba(0,0,0,.6)}
-.study-help-card h3{margin:0;color:#f6d79a;font-size:17px}
-.study-help-list{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;margin:0;font-size:12px;color:#d6dae2}
+.study-help-card h3{margin:0;color:#f6d79a;font-size:1.0625rem}
+.study-help-list{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;margin:0;font-size:.75rem;color:#d6dae2}
 .study-help-list dt{color:#ffe3a8;font-weight:800;white-space:nowrap}
 .study-help-list dd{margin:0;line-height:1.55}
 .study-help-foot{display:flex;justify-content:flex-end;gap:8px}
@@ -422,30 +422,30 @@ body.study-room-open #floatingSafeBtn{display:none!important}
   .study-header{align-items:flex-start;flex-direction:column;gap:7px;padding:9px 10px}
   .study-brand{display:flex;align-items:baseline;justify-content:space-between;gap:12px;width:100%}
   .study-import-actions{justify-content:flex-start;width:100%;gap:5px}
-  .study-file-btn,.study-close-btn{min-height:34px;padding:6px 8px;font-size:11px}
+  .study-file-btn,.study-close-btn{min-height:34px;padding:6px 8px;font-size:.6875rem}
   .study-workspace{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(220px,44vh) minmax(0,1fr);gap:8px;padding:8px}
   .study-room.study-shelf-hidden .study-workspace{grid-template-rows:minmax(0,1fr)}
   .study-shelf{min-height:0}.study-shelf-heading{padding:7px 9px 5px}.study-shelf-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));align-content:start}
   .study-book-card,.study-folder-card{min-height:58px}.study-main{min-height:0}
-  .study-book-heading{gap:5px;padding-bottom:6px}.study-book-heading h3{font-size:15px}.study-current-meta{font-size:10px}
-  .study-small-btn{min-height:31px;padding:6px 8px;font-size:10px}
-  .study-toolbar{gap:4px;padding:5px;margin-bottom:5px}.study-option{font-size:10px}.study-option select{max-width:180px;min-width:86px;font-size:11px;padding:5px}
-  .study-check-option{font-size:10px;padding:3px 5px}
+  .study-book-heading{gap:5px;padding-bottom:6px}.study-book-heading h3{font-size:.9375rem}.study-current-meta{font-size:.625rem}
+  .study-small-btn{min-height:31px;padding:6px 8px;font-size:.625rem}
+  .study-toolbar{gap:4px;padding:5px;margin-bottom:5px}.study-option{font-size:.625rem}.study-option select{max-width:180px;min-width:86px;font-size:.6875rem;padding:5px}
+  .study-check-option{font-size:.625rem;padding:3px 5px}
   .study-tv-pane{padding:5px}.study-tv-screen{max-height:min(var(--study-tv-max,22vh),26vh)}
   .study-text-stage{padding:6px}.study-text-page{padding:calc(20px * var(--study-text-pad));font-size:calc(16px * var(--study-text-size))}
-  .study-editor-notice{gap:7px;padding:7px}.study-editor-meta{gap:3px;font-size:9px}.study-memo-editor{padding:10px;font-size:calc(13px * var(--study-text-size))}
-  .study-reader-footer{gap:4px;padding-top:5px}.study-progress-wrap{gap:4px;padding:2px 5px}.study-page-count{font-size:9px}
+  .study-editor-notice{gap:7px;padding:7px}.study-editor-meta{gap:3px;font-size:.5625rem}.study-memo-editor{padding:10px;font-size:calc(13px * var(--study-text-size))}
+  .study-reader-footer{gap:4px;padding-top:5px}.study-progress-wrap{gap:4px;padding:2px 5px}.study-page-count{font-size:.5625rem}
   .study-help{padding:10px}.study-help-card{padding:14px}
 }
 @media(max-width:560px){
-  .study-header{padding:7px}.study-import-actions{gap:4px}.study-file-btn,.study-close-btn{font-size:10px;padding:5px 6px}
+  .study-header{padding:7px}.study-import-actions{gap:4px}.study-file-btn,.study-close-btn{font-size:.625rem;padding:5px 6px}
   .study-workspace{grid-template-rows:minmax(210px,42vh) minmax(0,1fr);padding:6px}
   .study-book-heading-text{flex:1}.study-book-heading #studyBackBtn{max-width:75px;overflow:hidden}
   .study-book-heading #studyFullscreenBtn{max-width:80px;overflow:hidden;text-overflow:ellipsis}
-  .study-book-heading h3{font-size:13px}
+  .study-book-heading h3{font-size:.8125rem}
   .study-editor-notice{flex-direction:column}.study-editor-meta{flex-direction:row;align-items:center;justify-content:space-between;width:100%;min-width:0;text-align:left}
-  .study-image-hint{font-size:9px}
-  .study-reader-footer .study-small-btn{max-width:100%;padding:5px 6px;font-size:9px}
+  .study-image-hint{font-size:.5625rem}
+  .study-reader-footer .study-small-btn{max-width:100%;padding:5px 6px;font-size:.5625rem}
   .study-progress-wrap{min-width:75px;flex:1 1 100%}
   .study-progress-done{min-height:24px;padding:2px 5px}
   .study-help-list{grid-template-columns:minmax(0,1fr);gap:3px 0}
@@ -461,8 +461,8 @@ body.study-room-open #floatingSafeBtn{display:none!important}
 .study-settings-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none}
 .study-settings-options{min-height:0;overflow-y:auto;overscroll-behavior:contain}
 .study-settings-options .study-check-option{display:flex;justify-content:flex-start;padding:7px 6px}
-.study-settings-options .study-advanced-hint{font-size:12px}
-.study-settings-options .study-advanced-row{padding:7px 6px;font-size:12px}
+.study-settings-options .study-advanced-hint{font-size:.75rem}
+.study-settings-options .study-advanced-row{padding:7px 6px;font-size:.75rem}
 #studySettingsBtn{flex-shrink:0}
 
 /* 全画面フィット：固有サイズでgridの行が膨らまないよう、縦横とも枠を確定する。 */
