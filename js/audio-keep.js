@@ -154,6 +154,13 @@
     if (timer) return;
     timer = setTimeout(() => { timer = 0; recover("timer"); }, ms);
   }
+  /* 🎧 trk330：利用者が自分で再生／停止を押したら、予約した自動の再開を取り消す
+     （押した直後に勝手に鳴り出す・押したのに止まったまま、を防ぐ）。
+     鳴らす／止める本身は、呼び出し側（window.TrkMediaDispatch）が決める。 */
+  function cancel() {
+    if (timer) { clearTimeout(timer); timer = 0; }
+    want = false;
+  }
 
   /* ---------- 出来事 ---------- */
   function onPause() {
@@ -223,6 +230,7 @@
     limits: LIMITS,
     plan: keepPlan,
     recover: reason => recover(reason || "manual"),
+    cancel,   /* 🎧 trk330：利用者の操作で、予約した自動の再開を取り消す */
     state: () => ({
       want, attempts: attempts.length, stalled: now() - stallAt >= LIMITS.stallMs,
       failStreak, quiet: now() < quietUntil, contexts: contexts().length

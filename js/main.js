@@ -476,6 +476,15 @@ core.$("videoMaxChrome").addEventListener("change", e => {
   core.saveUserPrefs();
   core.emit("options");   /* 開いている 🖥 全画面・▶ メディアプレーヤーへ知らせる */
 });
+/* 🎛 trk330：プレイヤーの中の全画面で、左右の長押し（巻き戻し／早送り）を使う（既定オフ） */
+{
+  const hold = core.$("videoMaxHoldSeek");
+  if (hold) hold.addEventListener("change", e => {
+    core.settings.videoMaxHoldSeek = e.target.checked === true;
+    core.saveUserPrefs();
+    core.emit("options");   /* 開いている全画面のヒントと、長押しの可否へ知らせる */
+  });
+}
 core.$("scroll").addEventListener("input", () => {
   core.settings.scroll = Number(core.$("scroll").value) || 1;
   core.$("scrollVal").textContent = core.settings.scroll.toFixed(1) + "x"; core.saveUserPrefs();
@@ -508,6 +517,10 @@ function syncOptionsUI() {
   if (core.$("judgeOrdered")) core.$("judgeOrdered").checked = !!core.settings.judgeOrdered;
   if (core.$("favQuickUnfreeze")) core.$("favQuickUnfreeze").checked = !!core.settings.favQuickUnfreeze;   /* ⭐ trk215 */
   if (core.$("mediaReloadOnExit")) core.$("mediaReloadOnExit").checked = !!core.settings.mediaReloadOnExit;   /* 🚪 trk206 */
+  /* 🎛 trk330：プレイヤーの操作（既定オンのものは !== false で見る） */
+  if (core.$("playerExitEffects")) core.$("playerExitEffects").checked = core.settings.playerExitEffects === false;
+  if (core.$("effectsNow")) core.$("effectsNow").checked = core.settings.effectsNow !== false;
+  if (core.$("videoMaxHoldSeek")) core.$("videoMaxHoldSeek").checked = core.settings.videoMaxHoldSeek === true;
   if (core.$("artWallpaperBg")) core.$("artWallpaperBg").checked = !!core.settings.artWallpaperBg;
   if (core.$("useStudyArtwork")) core.$("useStudyArtwork").checked = !!core.settings.useStudyArtwork;
   if (core.$("hideArtworkDuringChart")) core.$("hideArtworkDuringChart").checked = !!core.settings.hideArtworkDuringChart;
@@ -521,7 +534,7 @@ function syncOptionsUI() {
 function optionsChanged() { core.saveUserPrefs(); syncOptionsUI(); core.emit("options"); }
 [["countdown", "countdown"], ["countdownSE", "countdownSE"], ["resumeCountdown", "resumeCountdown"],
  ["optHidden", "hidden"], ["optSudden", "sudden"], ["optMirror", "modMirror"], ["optRandom", "modRandom"],
- ["swayAllModes", "swayAllModes"], ["escNoReturn", "escNoReturn"], ["judgeOrdered", "judgeOrdered"], ["favQuickUnfreeze", "favQuickUnfreeze"], ["mediaReloadOnExit", "mediaReloadOnExit"],
+ ["swayAllModes", "swayAllModes"], ["escNoReturn", "escNoReturn"], ["judgeOrdered", "judgeOrdered"], ["favQuickUnfreeze", "favQuickUnfreeze"], ["mediaReloadOnExit", "mediaReloadOnExit"], ["playerExitEffects", "playerExitEffects"],   /* 🎛 trk330（画面では逆の意味で見せる：チェック＝従来の簡略画面） */
  ["artWallpaperBg", "artWallpaperBg"], ["useStudyArtwork", "useStudyArtwork"], ["hideArtworkDuringChart", "hideArtworkDuringChart"]].forEach(([id, key]) => {
   const el = core.$(id);
   if (el) el.addEventListener("change", e => { core.settings[key] = e.target.checked; optionsChanged(); });

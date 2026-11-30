@@ -36,7 +36,7 @@
 <meta name="theme-color" content="#07080d">
 <!-- 🏷 trk255：いまの版。設定の「🔄 アプリの更新」だけに出す（帯には出さない）。
      sw.js の CACHE と同じ番号にそろえる（tools と tests が見張ります）。 -->
-<meta name="trk-build" content="trk329">
+<meta name="trk-build" content="trk330">
 <!-- 🍎 iOS のホーム画面アプリ（standalone）として開くための指定。
      iOS 26 以降は manifest が無くても standalone で開きますが、古い iOS のために残します。 -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -595,6 +595,9 @@
             <!-- 🎛 trk222：スマホ型で、エフェクトの欄をどのタブに置くか -->
             <label class="check"><input id="fxInLibrary" type="checkbox"><span data-i18n="fxInLibrary"></span></label>
             <div class="hint" data-i18n="fxInLibraryHint"></div>
+            <!-- 🎛 trk330：通常のエフェクトタブに曲名と再生／一時停止を出す（既定オン） -->
+            <label class="check"><input id="effectsNow" type="checkbox"><span data-i18n="effectsNow"></span></label>
+            <div class="hint" data-i18n="effectsNowHint"></div>
           </details>
 
           <details class="panel" open>
@@ -1058,6 +1061,9 @@
               </label>
             </div>
             <div class="hint" data-i18n="videoChromeHint"></div>
+            <!-- 🎛 trk330：プレイヤーの中の全画面で、左右の長押しによる巻き戻し／早送りを使う（既定オフ） -->
+            <label class="check"><input id="videoMaxHoldSeek" type="checkbox"><span data-i18n="videoMaxHoldSeek"></span></label>
+            <div class="hint" data-i18n="videoMaxHoldSeekHint"></div>
             <!-- extras.js がここに「背景の暗さ・ぼかし」を追加します -->
 
             <div class="inline">
@@ -1334,6 +1340,9 @@
             <div class="hint" data-i18n="favQuickUnfreezeHint"></div>
             <label class="check"><input id="mediaReloadOnExit" type="checkbox"><span data-i18n="mediaReloadOnExit"></span></label>
             <div class="hint" data-i18n="mediaReloadOnExitHint"></div>
+            <!-- 🎛 trk330：再生→エフェクトの移動を、従来の簡略画面に戻す（既定は通常のエフェクトタブ） -->
+            <label class="check"><input id="playerExitEffects" type="checkbox"><span data-i18n="playerExitEffects"></span></label>
+            <div class="hint" data-i18n="playerExitEffectsHint"></div>
             <label class="check"><input id="artWallpaperBg" type="checkbox"><span data-i18n="artWallpaperBg"></span></label>
             <div class="hint" data-i18n="artWallpaperBgHint"></div>
             <label class="check"><input id="useStudyArtwork" type="checkbox"><span data-i18n="useStudyArtwork"></span></label>

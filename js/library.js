@@ -4316,20 +4316,29 @@ function startPreview() {
 }
 function stopPreview() {
   cancelAnimationFrame(fadeRaf);
+  /* 🎛 trk330：再生→エフェクトの移動では止めない（closeMedia が印を立てる）。
+     印は closeMedia の処理が終わったら必ず消す（次回の選曲・画面移動には持ち越さない）。 */
+  if (window._trkKeepTitlePlayback) return;
   if (core.phase === "title" && !video.paused) video.pause();
 }
 /* 🚪 メディアプレイヤーを抜けたあと、そのまま流し続ける（trk206）。
    位置は動かさず（＝読み込み直さない）、音量だけプレビュー相当（80%）へ静かに戻す。
-   止まっている・プレビューがオフ・タイトル以外・プレイヤーを開いているときは何もしない。 */
-function previewContinue() {
+   止まっている・プレビューがオフ・タイトル以外・プレイヤーを開いているときは何もしない。
+   🎛 trk330：keepVolume＝音量を下げない（再生→エフェクトの移動では、聴いていた音量のまま）。 */
+function previewContinue(keepVolume = false) {
   if (window._trkMediaPlayerMode || core.phase !== "title" || !core.settings.previewEnabled) return false;
   if (!core.currentSong || !video.src || video.paused) return false;
+  if (keepVolume) { video.muted = false; return true; }
   cancelAnimationFrame(fadeRaf);
   video.muted = false;   /* プレイヤーで消音していたときも、曲リストでは鳴らす（openMedia と同じ扱い） */
   fadeTo(core.settings.musicVolume * 0.8, 600);
   return true;
 }
 video.addEventListener("canplay", () => { if (previewPending) { previewPending = false; startPreview(); } });
+/* 🎛 trk330：closeMedia（再生→エフェクトの移動）が、この 1 回だけ自動停止を止めるための印。
+   readyState が 0（＝読み込み直し）になったら必ず外す（止まったまま・勝手に鳴り直すのを作らない）。 */
+video.addEventListener("emptied", () => { window._trkKeepTitlePlayback = false; });
+video.addEventListener("loadstart", () => { window._trkKeepTitlePlayback = false; });
 /* 🎵 trk226：試聴が終わったときに戻る位置。リピートが「1曲」なら頭から、
    それ以外は試聴の開始位置（プレビューの仕様）。下の再生バーの 🔁 と同じ設定を見ます。
    （純粋関数として切り出し、テストから直接動かせるようにしています） */

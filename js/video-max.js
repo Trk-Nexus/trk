@@ -21,6 +21,8 @@ Object.assign(TEXT.ja, {
   videoMaxFull: "⛶ ブラウザーの全画面", videoMaxExitFull: "⛶ ブラウザーの全画面を終了",
   videoMaxNoVideo: "まだ動画がありません。曲を選ぶと、ここに全画面で映します。",
   videoMaxHint: "左右を長押し：巻き戻し／早送り（徐々に加速）　動画をクリック：再生／一時停止　←→：10秒　ホイール：ポインターの位置で拡大・縮小（100〜500%）　ドラッグ：表示位置を動かす　🔍：100%に戻す　⛶：ブラウザーの全画面　ESC か ✕ で閉じます",
+  /* 🎛 trk330：プレイヤーで長押しシークがオフのときの説明（長押しの一文だけを抜く） */
+  videoMaxHintNoHold: "動画をクリック：再生／一時停止　←→：10秒　ホイール：ポインターの位置で拡大・縮小（100〜500%）　ドラッグ：表示位置を動かす　🔍：100%に戻す　⛶：ブラウザーの全画面　ESC か ✕ で閉じます",
   videoMaxZoomReset: "🔍 拡大率 {n}%（クリックで100%に戻す）",
   videoMaxSeek: "再生位置", videoMaxBack10: "10秒戻す", videoMaxForward10: "10秒進む",
   videoMaxPrev: "前の曲", videoMaxNext: "次の曲",
@@ -35,6 +37,8 @@ Object.assign(TEXT.en, {
   videoMaxFull: "⛶ Browser full screen", videoMaxExitFull: "⛶ Exit browser full screen",
   videoMaxNoVideo: "No video yet. Pick a song and it plays here full screen.",
   videoMaxHint: "Hold left / right: rewind / forward (accelerates) · Click the video: play / pause · ←→: 10 s · Wheel: zoom at the pointer (100–500%) · Drag: move the view · 🔍: back to 100% · ⛶: browser full screen · ESC or ✕ closes",
+  /* 🎛 trk330：プレイヤーで長押しシークがオフのときの説明（長押しの一文だけを抜く） */
+  videoMaxHintNoHold: "Click the video: play / pause · ←→: 10 s · Wheel: zoom at the pointer (100–500%) · Drag: move the view · 🔍: back to 100% · ⛶: browser full screen · ESC or ✕ closes",
   videoMaxZoomReset: "🔍 Zoom {n}% (click to go back to 100%)",
   videoMaxSeek: "Position", videoMaxBack10: "Back 10 seconds", videoMaxForward10: "Forward 10 seconds",
   videoMaxPrev: "Previous song", videoMaxNext: "Next song",
@@ -49,6 +53,8 @@ Object.assign(TEXT.zh, {
   videoMaxFull: "⛶ 浏览器全屏", videoMaxExitFull: "⛶ 退出浏览器全屏",
   videoMaxNoVideo: "还没有视频。选择歌曲后会在这里全屏播放。",
   videoMaxHint: "长按左侧／右侧：快退／快进（逐渐加速）　点击视频：播放／暂停　←→：10秒　滚轮：以指针位置为中心放大／缩小（100〜500%）　拖动：移动画面　🔍：回到100%　⛶：浏览器全屏　按 ESC 或 ✕ 关闭",
+  /* 🎛 trk330：プレイヤーで長押しシークがオフのときの説明（長押しの一文だけを抜く） */
+  videoMaxHintNoHold: "点击视频：播放／暂停　←→：10秒　滚轮：以指针位置为中心放大／缩小（100〜500%）　拖动：移动画面　🔍：回到100%　⛶：浏览器全屏　按 ESC 或 ✕ 关闭",
   videoMaxZoomReset: "🔍 缩放 {n}%（点击回到100%）",
   videoMaxSeek: "播放位置", videoMaxBack10: "后退 10 秒", videoMaxForward10: "前进 10 秒",
   videoMaxPrev: "上一首", videoMaxNext: "下一首",
@@ -63,6 +69,8 @@ Object.assign(TEXT.ko, {
   videoMaxFull: "⛶ 브라우저 전체 화면", videoMaxExitFull: "⛶ 브라우저 전체 화면 끝내기",
   videoMaxNoVideo: "아직 영상이 없습니다. 곡을 고르면 여기 전체 화면으로 보여 줍니다.",
   videoMaxHint: "왼쪽／오른쪽 길게 누르기: 되감기／빨리 감기 (점점 가속)　영상을 클릭: 재생／일시정지　←→: 10초　휠: 포인터 위치를 중심으로 확대·축소 (100〜500%)　드래그: 화면 이동　🔍: 100%로 되돌리기　⛶: 브라우저 전체 화면　ESC 또는 ✕ 로 닫습니다",
+  /* 🎛 trk330：プレイヤーで長押しシークがオフのときの説明（長押しの一文だけを抜く） */
+  videoMaxHintNoHold: "영상을 클릭: 재생／일시정지　←→: 10초　휠: 포인터 위치를 중심으로 확대·축소 (100〜500%)　드래그: 화면 이동　🔍: 100%로 되돌리기　⛶: 브라우저 전체 화면　ESC 또는 ✕ 로 닫습니다",
   videoMaxZoomReset: "🔍 확대율 {n}% (클릭하면 100%로)",
   videoMaxSeek: "재생 위치", videoMaxBack10: "10초 되감기", videoMaxForward10: "10초 빨리 감기",
   videoMaxPrev: "이전 곡", videoMaxNext: "다음 곡",
@@ -160,8 +168,14 @@ function stopHoldSeek() {
   holdPointer = null;
   if (seekNode) seekNode.hidden = true;
 }
+/* 🎛 trk330：プレイヤー（メディアプレイヤーの中の全画面）では、長押しシークは既定オフ。
+   ❓謎設定 videoMaxHoldSeek で使えるようにする。プレイヤーの外（TV ドックの全画面）は今までどおり。
+   加えて、プレイヤーでは約15秒（250ms × 60 回）で必ず止める（解除イベントが失われたときの保険）。 */
+const HOLD_LIMIT_TICKS = 60;
+const holdSeekAllowed = () => window._trkMediaPlayerMode !== true || !!(core.settings && core.settings.videoMaxHoldSeek === true);
 function tickHoldSeek() {
-  if (!isOn || holdPointer === null || document.hidden) { stopHoldSeek(); return; }
+  if (!isOn || holdPointer === null || document.hidden || !holdSeekAllowed()
+      || (window._trkMediaPlayerMode === true && holdTicks >= HOLD_LIMIT_TICKS)) { stopHoldSeek(); return; }
   suppressHoldClick = true;   /* 離したときに出る click で画面を閉じさせない */
   const seconds = holdSeekStep(holdTicks++);
   seekBy(holdDirection * seconds);
@@ -171,7 +185,7 @@ function tickHoldSeek() {
   holdTimer = setTimeout(tickHoldSeek, 250);
 }
 function startHoldSeek(e) {
-  if (!isOn) return;
+  if (!isOn || !holdSeekAllowed()) return;   /* 🎛 trk330：プレイヤーでは既定オフ */
   if (holdPointer !== null) { stopHoldSeek(); suppressHoldClick = true; return; }   /* 2本目：増やさない */
   suppressHoldClick = false;
   if (e.isPrimary === false || (e.button != null && e.button !== 0) || !Number.isFinite(videoEl.duration) || videoEl.duration <= 0) return;
@@ -642,6 +656,7 @@ function openMax() {
   resetZoomView();   /* 🔍 trk212：開くたびに 100%（全体が入る大きさ）から */
   if (window.TrkFrameInterp) { try { window.TrkFrameInterp.attach("max", canvas); } catch (_) {} }
   root.hidden = false;
+  applyTexts();   /* 🎛 trk330：プレイヤーの中か外かで、長押しの一文を出し入れする */
   document.body.classList.add("videoMaxOpen");
   try {
     if (videoEl.paused && videoEl.src) { const p = videoEl.play(); if (p && p.catch) p.catch(() => {}); playedByUs = true; }
@@ -678,6 +693,12 @@ function applyTexts() {
   if (!songTitle()) setI18n(titleNode, "videoMaxTitle");
   setI18n(noteNode, "videoMaxNoVideo");
   setI18n(hintNode, "videoMaxHint");
+  /* 🎛 trk330：長押しが使えないとき（プレイヤーで既定オフのとき）は、その一文だけを言わない。
+     残りの説明は今までどおり（操作を覚え直させない）。 */
+  if (hintNode && !holdSeekAllowed()) {
+    setI18n(hintNode, "videoMaxHintNoHold");
+    hintNode.dataset.i18n = "videoMaxHintNoHold";
+  }
   if (playNode) setI18n(playNode, videoEl.paused ? "videoMaxPlay" : "videoMaxPause");
   if (closeNode) { closeNode.title = tr("videoMaxClose"); closeNode.setAttribute("aria-label", closeNode.title); }
   if (backNode) { backNode.title = tr("videoMaxPrev"); backNode.setAttribute("aria-label", backNode.title); }
@@ -749,7 +770,7 @@ function build() {
     if (!suppressHoldClick || e.detail === 0) return;   /* e.detail===0 はキーボード等の click なので通す */
     e.preventDefault(); e.stopImmediatePropagation();
   }, true);
-  stage.addEventListener("lostpointercapture", e => capturedPointers.delete(e.pointerId));
+  stage.addEventListener("lostpointercapture", e => { capturedPointers.delete(e.pointerId); if (e.pointerId === holdPointer) stopHoldSeek(); });
   addEventListener("pointerup", endHoldSeek);
   addEventListener("pointerup", endZoomGesture);
   addEventListener("pointercancel", endZoomGesture);
@@ -806,7 +827,7 @@ on("songSelected", stopHoldSeek);   /* ⏩ 曲が替わったら長押しシー�
 on("songSelected", resetZoomView);  /* 🔍 trk212：曲が替わったら 100% に戻す（長押しシークは止める） */
 on("phase", p => { if (p === "playing" && isOn) closeMax(); });
 on("language", () => { if (isOn || root) applyTexts(); });
-on("options", () => { chromeShownKey = ""; if (isOn) { pokeChrome(); } });
+on("options", () => { chromeShownKey = ""; if (!holdSeekAllowed()) stopHoldSeek(); if (isOn) { pokeChrome(); } });
 
 window.TrkVideoMax = Object.freeze({
   version: 1,

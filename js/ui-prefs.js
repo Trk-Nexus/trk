@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 /* ============ 🖥 画面と再生バーの追加の設定（trk222・trk244） ============
 
-   設定（⚙ → 🖥 画面と再生バー／❓ 謎設定）の次の6つを配線します。
+   設定（⚙ → 🖥 画面と再生バー／❓ 謎設定）の次の7つを配線します。
 
      #uiScale        … 拡大率 50／75／100／125%（既定 100%）
      #fixedIconSize  … アイコンの大きさを 100% で固定する（既定オン）
@@ -10,6 +10,7 @@
      #uiDensity      … 表示の密度 自動（窓の広さ）／ゆったり／ふつう／ぎゅっと／ぎっしり（既定 自動。trk245）
      #uiScaleCompact … 縮小（75%・50%）は「詰めて多く見せる」で行う（既定オン。Clementine／MusicBee の
                        Compact の考え方。オンの 75%・50% では密度は拡大率から決まるので #uiDensity は伏せます）
+     #effectsNow     … 通常のエフェクトタブに、曲名と再生／一時停止を出す（既定オン。trk330）
 
    ・保存は本体の設定（core.settings）だけ。trk244 で uiDensity・uiScaleCompact の2つが増えました（既定値あり）。
    ・画面の形そのものの切り替えは js/mobile-shell.js、再生バーは js/player-bar.js が担当します。
@@ -26,10 +27,11 @@
     playerBarSeekLock: "playerBarSeekLock",     /* 🎵 trk226：バーに触れても位置を移動しない（既定オフ） */
     playerBarRepeatOneOnly: "playerBarRepeatOneOnly",   /* 🎵 trk227：リピートは なし⇄1曲 だけ（既定オフ） */
     playerBarShuffleInList: "playerBarShuffleInList",   /* 🎵 trk227：シャッフルはいまの一覧から（既定オフ） */
-    uiScaleCompact: "uiScaleCompact"                    /* 🧱 trk244：縮小は「詰めて多く見せる」（既定オン） */
+    uiScaleCompact: "uiScaleCompact",                   /* 🧱 trk244：縮小は「詰めて多く見せる」（既定オン） */
+    effectsNow: "effectsNow"                            /* 🎛 trk330：通常のエフェクトタブに曲名と再生／一時停止（既定オン） */
   };
   /* 既定が「オン」の設定と「オフ」の設定が混ざっているので、どちらかを明示する */
-  const DEFAULT_ON = new Set(["fixedIconSize", "uiModeLock", "uiScaleCompact"]);
+  const DEFAULT_ON = new Set(["fixedIconSize", "uiModeLock", "uiScaleCompact", "effectsNow"]);
 
   /* 🔤 trk246：書体の組み合わせ。選択肢は目録（js/typography.js）から1回だけ並べます。
      名前は相手の catalog の日本語そのまま（意訳して事実をずらさないため、4言語でも同じ名前を出します） */
@@ -185,6 +187,8 @@
         try {
           if (id === "uiModeLock" && window.Trk.mobileShell && window.Trk.mobileShell.applyMode) window.Trk.mobileShell.applyMode();
           if (id === "fxInLibrary" && window.Trk.mobileShell && window.Trk.mobileShell.sync) window.Trk.mobileShell.sync();
+          /* 🎛 trk330：通常タブの曲名・再生ボタンは、開き直さずに出し入れする */
+          if (id === "effectsNow" && window.Trk.mobileShell && window.Trk.mobileShell.sync) window.Trk.mobileShell.sync();
         } catch (_) {}
         /* 🎵 trk227：リピートの段を単曲だけにしたら、残っていた「全曲」は「なし」へ寄せる。
            どちらの設定も、バーと再生画面へ合図を出して、開き直さずに反映する */

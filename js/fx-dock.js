@@ -340,8 +340,18 @@ function msMeta() {
   } catch (_) {}
 }
 if (ms) {
-  setAct("play", () => { skipCountsIfHidden(); if (core.phase === "paused") window.Trk.play.resumeGame(); else core.video.play().catch(() => {}); });
-  setAct("pause", () => { if (core.phase === "playing") window.Trk.play.pauseGame(); else core.video.pause(); });
+  /* 🎧 trk330：再生／一時停止は 1 つの受け口（window.TrkMediaDispatch。js/media-player-mode.js）へ渡す。
+     画面ごとの登録に頼らず、タイトル画面・プレイヤー・ライブラリのどれでも同じように切り替わる。
+     まだ読み込まれていないとき（このファイルのほうが先）だけ、これまでどおりここで動かす。 */
+  setAct("play", () => {
+    skipCountsIfHidden();
+    if (typeof window.TrkMediaDispatch === "function") { window.TrkMediaDispatch("play"); return; }
+    if (core.phase === "paused") window.Trk.play.resumeGame(); else core.video.play().catch(() => {});
+  });
+  setAct("pause", () => {
+    if (typeof window.TrkMediaDispatch === "function") { window.TrkMediaDispatch("pause"); return; }
+    if (core.phase === "playing") window.Trk.play.pauseGame(); else core.video.pause();
+  });
   setAct("nexttrack", () => { goNext(); });
 }
 

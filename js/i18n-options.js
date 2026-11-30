@@ -43,6 +43,9 @@ Object.assign(TEXT.ja, {
   favQuickUnfreezeHint:"⭐ お気に入りの 🔒（凍結）を、押すだけで解除できるようにします。既定（チェックなし）は、誤って解かないように🔒を3秒長押しします。一括で管理・解除したいときのための、暫定的な設定です。",
   judgeOrdered:"🥁 判定を昔のやり方にする（時刻順・色違いは常にMISS）",
   judgeOrderedHint:"MANUALで、押したボタンをどのノーツに当てるかの決め方です。既定（チェックなし）は、同じ色のノーツを時刻順に探し、前にある別の色のノーツは時刻を過ぎていれば飛ばして叩けます。色違いの打鍵は、そのノーツの時刻よりPERFECT幅以上前なら空振り扱いです。密な連打で1個落としたり早すぎる空振りをしたりしても、次の正しい打鍵が前のノーツに吸われてMISSが連鎖しません。チェックを入れると、判定幅内でいちばん早いノーツを選び、色が違えば必ずMISSにする昔のやり方に戻ります（太鼓系に近い厳しさ。比較用）。",
+    /* 🎛 trk330：再生→エフェクトの移動先（❓謎設定）。既定は通常のエフェクトタブ */
+    playerExitEffects:"再生からエフェクトへ移動したときに、従来の簡略画面を表示する",
+    playerExitEffectsHint:"既定（チェックなし）では、再生のタブからエフェクトのタブへ移るとプレイヤーを閉じて、通常のエフェクトタブを表示します。曲は途切れず、再生の状態・位置・速度・音量もそのままです（停止中なら停止のまま）。チェックを入れると、昔の動き＝プレイヤーの中の簡略なエフェクト画面へ移ります。どちらの場合も、プレイヤー画面そのものを閉じるので、その画面だけのスリープタイマー・区間ループ・逆再生は解除されます。",
   mediaReloadOnExit:"🚪 メディアプレイヤーを抜けた時に曲を再読込する",
   mediaReloadOnExitHint:"既定（チェックなし）では、🎥基地を閉じても曲はそのまま流れ続けます（音量だけ、選曲中のプレビュー相当に戻ります）。メディアプレイヤーへ入るときと同じで、曲が途切れないので、曲リストでエフェクトや設定を触っても音が消えません。チェックを入れると、昔の動き＝閉じたときにいったん止めて、プレビューの開始位置から鳴らし直します（曲が途中で途切れる・頭出しになる不具合の再現用）。",
   artWallpaperBg:"🖼 ジャケット画像を全画面にする",
@@ -96,6 +99,9 @@ Object.assign(TEXT.en, {
   favQuickUnfreezeHint:"Lets you unlock a frozen ⭐ favorites folder (🔒) with a single click. By default the 🔒 must be held for 3 seconds so you do not unfreeze it by accident. This is a temporary escape hatch for managing and unfreezing several folders at once.",
   judgeOrdered:"🥁 Use the old hit matching (strict order; wrong colour always misses)",
   judgeOrderedHint:"How MANUAL decides which note your press belongs to. By default (unchecked) it looks for a note of the same colour in time order, and an earlier note of the other colour is skipped once its time has passed. A wrong-colour press that is earlier than the PERFECT window counts as a whiff. So in dense runs, dropping one note or whiffing early no longer makes your next correct presses get swallowed by the previous note in a chain of misses. Check this to go back to the old rule: the earliest note inside the window is taken, and a wrong colour is always a MISS (closer to Taiko-style strictness; for comparison).",
+    /* 🎛 trk330：where Player → Effects goes (mystery setting; default is the normal tab) */
+    playerExitEffects:"Use the old compact Effects screen when moving from Player to Effects",
+    playerExitEffectsHint:"By default (unchecked) moving from the Player tab to the Effects tab closes the player and shows the normal Effects tab. The song keeps playing, and the play state, position, speed and volume are kept (paused stays paused). Check this to bring back the old behaviour: the compact Effects screen inside the player. Either way the player screen itself closes, so its own sleep timer, section loop and reverse playback are released.",
   mediaReloadOnExit:"🚪 Reload the song when you leave the media player",
   mediaReloadOnExitHint:"By default (unchecked) the song keeps playing when you close 🎥 Base, at the preview volume used on the song list. Just like opening the player, the music never stops, so you can adjust effects and settings in the song list while it plays. Check this to bring back the old behaviour: closing the player stops the song and restarts it from the preview start position (useful for reproducing the “music cuts out / jumps back” bug).",
   artWallpaperBg:"🖼 Show artwork full-screen",
@@ -147,6 +153,9 @@ Object.assign(TEXT.zh, {
   favQuickUnfreezeHint:"让 ⭐ 收藏的 🔒（冻结）只要点按就能解除。默认（不勾选）需要长按 🔒 3秒，以免误解除。这是为了批量管理、解除时的临时设置。",
   judgeOrdered:"🥁 使用旧的判定分配（严格按时间顺序；颜色错误一律MISS）",
   judgeOrderedHint:"决定MANUAL模式中，你按下的按键归属于哪个音符。默认（不勾选）按时间顺序寻找同色音符；前面若有另一种颜色的未判定音符，只要其时刻已过就可以越过它击打。颜色错误的按键若早于PERFECT判定幅，则视为空打。这样在密集连打中漏掉一个或过早空打时，后续正确的按键不会被前一个音符吞掉而连续MISS。勾选后恢复旧规则：取判定幅内最早的音符，颜色不同则一律MISS（接近太鼓系的严格度，供比较）。",
+    /* 🎛 trk330：where Player → Effects goes (mystery setting; default is the normal tab) */
+    playerExitEffects:"从播放切换到效果时，显示以前的简洁画面",
+    playerExitEffectsHint:"默认（不勾选）时，从播放标签页切换到效果标签页会关闭播放器并显示普通的效果标签页。歌曲不会中断，播放状态、位置、速度和音量都保持不变（暂停则仍暂停）。勾选后恢复以前的行为：显示播放器内的简洁效果画面。两种情况下都会关闭播放器画面本身，因此该画面专用的睡眠定时器、区间循环和倒放会被解除。",
   mediaReloadOnExit:"🚪 离开媒体播放器时重新加载歌曲",
   mediaReloadOnExitHint:"默认（不勾选）时，关闭🎥基地后歌曲会继续播放（音量只回到选曲时预览的大小）。与打开媒体播放器时相同，音乐不会中断，因此可以在曲目列表中调整特效和设置。勾选后恢复旧行为：关闭时先停止，再从预览起始位置重新播放（用于重现“歌曲中途中断／回到开头”的异常）。",
   artWallpaperBg:"🖼 全屏显示封面图",
@@ -198,6 +207,9 @@ Object.assign(TEXT.ko, {
   favQuickUnfreezeHint:"⭐ 즐겨찾기의 🔒(동결)을 누르기만 하면 해제합니다. 기본값(체크 없음)은 실수로 풀지 않도록 🔒을 3초 길게 누릅니다. 한꺼번에 관리·해제할 때를 위한 임시 설정입니다.",
   judgeOrdered:"🥁 예전 판정 방식 사용(시각 순서 엄수・색이 다르면 항상 MISS)",
   judgeOrderedHint:"MANUAL에서 누른 버튼을 어느 노트에 적용할지 정하는 방식입니다. 기본값(체크 해제)은 같은 색 노트를 시각 순서로 찾고, 앞에 있는 다른 색 노트는 시각이 지났으면 건너뛰어 칠 수 있습니다. 색이 다른 입력이 그 노트의 시각보다 PERFECT 폭 이상 빠르면 헛침으로 처리합니다. 그래서 빽빽한 연타에서 하나를 놓치거나 너무 일찍 헛쳐도, 다음의 올바른 입력이 앞 노트에 흡수되어 MISS가 연쇄되지 않습니다. 체크하면 판정 폭 안에서 가장 이른 노트를 고르고 색이 다르면 반드시 MISS가 되는 예전 방식으로 돌아갑니다(태고 계열에 가까운 엄격함・비교용).",
+    /* 🎛 trk330：where Player → Effects goes (mystery setting; default is the normal tab) */
+    playerExitEffects:"재생에서 효과로 이동할 때 예전의 간단 화면을 표시",
+    playerExitEffectsHint:"기본값(체크 해제)에서는 재생 탭에서 효과 탭으로 이동하면 플레이어를 닫고 일반 효과 탭을 표시합니다. 곡은 끊기지 않고 재생 상태·위치·속도·음량도 그대로입니다(일시정지면 일시정지 그대로). 체크하면 예전 동작인 플레이어 안의 간단한 효과 화면으로 이동합니다. 어느 쪽이든 플레이어 화면 자체를 닫으므로, 그 화면만의 수면 타이머·구간 반복·역재생은 해제됩니다.",
   mediaReloadOnExit:"🚪 미디어 플레이어에서 나갈 때 곡을 다시 읽기",
   mediaReloadOnExitHint:"기본값(체크 해제)에서는 🎥기지를 닫아도 곡이 그대로 계속 재생됩니다(음량만 곡 선택 화면 미리 듣기 수준으로 돌아갑니다). 미디어 플레이어를 열 때와 같아서 음악이 끊기지 않으므로, 곡 목록에서 효과나 설정을 조정해도 소리가 사라지지 않습니다. 체크하면 예전 동작으로 돌아갑니다. 즉 닫을 때 한 번 멈추고 미리 듣기 시작 위치부터 다시 재생합니다(곡이 중간에 끊기거나 처음으로 돌아가는 버그 재현용).",
   artWallpaperBg:"🖼 앨범 아트를 전체 화면으로 표시",
