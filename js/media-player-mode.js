@@ -1309,6 +1309,7 @@ function installMediaSession() {
 }
 
 let statusNode, queueNode, progressNode, playNode, timeNode, titleNode, subNode, volumeNode, muteNode, shuffleNode, repeatNode, rateNode, sleepNode, searchNode;
+let controlsRow = null, progressRowNode = null;   /* 🎯 trk334：操作列（焦点が入っているあいだは薄くしない） */
 let reverseNode, loopStatusNode, loopSetANode, loopSetBNode, loopClearNode, loopModeNode, loopPresetListNode, loopSaveNode, loopClearPresetsNode;
 let loopPresetRenderKey = null, loopPresetRenderSig = null, loopQuickNodes = [];
 function tx(tag, key, cls) { const n = core.el(tag, cls || "", tr(key)); n.dataset.i18n = key; return n; }
@@ -2029,10 +2030,17 @@ function syncMediaStage() {
 function chromeApi() { return (window.Trk && window.Trk.viewerChrome) || null; }
 function mediaChromeMode() { const vc = chromeApi(); return vc ? vc.mode(core.settings && core.settings.videoMaxChrome) : "full"; }
 function playingNow() { try { return !!(core.videoReady && !core.video.paused && !core.video.ended); } catch (_) { return false; } }
+/* 🎯 trk334：操作列（mediaControls／mediaProgressRow）の中に焦点があるあいだは薄くしない。
+   薄くする CSS は `pointer-events: none` を伴うので、キーボードで辿っている最中に操作が効かなく
+   なってしまう（WCAG 2.4.11 と同じ考え方。全画面ビューアは viewer-chrome.js の holdForFocus）。 */
+function mediaChromeFocusInside() {
+  if (!controlsRow || !progressRowNode || !document.activeElement) return false;
+  return controlsRow.contains(document.activeElement) || progressRowNode.contains(document.activeElement);
+}
 function syncMediaChrome() {
   if (!dialog) return;
   const vc = chromeApi();
-  if (!vc || !vc.mediaAutoHide(mediaChromeMode(), playingNow())) {
+  if (!vc || !vc.mediaAutoHide(mediaChromeMode(), playingNow()) || mediaChromeFocusInside()) {
     clearTimeout(mediaChromeTimer); mediaChromeTimer = 0;
     dialog.classList.remove("mediaChromeIdle");
     return;
@@ -2040,7 +2048,8 @@ function syncMediaChrome() {
   if (mediaChromeTimer || dialog.classList.contains("mediaChromeIdle")) return;
   mediaChromeTimer = setTimeout(() => {
     mediaChromeTimer = 0;
-    if (dialog && mediaOpen) dialog.classList.add("mediaChromeIdle");
+    /* 待っているあいだに焦点が入ったら、薄くしない（時計が進んだあとの判断） */
+    if (dialog && mediaOpen && !mediaChromeFocusInside()) dialog.classList.add("mediaChromeIdle");
   }, vc.IDLE_MS);
 }
 function pokeMediaChrome() {
@@ -2109,7 +2118,8 @@ function renderMedia() {
     pipNode.setAttribute("aria-pressed", String(pipOn));
   }
   if (volumeNode) volumeNode.value = String(core.settings.musicVolume);
-  if (muteNode) { const isMuted = reverseActive || reverseLoading ? reverseVideoMuted : core.video.muted; muteNode.textContent = isMuted ? tr("mediaUnmute") : tr("mediaMute"); muteNode.dataset.i18n = isMuted ? "mediaUnmute" : "mediaMute"; }
+  /* 🎯 trk334：消音は「押しボタンが押されている状態」として読み上げにも渡す（文言の入れ替えだけに頼らない） */
+  if (muteNode) { const isMuted = reverseActive || reverseLoading ? reverseVideoMuted : core.video.muted; muteNode.textContent = isMuted ? tr("mediaUnmute") : tr("mediaMute"); muteNode.dataset.i18n = isMuted ? "mediaUnmute" : "mediaMute"; muteNode.setAttribute("aria-pressed", String(isMuted)); }
   if (shuffleNode) { shuffleNode.classList.toggle("selected", shuffle); shuffleNode.setAttribute("aria-pressed", String(shuffle)); }
   if (repeatNode) { repeatNode.value = repeatMode; }
   if (rateNode) rateNode.value = String(mediaRate);
@@ -2243,7 +2253,11 @@ function buildMedia() {
   /* 🎬 trk262：触れたら操作を出し直す（設定が bottom／none のときだけ隠れる） */
   dialog.addEventListener("pointermove", pokeMediaChrome);
   dialog.addEventListener("pointerdown", pokeMediaChrome);
-  dialog.addEventListener("focusin", pokeMediaChrome);
+  /* 🎯 trk334：focusin のたびに時計を戻すのはやめる。ボタンを押すたびに「2.6 秒で消える」が
+     やり直しになり、読み上げ・キーボードで操作していると画面が落ち着かないため。
+     代わりに「中に焦点があるあいだは薄くしない」を syncMediaChrome が見る（mediaChromeFocusInside）。
+     ここでは出し直すだけ（薄くなっていたら戻す）。 */
+  dialog.addEventListener("focusin", () => { if (dialog.classList.contains("mediaChromeIdle")) pokeMediaChrome(); });
   const header = core.el("header", "instHeader mediaHeader");
   const hwrap = core.el("div"); const h = tx("h2", "mediaTitle"); h.id = "mediaTitle";
   hwrap.append(h, tx("p", "mediaSubtitle", "instSubtitle"));
@@ -2281,7 +2295,7 @@ function buildMedia() {
   /* 📌 trk265（R3）：押せないときの理由。title はタッチ端末で長押ししても出ないので、見える1行を出す */
   pipWhy = core.el("p", "mediaPipWhy hint"); pipWhy.id = "mediaPipWhy"; pipWhy.hidden = true;
 
-  const controls = core.el("div", "mediaControls");
+  controlsRow = core.el("div", "mediaControls"); const controls = controlsRow;
   const prev = makeButton("mediaPrev", "mediaControlBtn");
   playNode = makeButton("mediaPlay", "mediaControlBtn mediaPlayBtn");
   const next = makeButton("mediaNext", "mediaControlBtn");
@@ -2308,7 +2322,7 @@ function buildMedia() {
   /* 🎧 trk327：失敗したときだけ出る「⟳ もう一度」（成功したら隠す） */
   retryNode = makeButton("mediaRetry", "mediaSmallBtn"); retryNode.hidden = true; controls.append(retryNode);
 
-  const progressRow = core.el("div", "mediaProgressRow");
+  const progressRow = core.el("div", "mediaProgressRow"); progressRowNode = progressRow;
   progressNode = document.createElement("input"); progressNode.type = "range"; progressNode.min = "0"; progressNode.step = "0.1"; progressNode.value = "0"; progressNode.className = "mediaProgress"; progressNode.setAttribute("aria-label", tr("mediaSeek"));
   timeNode = core.el("span", "mono mediaTime", "0:00 / 0:00");
   /* 🎧 trk327：読み込み中・詰まり・失敗の 1 行（無期限に出しっぱなしにしない） */
@@ -2511,7 +2525,7 @@ function buildMedia() {
 
   const options = core.el("div", "mediaOptions");
   const volumeRow = core.el("label", "mediaOption mediaVolumeRow"); volumeRow.append(tx("span", "mediaVolume"));
-  volumeNode = document.createElement("input"); volumeNode.type = "range"; volumeNode.min = "0"; volumeNode.max = "1"; volumeNode.step = "0.01"; volumeRow.append(volumeNode);
+  volumeNode = document.createElement("input"); volumeNode.type = "range"; volumeNode.min = "0"; volumeNode.max = "1"; volumeNode.step = "0.01"; volumeNode.setAttribute("aria-label", tr("mediaVolume")); volumeRow.append(volumeNode);
   volumeNode.addEventListener("input", () => { core.settings.musicVolume = Number(volumeNode.value); if (core.settings.musicVolume > 0) core.rememberMusicVolume(core.settings.musicVolume); core.video.volume = core.settings.musicVolume; if (reverseGain) reverseGain.gain.value = core.settings.musicVolume; core.saveUserPrefs(); });
   muteNode = makeButton("mediaMute", "mediaSmallBtn"); muteNode.addEventListener("click", () => { if (reverseActive || reverseLoading) { reverseVideoMuted = !reverseVideoMuted; if (reverseGain) reverseGain.gain.value = reverseVideoMuted ? 0 : core.settings.musicVolume; } else core.video.muted = !core.video.muted; renderMedia(); });
   shuffleNode = makeButton("mediaShuffle", "mediaSmallBtn"); shuffleNode.addEventListener("click", () => setShuffle(!shuffle));
@@ -2690,6 +2704,7 @@ function buildMedia() {
     loopPresetRenderKey = loopPresetRenderSig = null;
     if (searchNode) searchNode.placeholder = tr("mediaSearch");
     if (progressNode) progressNode.setAttribute("aria-label", tr("mediaSeek"));
+    if (volumeNode) volumeNode.setAttribute("aria-label", tr("mediaVolume"));
     if (wallOverlay) wallOverlay.setAttribute("aria-label", tr("mediaWall"));
     if (lyricsListNode) lyricsListNode.dataset.sig = "";   /* 🎤 言語が変わったら歌詞リストを作り直す（trk166） */
     renderSubs();   /* 💬 字幕パネルの出典・状態の文章を新しい言語で（trk169） */

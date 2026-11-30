@@ -44,6 +44,16 @@
     return { top: touched, bottom: touched };                 /* full */
   }
 
+  /* 🎯 trk334：焦点が入っているバーは隠さない。
+     隠す＝`hidden` にすると、その中にあったボタンはタブ順から消えて焦点が body へ落ちる
+     （WCAG 2.4.11「焦点が隠れない」）。キーボードで操作しているあいだは、触っていなくても出す。
+     show = bars() の戻り値、focus = { top:上の中に焦点があるか, bottom:下の中に焦点があるか } */
+  function holdForFocus(show, focus) {
+    const s = show || {};
+    const f = focus || {};
+    return { top: !!s.top || !!f.top, bottom: !!s.bottom || !!f.bottom };
+  }
+
   /* ▶ メディアプレーヤー：操作列を触らないと隠すか。
      全画面と同じ設定を使うが、あちらは「操作列が唯一の入口」なので
      bottom と none は同じ扱い（再生中だけ隠し、触れたら出す・止めたら出す）。 */
@@ -65,7 +75,7 @@
   window.Trk = window.Trk || {};
   window.Trk.viewerChrome = Object.freeze({
     MODES, SUBS_POS, SUBS_SIZE, IDLE_MS, REVEAL_MS, EDGE_PX,
-    mode, bars, mediaAutoHide, subsPos, subsSize, subsScale, subsAttrs
+    mode, bars, holdForFocus, mediaAutoHide, subsPos, subsSize, subsScale, subsAttrs
   });
 })();
 /* ✅ viewer-chrome.js 完了 */

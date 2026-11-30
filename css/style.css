@@ -2250,6 +2250,10 @@ body.helpTextOff .mediaWallHintText{display:none!important}
 .videoMaxHint{position:absolute;left:0;right:0;bottom:62px;z-index:2;margin:0;padding:6px 14px;text-align:center;
   color:rgba(255,255,255,.62);font-size:.6875rem;transition:opacity .25s}
 .videoMaxHint[hidden]{display:none!important}
+/* 🎯 trk334：全画面ビューアのボタンにも、はっきりした焦点の輪を出す。
+   映像の上は背景が黒く、既定の `outline` は環境によっては沈むので、金（--ui-gold）で 3px。
+   `#videoMaxView` の中でだけ効かせる（ほかの画面の見た目は今までどおり）。 */
+#videoMaxView :where(button, input, select):focus-visible{outline:3px solid #ffd166;outline-offset:3px;border-radius:10px}
 #videoMaxView.idle{cursor:none}
 body.videoMaxOpen{overflow:hidden;overscroll-behavior:none}
 @media(prefers-reduced-motion:reduce){#videoMaxView,.videoMaxTop,.videoMaxHint{transition:none}}
