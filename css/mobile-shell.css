@@ -67,7 +67,7 @@
   align-items: center; justify-content: center; gap: 2px; padding: 5px 2px;
   border: 0; border-radius: 12px; background: transparent; color: var(--ui-muted); font-size:1.25rem;
 }
-.trk-mobile-nav button[aria-current="page"] { color: var(--ui-accent-ink, var(--ui-accent)); background: var(--ui-button-hover); }
+.trk-mobile-nav button[aria-current="page"] { color: var(--ui-accent-ink, var(--ui-accent)); }
 .trk-mobile-nav-label { font-size:.6875rem; white-space: nowrap; }
 .trk-mobile-media-game { min-height: 44px; font-size:.8125rem; }
 @media (max-width: 360px) { .trk-mobile-nav-label { font-size:.625rem; letter-spacing: -.02em; } }

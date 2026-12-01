@@ -400,3 +400,19 @@ cd /tmp/browser && LD_LIBRARY_PATH=/tmp/al2023x/lib \
 `run-all.mjs` からも流れます（`SMOKE_BASE`＝ソース、`SMOKE_DIST_BASE`＝配布 ZIP を**別々**に受け取る）。展開先が無いときは `SMOKE_SKIP_MISSING=1` でその回だけ飛ばせます。
 
 ⚠ 案内は `<details id="mmdPanel">` の中です。**閉じている間はリンクに焦点を当てられません**（`focus()` が効かず `body` が残る）。人が見るときと同じく、⚙ → 欄を開いてから確かめます。
+
+## 30. 読み上げ・色の点検（axe-core・trk356）
+
+`tools/axe-audit.mjs`。jsdom ではなく**本物の Chromium** で axe を当てます（点検は「ときどき」なので `npm run check` には入れません）。
+
+```sh
+mkdir -p /tmp/axe && cd /tmp/axe && npm pack axe-core && tar xzf axe-core-*.tgz
+cp package/axe.min.js /tmp/browser/axe.min.js
+cd /tmp/browser && LD_LIBRARY_PATH=/tmp/al2023x/lib \
+  node /home/user/trk/tools/axe-audit.mjs --url=http://127.0.0.1:8770/index.html \
+       --allow=region --json=/tmp/axe.json
+```
+
+- 見るのは ①**起動したままの画面** ②⚙ 設定を開き、中の `<details>` を**全部開いた**状態（axe は閉じた中身を飛ばすため）。
+- `--allow=region,landmark-one-main` のように書くと、[`docs/QUALITY-CHECKS.md`](../QUALITY-CHECKS.md) §3 で**直さないと決めたもの**だけを「許容」にできます（結果には残ります）。終了コードは、許容していない違反が 1 つでもあれば 1。
+- 2026-12-01 の結果：**`region` のみ**（`<main>` が無い＝§3 の判断どおり）。色のコントラストは 2 件見つけて直しました（`--ui-accent-ink` の未定義・下のナビの 4.35:1）。
