@@ -167,10 +167,12 @@ describe("trk234 消すときの約束（コードの読み取り）", () => {
     assert.match(delMany, /packSizeText\(plan\.bytes\)/);
   });
 
+  /* 🗣 trk346：窓は OS の confirm()／prompt() から、このアプリの窓（core.confirmDialog／promptDialog）に。
+     **二重確認という約束（件数と合計 → DELETE と入力）は変えない**ので、そこだけを読み替える。 */
   test("全部消すは二重確認（件数と合計 → DELETE と入力）", () => {
     const wipe = between(custom, "async function wipeAllPacks() {", "async function renderPackList() {");
-    assert.match(wipe, /confirm\(tr\("packWipeConfirm"/);
-    assert.match(wipe, /prompt\(tr\("packWipeType"/);
+    assert.match(wipe, /core\.confirmDialog\(\{[\s\S]*?tr\("packWipeConfirm"/);
+    assert.match(wipe, /core\.promptDialog\(\{[\s\S]*?tr\("packWipeType"/);
     assert.match(wipe, /typed !== "DELETE"/);
     assert.match(wipe, /skipConfirm:true/);   /* 2回目の確認は「DELETE」の入力で済ませる */
   });
@@ -228,8 +230,10 @@ describe("trk234 画面の入口と文（index.html・4言語）", () => {
   });
 
   test("1件だけ消す道（これまでどおり）は残っている", () => {
-    assert.match(custom, /async function deletePackById\(id\)/);
-    assert.match(custom, /confirm\(tr\("confirmDeletePack"\)\)/);
+    /* 🗣 trk346：`opts.skipConfirm` が増え、窓もアプリの窓に。**返り値の約束（true／false）は同じ**。 */
+    assert.match(custom, /async function deletePackById\(id, opts\)/);
+    assert.match(custom, /core\.confirmDialog\(\{[\s\S]*?tr\("confirmDeletePack"\)/);
+    assert.match(custom, /if \(!ok\) return false;/);
   });
 });
 

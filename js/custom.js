@@ -123,9 +123,15 @@ core.$("makerImportFile").addEventListener("change", async e => {
 core.$("makerDeleteBtn").addEventListener("click", () => {
   const id = core.settings.skin;
   if (!Object.prototype.hasOwnProperty.call(core.customSkinDefs, id)) { core.setStatus("makerStatus", "builtinLocked"); return; }
-  if (!confirm(tr("confirmDelete"))) return;
-  delete core.customSkinDefs[id]; delete window.Trk.data.SKINS[id]; core.saveCustomSkins();
-  core.buildSkinGrid(); core.applySkin("shadow"); fillSkinMaker("shadow"); core.setStatus("makerStatus", "skinDeleted");
+  /* 🗣 trk346：`confirm()` を、このアプリの窓に（続きは「はい」のあと＝今までと同じ順番） */
+  core.confirmThen({
+    mark: "skinDelete", danger: true,
+    title: tr("skinDeleteTitle"), body: tr("confirmDelete"),
+    yes: tr("confirmDeleteYes"), no: tr("askNo"),
+  }, () => {
+    delete core.customSkinDefs[id]; delete window.Trk.data.SKINS[id]; core.saveCustomSkins();
+    core.buildSkinGrid(); core.applySkin("shadow"); fillSkinMaker("shadow"); core.setStatus("makerStatus", "skinDeleted");
+  });
 });
 
 /* ============ ZIP（.stpack の中身） ============ */
@@ -625,7 +631,15 @@ async function activatePack(id, { restore = false, skipConfirm = false } = {}) {
     return false;
   }
   const m = rec.manifest, f = rec.files || {};
-  if (!restore && !skipConfirm && m.mascot && m.mascot.vrm && !confirm(tr("packConfirm") + (m.license || "—"))) return false;
+  /* 🗣 trk346：`confirm()` を、このアプリの窓に（VRM のパックを当てる前の確認。破壊的ではないので danger にしない） */
+  if (!restore && !skipConfirm && m.mascot && m.mascot.vrm) {
+    const ok = await core.confirmDialog({
+      mark: "packActivate",
+      title: tr("packConfirmTitle"), body: tr("packConfirm") + String(m.license || "—"),
+      yes: tr("askYes"), no: tr("askNo"),
+    });
+    if (!ok) return false;
+  }
   const prevHadSounds = packRuntime.hadSounds;   /* deactivatePack が消すので先に覚える（SEの戻し忘れ・競合よけ） */
   if (!restore) { packSnapshot(); packRebase(); }   /* パックを当てる前の値を控える（A→Bの切り替えでは上書きせず、A中に自分で変えた項目だけ取り込む） */
   deactivatePack(false);
@@ -992,8 +1006,17 @@ async function listInstalledFonts() {
   try { recs = await packDB.all(); } catch (_) { return []; }
   return packFontRows(recs.map(r => ({ id:r.id, manifest:r.manifest, files:r.files || {}, active: packRuntime.id === r.id })));
 }
-async function deletePackById(id) {
-  if (!confirm(tr("confirmDeletePack"))) return false;
+async function deletePackById(id, opts) {
+  /* 🗣 trk346：`confirm()` を、このアプリの窓に。この関数は `async` なので、**答えを待ってから**続きを書けます
+     （返り値の約束＝true／false は今までどおり）。`opts.skipConfirm` は「手前で確認済み」のとき。 */
+  if (!(opts && opts.skipConfirm)) {
+    const ok = await core.confirmDialog({
+      mark: "packDelete", danger: true,
+      title: tr("packDeleteTitle"), body: tr("confirmDeletePack"),
+      yes: tr("confirmDeleteYes"), no: tr("askNo"),
+    });
+    if (!ok) return false;
+  }
   let rec = null; try { rec = await packDB.get(id); } catch (_) {}
   const wasActive = packRuntime.id === id;
   if (wasActive) deactivatePack();
@@ -1014,10 +1037,15 @@ async function deletePacksByIds(ids, opts) {
   const plan = packDeletePlan(recs.map(r => ({ id:r.id, size:packRecordSize(r), active:packRuntime.id === r.id })), want);
   if (!plan.count) { core.setStatus("packStatus", "packDeleteNone"); return { ok:0, bad:0, bytes:0, missing:plan.missing, cancelled:false }; }
   if (!silent) {
+    /* 🗣 trk346：`confirm()` を、このアプリの窓に（件数と合計を本文に出す） */
     const vars = { n:plan.count, size:packSizeText(plan.bytes) };
-    if (!confirm(tr(plan.activeIds.length ? "packDeleteSelectedConfirmActive" : "packDeleteSelectedConfirm", vars))) {
-      return { ok:0, bad:0, bytes:0, cancelled:true };
-    }
+    const ok = await core.confirmDialog({
+      mark: "packDeleteMany", danger: true,
+      title: tr("packDeleteManyTitle"),
+      body: tr(plan.activeIds.length ? "packDeleteSelectedConfirmActive" : "packDeleteSelectedConfirm", vars),
+      yes: tr("confirmDeleteYes"), no: tr("askNo"),
+    });
+    if (!ok) return { ok:0, bad:0, bytes:0, cancelled:true };
   }
   if (plan.activeIds.length) { try { deactivatePack(); } catch (_) {} }
   let ok = 0, bad = 0, bytes = 0, hasSongs = false;
@@ -1042,8 +1070,22 @@ async function wipeAllPacks() {
   try { recs = await packDB.all(); } catch (_) { recs = []; }
   const info = packUsageInfo(recs.map(r => ({ id:r.id, size:packRecordSize(r), active:packRuntime.id === r.id })), null);
   if (!info.count) { core.setStatus("packStatus", "packWipeNone"); return { ok:0, cancelled:false }; }
-  if (!confirm(tr("packWipeConfirm", { n:info.count, size:packSizeText(info.total) }))) return { ok:0, cancelled:true };
-  const typed = typeof prompt === "function" ? String(prompt(tr("packWipeType", { n:info.count, size:packSizeText(info.total) })) || "").trim() : "";
+  /* 🗣 trk346：1 回目＝件数と合計の確認 → 2 回目＝DELETE と打たせる（**今までと同じ 2 段・同じ順番**）。
+     この関数は `async` なので、窓の答えを待ってから続けます（返り値は今までどおり）。 */
+  const vars = { n:info.count, size:packSizeText(info.total) };
+  const go = await core.confirmDialog({
+    mark: "packWipe", danger: true,
+    title: tr("packWipeTitle"), body: tr("packWipeConfirm", vars),
+    yes: tr("confirmWipeAll"), no: tr("askNo"),
+  });
+  if (!go) return { ok:0, cancelled:true };
+  const typedRaw = await core.promptDialog({
+    mark: "packWipeType", danger: true, maxlength: 40,
+    title: tr("packWipeTypeTitle"), body: tr("packWipeType", vars),
+    label: tr("packWipeTypeLabel"),
+    ok: tr("confirmWipeGo"), cancel: tr("askNo"),
+  });
+  const typed = String(typedRaw == null ? "" : typedRaw).trim();
   if (typed !== "DELETE") { core.setStatus("packStatus", typed ? "packWipeBadWord" : null); return { ok:0, cancelled:true }; }
   const r = await deletePacksByIds(recs.map(rec => rec.id), { skipConfirm:true });
   core.setStatus("packStatus", "packWipeDone", { n:r.ok, size:packSizeText(r.bytes) });
@@ -1463,7 +1505,12 @@ function wireSkinImports() {
   const clear = core.$("skinImportClear");
   if (clear) clear.addEventListener("click", async () => {
     if (!importedIds().length) return;
-    if (!confirm(tr("skinImportClearConfirm", { n: importedIds().length }))) return;
+    /* 🗣 trk346：`confirm()` を、このアプリの窓に */
+    if (!await core.confirmDialog({
+      mark:"skinImportClear", danger:true,
+      title:tr("skinImportClearTitle"), body:tr("skinImportClearConfirm",{ n:importedIds().length }),
+      yes:tr("confirmDeleteYes"), no:tr("askNo"),
+    })) return;
     const n = await clearImported();
     importStatus("skinImportCleared", { n });
   });

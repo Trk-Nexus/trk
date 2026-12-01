@@ -208,10 +208,17 @@ describe("trk345 promptDialog（1 行の入力）", () => {
 });
 
 describe("trk345 この版では、まだどの画面も置き換えていない（土台だけ）", () => {
-  test("confirm( の呼び出しは、まだ残っている（置き換えは trk346／trk347）", () => {
-    const files = ["js/custom.js", "js/game.js", "js/library.js", "js/study-room.js", "js/tv-dock.js", "js/synth-mode.js", "js/addons.js"];
-    const still = files.filter(f => /[^.\w]confirm\(/.test(read(f)));
-    assert.ok(still.length >= 5, `まだ置き換えていない（残り: ${still.join(", ")}）`);
+  /* 🗣 trk346：置き換えが進んだので、この見張りは「進み具合」を見る形に。
+     ・置き換え済みの画面は、素の confirm() が **0 か所**
+     ・まだの画面（trk347）は、**残っている**（黙って増減しないように数える） */
+  test("confirm( は 1 画面ずつ減っている（trk346 で custom／game／library を置き換え済み）", () => {
+    /* 注：行内コメントの `confirm(` を拾わないよう、コメントを落としてから数える */
+    const bare = f => read(f).replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
+    const done = ["js/custom.js", "js/game.js", "js/library.js"].filter(f => /[^.\w]confirm\(/.test(bare(f)));
+    assert.deepEqual(done, [], `置き換え済みの画面に confirm() が残っている: ${done.join(", ")}`);
+    const todo = ["js/study-room.js", "js/tv-dock.js", "js/synth-mode.js", "js/addons.js"];
+    const still = todo.filter(f => /[^.\w]confirm\(/.test(bare(f)));
+    assert.deepEqual(still, todo, "trk347 で置き換える分は、まだ残っている（この版では触らない）");
   });
 
   test("文言は 4 言語そろっている", () => {
