@@ -167,7 +167,8 @@ describe("trk227 シャッフルの範囲：全体／いまの一覧", () => {
       const body = extract(src, fnName, "\n}\n");
       assert.match(body, /const list = shufflePool\(\)/, `${fnName} が同じ並びを使う`);
     }
-    assert.match(src, /previewRestartFor, shufflePool \}\);/, "Trk.library から読める");
+    /* 🗣 trk349：公開名の並びの**末尾**に `plMoveSong` が増えた。並びに寄らず、窓口にあることを見る */
+    assert.match(src, /\{[^}]*\bshufflePool\b[^}]*\}\);/, "Trk.library から読める");
   });
 });
 

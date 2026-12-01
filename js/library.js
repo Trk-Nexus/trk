@@ -775,7 +775,9 @@ Object.assign(TEXT.ja, {
   plMatchMemo:"カタログ照合メモ（キャラ名など）", plMatchMemoPh:"例：Suguri",
   plMatchMemoNote:"例：BELIEVE のメモに「Suguri」と入れると、「Suguri - BELIEVE」にも照合します。曲名かメモ部分の片方だけが合う場合も候補にします。表示される曲名は BELIEVE のままです。",
   plInLists:"プレイリストに入れる", plProfileSave:"💾 保存", plProfileSaved:"🎶 曲のプロフィールを保存しました",
-  plTabHint:"このプレイリストは空です。曲を長押し →「プレイリストに入れる」、または曲をタブへドラッグして追加できます。"
+  plTabHint:"このプレイリストは空です。曲を長押し →「プレイリストに入れる」、または曲をタブへドラッグして追加できます。",
+  /* 🗣 trk349：ドラッグの代わりの「上へ／下へ」（キーボード・読み上げでも順番を変えられる） */
+  libMoveUp:"上へ", libMoveDown:"下へ"
 });
 Object.assign(TEXT.en, {
   plNewTab:"📁 New playlist", plDefaultName:"Playlist {n}", plGlobalTitle:"📚 Playlists",
@@ -795,7 +797,8 @@ Object.assign(TEXT.en, {
   plMatchMemo:"Catalog match hint (character, etc.)", plMatchMemoPh:"e.g. Suguri",
   plMatchMemoNote:"For example, adding “Suguri” to “BELIEVE” also matches “Suguri - BELIEVE”. Either the title or memo side can match on its own; the displayed title stays BELIEVE.",
   plInLists:"Add to playlists", plProfileSave:"💾 Save", plProfileSaved:"🎶 Song profile saved",
-  plTabHint:"This playlist is empty. Long-press a song → “Add to playlists”, or drag a song onto the tab."
+  plTabHint:"This playlist is empty. Long-press a song → “Add to playlists”, or drag a song onto the tab.",
+  libMoveUp:"Up", libMoveDown:"Down"
 });
 Object.assign(TEXT.zh, {
   plNewTab:"📁 新建播放列表", plDefaultName:"播放列表{n}", plGlobalTitle:"📚 播放列表",
@@ -815,7 +818,8 @@ Object.assign(TEXT.zh, {
   plMatchMemo:"目录匹配备注（角色等）", plMatchMemoPh:"例如：Suguri",
   plMatchMemoNote:"例如，给 BELIEVE 填写“Suguri”也会匹配“Suguri - BELIEVE”。曲名或备注任一部分匹配即可；显示的曲名仍是 BELIEVE。",
   plInLists:"加入播放列表", plProfileSave:"💾 保存", plProfileSaved:"🎶 歌曲资料已保存",
-  plTabHint:"此播放列表为空。长按歌曲 →「加入播放列表」，或将歌曲拖到标签上即可添加。"
+  plTabHint:"此播放列表为空。长按歌曲 →「加入播放列表」，或将歌曲拖到标签上即可添加。",
+  libMoveUp:"上移", libMoveDown:"下移"
 });
 Object.assign(TEXT.ko, {
   plNewTab:"📁 새 재생목록", plDefaultName:"재생목록 {n}", plGlobalTitle:"📚 재생목록",
@@ -835,7 +839,8 @@ Object.assign(TEXT.ko, {
   plMatchMemo:"카탈로그 매칭 메모(캐릭터 등)", plMatchMemoPh:"예: Suguri",
   plMatchMemoNote:"예를 들어 BELIEVE의 메모에 “Suguri”를 쓰면 “Suguri - BELIEVE”와도 매칭돼요. 곡명이나 메모 중 한쪽만 맞아도 후보가 되며, 표시되는 곡명은 BELIEVE 그대로예요.",
   plInLists:"재생목록에 넣기", plProfileSave:"💾 저장", plProfileSaved:"🎶 곡 프로필을 저장했어요",
-  plTabHint:"이 재생목록은 비어 있어요. 곡을 길게 눌러 '재생목록에 넣기'하거나, 곡을 탭으로 드래그해 넣을 수 있어요."
+  plTabHint:"이 재생목록은 비어 있어요. 곡을 길게 눌러 '재생목록에 넣기'하거나, 곡을 탭으로 드래그해 넣을 수 있어요.",
+  libMoveUp:"위로", libMoveDown:"아래로"
 });
 Object.assign(TEXT.ja, {
   plShare:"📤 共有", plShareTitle:"📤 プレイリストを共有",
@@ -2993,6 +2998,22 @@ function plRemoveSong(p, key) {
   return true;
 }
 
+/* 🗣 trk349（M7-a）：**キーボードでも並べ替えられる**ように、1 曲を「上へ／下へ」動かす。
+   いままで並べ替えは長押しのドラッグだけで、指の無い人・支援技術では順番を変えられませんでした。
+   ・曲そのものは消さない（並びだけ）。凍結リストは今までどおり断る。
+   ・端では何もしない（false）。動いたら true。
+   ・保存は 1 か所（core.saveUserPrefs）。描き直しと焦点の戻しは呼び出し側。 */
+function plMoveSong(p, key, dir) {
+  if (!p || !Array.isArray(p.songs)) return false;
+  if (p.frozen) { plToast(tr("plFrozenNo", { name: p.name })); return false; }
+  const from = p.songs.indexOf(key), to = from + (dir === -1 ? -1 : 1);
+  if (from < 0 || to < 0 || to >= p.songs.length) return false;
+  const next = p.songs.slice();
+  next.splice(from, 1); next.splice(to, 0, key);
+  p.songs = next; core.saveUserPrefs();
+  return true;
+}
+
 /* 🎶 曲のプロフィール（曲の長押し）。情報の編集と、プレイリストへの追加・取り外し */
 function songProfile(it) {
   const m = metaOf(it.key) || {};
@@ -4092,6 +4113,35 @@ function renderLib() {
     b.append(left, meta);
     b.addEventListener("click", () => { if (!plSuppressClick()) selectSong(it); });
     b.draggable = true;   /* 🎧 プレイリストタブへドラッグして追加 */
+    /* 🗣 trk349：**ドラッグの代わりに**、キーボードで順番を変えられるボタン。
+       プレイリストのタブを開いているときだけ出す（並び順が意味を持つのはそこだけ）。
+       端では押せない（disabled）＝押しても何も起きないより、押せないことが分かる方がよい。
+       読み上げ名は「曲名・いま何曲目・全何曲」まで入れる（どこへ動いたかが分かるように）。 */
+    if (tabId.startsWith("pl:")) {
+      const mv = plById(tabId.slice(3));
+      if (mv && !mv.frozen && mv.songs.includes(it.key)) {
+        const at = mv.songs.indexOf(it.key), total = mv.songs.length;
+        const mk = (dir, glyph) => {
+          const btn = el("button", "libMove moreBtn", glyph); btn.type = "button";
+          const label = tr(dir === -1 ? "libMoveUp" : "libMoveDown");
+          btn.title = label;
+          btn.setAttribute("aria-label", `${label}: ${displayTitle}（${at + 1}/${total}）`);
+          btn.disabled = dir === -1 ? at === 0 : at === total - 1;
+          btn.dataset.songKey = it.key; btn.dataset.dir = String(dir);
+          btn.addEventListener("click", e => {
+            e.stopPropagation();
+            if (!plMoveSong(mv, it.key, dir)) return;
+            /* 並べ替えたら、**同じ曲の同じボタンへ焦点を戻す**（行が作り直されるので、印で探し直す） */
+            renderLib();
+            const again = [...box.querySelectorAll(".libMove")].find(n => n.dataset.songKey === it.key && n.dataset.dir === String(dir));
+            if (again) { try { again.focus(); } catch (_) {} }
+            core.announce(label + ": " + displayTitle + "（" + (at + 1 + dir) + "/" + total + "）");
+          });
+          return btn;
+        };
+        wrap.append(mk(-1, "↑"), mk(1, "↓"));
+      }
+    }
     b.addEventListener("dragstart", e => { plDragKey = it.key; try { e.dataTransfer.setData("text/plain", it.key); e.dataTransfer.effectAllowed = "copy"; } catch (_) {} document.body.classList.add("plDragging"); });
     b.addEventListener("dragend", () => { plDragKey = ""; document.body.classList.remove("plDragging"); });
     onLongPress(b, () => songProfile(it));   /* 🎶 長押しでプロフィール＆プレイリスト */
@@ -6157,7 +6207,7 @@ window.Trk = window.Trk || {};
 core.on("phase", () => core.emit("nowPlaying", nowPlaying()));
 core.on("mediaReady", () => core.emit("nowPlaying", nowPlaying()));
 
-window.Trk.library = Object.assign(window.Trk.library || {}, { createPlaylistFromSongs, LIB_SHOW, MEDIA_EXT, VIDEO_EXT, addSongFiles, addVideoFiles, allSongs, bannerRandomBtn, bannerVolTip, ensureTrkDistributionPlaylists, ensureTrkOstPlaylist, trkOstPlaylistId: TRK_OST_ID, trkRestoreRemoved, initLibrary, nextSong, noteMediaPlayed, onLongPress, setStartFromZero, syncStartZeroInputs, startBarOpen, syncPreviewSetBtn, restoreFolderAccess, folderReadPlan, plToast, prevSong, previewStartFor, previewContinue, pruneFolderRefsOnce, refreshPackSongs, saveSongPrefs, selectSong, setAddonSongs, songInfo, songDisplayTitle, songDisplayMeta, songTagsOf, loadSongTags, srcLabel, nowPlaying, startPreview, trySongChart, plTitleKeys, plSongMatchKeys, plWishTitleKeys, plIsClassicalTitle, plClassicalTitleKey, plDecoratedTitleKeys, plWishDecoratedKeys, plHasVersionTag, plWishMediaMatches, previewRestartFor, shufflePool });
+window.Trk.library = Object.assign(window.Trk.library || {}, { createPlaylistFromSongs, LIB_SHOW, MEDIA_EXT, VIDEO_EXT, addSongFiles, addVideoFiles, allSongs, bannerRandomBtn, bannerVolTip, ensureTrkDistributionPlaylists, ensureTrkOstPlaylist, trkOstPlaylistId: TRK_OST_ID, trkRestoreRemoved, initLibrary, nextSong, noteMediaPlayed, onLongPress, setStartFromZero, syncStartZeroInputs, startBarOpen, syncPreviewSetBtn, restoreFolderAccess, folderReadPlan, plToast, prevSong, previewStartFor, previewContinue, pruneFolderRefsOnce, refreshPackSongs, saveSongPrefs, selectSong, setAddonSongs, songInfo, songDisplayTitle, songDisplayMeta, songTagsOf, loadSongTags, srcLabel, nowPlaying, startPreview, trySongChart, plTitleKeys, plSongMatchKeys, plWishTitleKeys, plIsClassicalTitle, plClassicalTitleKey, plDecoratedTitleKeys, plWishDecoratedKeys, plHasVersionTag, plWishMediaMatches, previewRestartFor, shufflePool, plMoveSong });
 Object.defineProperty(window.Trk.library, "addonSongs", { configurable:true, get:() => addonSongs, set:v => { addonSongs = v; } });
 Object.defineProperty(window.Trk.library, "libView", { configurable:true, get:() => libView, set:v => { libView = v; } });
 Object.defineProperty(window.Trk.library, "renderBanner", { configurable:true, get:() => renderBanner, set:v => { renderBanner = v; } });

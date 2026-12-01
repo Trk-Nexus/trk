@@ -291,3 +291,16 @@ cd /tmp/browser && LD_LIBRARY_PATH=/tmp/al2023x/lib timeout 240 node small.mjs
 見ること：タイトルへ戻る（赤くない・「はい」で `true`）→ プレイヤーを閉じる（赤くない）→ プレイリストの名前（入力欄・上限 40・今までの初期値・焦点）→ バックアップを戻す（**赤い**・本文に日付と冊数）→ **セーフモードの脱出口は素の `confirm` のまま 3 か所**（理由の注記つき）→ OS の `confirm`／`prompt` は 0 回 → エラー 0。期待は **8 OK / 0 NG**。スクリーンショットは `/home/user/smoke-remaining-small-windows.png`。
 
 ⚠ `js/core.js` のセーフモードの 3 か所は**わざと素のまま**です。アプリの窓が壊れているときにも開ける道なので、置き換えません（文言も 4 言語に通しません）。
+
+## 24. プレイリストの曲順をキーボードだけで変えられるか（trk349・M7-a）
+
+`tools/smoke/keyboard-reorder-smoke.mjs`。
+
+```sh
+cp /home/user/trk/tools/smoke/keyboard-reorder-smoke.mjs /tmp/browser/reorder.mjs
+cd /tmp/browser && LD_LIBRARY_PATH=/tmp/al2023x/lib timeout 240 node reorder.mjs
+```
+
+見ること：プレイリストのタブを開くと曲の行に ↑／↓（**ボタン・44px 以上**）→ 一番上の ↑ は押せない → 読み上げ名に「曲名（1/3）」→ **キーボードの Enter だけ**で 1 つ下へ動く → **同じ曲の同じ向きのボタンへ焦点が戻る** → 「すべての曲」のタブには出ない → エラー 0。期待は **7 OK / 0 NG**。スクリーンショットは `/home/user/smoke-keyboard-reorder.png`。
+
+⚠ このビルドの同梱曲は 1 本だけなので、**行は 1 つ（ボタン 2 つ）**しか描かれません。2 行以上のときの「一番下の ↓ は押せない」は `tests/trk349-keyboard-reorder.test.mjs` の `plMoveSong` と行の作りで見ています（smoke は 1 行の実測）。
