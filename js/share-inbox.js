@@ -154,8 +154,17 @@ async function drainShareInbox() {
      取り込む自由はそのままに、取り込む前に「何が・何件」を見せて利用者が決める（trk177・レビュー：信頼境界の明示）。
      launchQueue（OSの「このアプリで開く」）は利用者の操作そのものなので尋ねない。 */
   const names = files.map(f => shareDisplayName(f.name)).slice(0, 3).join(", ") + (files.length > 3 ? ` …+${files.length - 3}` : "");
+  /* 🗣 trk348：`confirm()` を、このアプリの窓に（取り込む前に「何が・何件」を**見出しと本文**で見せる）。
+     ほかのサイトのフォームからも届く受け口なので、信頼境界の見せ方は今までどおり（断ったら何もしない）。
+     ⚠ 以前は「confirm が使えない環境では断る」でした。今は窓が Promise なので、失敗したら断る扱いに。 */
   let ok = false;
-  try { ok = typeof confirm === "function" && confirm(tr("shareInboundAsk", { n: files.length, names })); } catch (_) { ok = false; }
+  try {
+    const c0 = window.Trk && window.Trk.core;
+    ok = !!(c0 && typeof c0.confirmDialog === "function") && await c0.confirmDialog({
+      mark:"shareInbound", title:tr("shareInboundTitle"),
+      body:tr("shareInboundAsk", { n: files.length, names }), yes:tr("askYes"), no:tr("askNo"),
+    });
+  } catch (_) { ok = false; }
   if (!ok) return -1;   /* 断った：中身は上で消してある。「受け取れなかった」の案内も出さない */
   try { await routeInboundFiles(files); } catch (err) { console.error("[share] route:", err); }
   return files.length;

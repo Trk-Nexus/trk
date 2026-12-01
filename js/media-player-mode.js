@@ -777,7 +777,12 @@ function captureMediaExitKey(code) {
 }
 function requestMediaExit() {
   const go = () => closeMedia();
-  if (core.settings.mediaExitConfirm === false || typeof confirm !== "function" || confirm(tr("mediaExitConfirm"))) go();
+  if (core.settings.mediaExitConfirm === false || typeof core.confirmDialog !== "function") { go(); return; }
+  /* 🗣 trk348：`confirm()` を、このアプリの窓に（全画面プレイヤーを閉じる確認。消さないので赤くしない） */
+  core.confirmDialog({
+    mark:"mediaExit", title:tr("mediaExitTitle"), body:tr("mediaExitConfirm"),
+    yes:tr("mediaExitYes"), no:tr("askNo"),
+  }).then(ok => { if (ok) go(); }).catch(() => {});
 }
 function captureVideoKey(code) {
   const i = videoBinding;
@@ -2605,12 +2610,17 @@ function buildMedia() {
   queueNode = core.el("div", "mediaQueueList");
   /* 🎧 trk327：いまのキューからプレイリストを作る（曲ファイルは動かさない。押したときだけ） */
   const qSaveBtn = makeButton("mediaQueuePlaylist", "mediaSmallBtn");
-  qSaveBtn.addEventListener("click", () => {
+  qSaveBtn.addEventListener("click", async () => {
     /* さがすの文字が残っていても、キュー全部（手動キューの先頭＋曲リストの並び）から作ります
        （見えている一部だけのプレイリストが、黙ってできるのを避ける） */
     const list = manualQueue().concat(mpSongs().map(it => it.key));
     if (!list.length) { showMediaStatus("mediaQueuePlaylistEmpty"); return; }
-    const name = window.prompt(tr("mediaQueuePlaylistName"), tr("mediaQueuePlaylistDefault"));
+    /* 🗣 trk348：`prompt()` を、このアプリの窓に（40 文字の上限は今までの文と同じ） */
+    const name = await core.promptDialog({
+      mark:"mediaQueuePlaylist", title:tr("mediaQueuePlaylistNameTitle"),
+      label:tr("mediaQueuePlaylistName"), initial:tr("mediaQueuePlaylistDefault"),
+      maxlength:40, ok:tr("mediaQueuePlaylistCreate"), cancel:tr("askNo"),
+    });
     if (name === null) return;
     const lib = window.Trk.library;
     if (!lib || typeof lib.createPlaylistFromSongs !== "function") { showMediaStatus("mediaQueuePlaylistFail"); return; }

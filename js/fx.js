@@ -1212,10 +1212,19 @@ impInp.addEventListener("change", async e => {
 });
 const delBtn = tx("button", "sfxDelete"); delBtn.type = "button";
 delBtn.addEventListener("click", () => {
-  const p = curPreset(); if (!p.custom || !confirm(tr("sfxConfirmDelete"))) return;
-  delete custom[p.id]; saveCustom();
-  settings.fxFav = settings.fxFav.filter(x => x !== p.id); settings.fxRecent = settings.fxRecent.filter(x => x !== p.id);
-  settings.fxPreset = "flat"; refresh(); setStatus("sfxStatus", "sfxDeleted");
+  const p = curPreset(); if (!p.custom) return;
+  /* 🗣 trk348：`confirm()` を、このアプリの窓に（自作のプリセットを消す＝危ない側を赤く）
+     ⚠ fx.js には `core` の束縛が無い（trk177）ので、その場で取る。無ければ今までどおり何もしない扱い。 */
+  const c0 = window.Trk && window.Trk.core;
+  if (!c0 || typeof c0.confirmThen !== "function") return;
+  c0.confirmThen({
+    mark:"sfxDeletePreset", danger:true, title:tr("sfxDeleteTitle"), body:tr("sfxConfirmDelete"),
+    yes:tr("confirmDeleteYes"), no:tr("askNo"),
+  }, () => {
+    delete custom[p.id]; saveCustom();
+    settings.fxFav = settings.fxFav.filter(x => x !== p.id); settings.fxRecent = settings.fxRecent.filter(x => x !== p.id);
+    settings.fxPreset = "flat"; refresh(); setStatus("sfxStatus", "sfxDeleted");
+  });
 });
 acts.append(expBtn, impLab, delBtn);
 const editor = el("details", "subPanel"), area = document.createElement("textarea"), apply = tx("button", "sfxApply");

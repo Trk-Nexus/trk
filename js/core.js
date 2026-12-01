@@ -3143,6 +3143,9 @@ function runPrefsExport(kind, setSt) {
         last = now; clicks++;
         if (clicks >= 5) {
           clicks = 0;
+          /* ⚠ ここの `confirm()` は**わざと素のまま**（trk348 で確認）。緊急の脱出口は、
+             アプリの窓（core.confirmDialog）が壊れているときにも開けないといけない。
+             文言も 4 言語に通さない（ことばの表が壊れていても読めるように）。 */
           if (confirm("🛟 セーフモードに入りますか？\n映像OFF・ぼかし0・TV初期化で操作可能にします。\n\n?safe=1 と同じ効果です。")) {
             enterSafeMode(); saveUserPrefs(); reloadInSafeMode();
           }

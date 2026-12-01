@@ -42,7 +42,12 @@ function loadModules({ Date: DateCtor = Date, installed = [], statuses = [], sum
     tr: (k, vars) => k + (vars ? JSON.stringify(vars) : ""),
   };
   sandbox.window = sandbox;
-  sandbox.window.Trk = { core: { setStatus: (area, key, vars) => statuses.push({ area, key, vars }), $: () => null } };
+  /* 🗣 trk348：目録の確認は、このアプリの窓（`core.confirmDialog`）に移った。この検査が見るのは
+     **進捗の分母**なので、今までどおり「はい」を返す代役を置く。 */
+  sandbox.window.Trk = { core: {
+    setStatus: (area, key, vars) => statuses.push({ area, key, vars }), $: () => null,
+    confirmDialog: () => Promise.resolve(true),
+  } };
   sandbox.window.Trk.custom = {
     listInstalledPacks: async () => installed,
     installPackFile: async () => true,
