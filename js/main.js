@@ -340,7 +340,15 @@ document.querySelectorAll("select[data-language-select]").forEach(node => {
 core.$("mediaFile").addEventListener("change", e => { const fs = Array.from(e.target.files || []); e.target.value = ""; window.Trk.library.addSongFiles(fs); });
 /* 🎬 動画を読み込む：映像つきかどうかを確かめてから記録し、そのまま全画面で流す（library.js） */
 core.$("videoFile").addEventListener("change", e => { const fs = Array.from(e.target.files || []); e.target.value = ""; window.Trk.library.addVideoFiles(fs); });
-core.$("openSettingsBtn").addEventListener("click", core.openSettings);
+/* 🧰 trk339：見出しの道具箱（js/head-tools.js）へ登録して並べる。index.html のベタ書きは外した。
+   並びの順（order）は 📡 10 → ⚙ 20 → ⛶ 30 → 📱 40（docs/HEAD-TOOLS-PLAN-TRK339-2026-12-01.md）。
+   ここで作るので、`#openSettingsBtn` は起動直後から在ります（下の `core.$("openSettingsBtn")` を使う
+   ほかのファイルより後に読み込まれないように、main.js の中でいちばん早く登録します）。 */
+const headTools = window.Trk.headTools;
+if (headTools) {
+  headTools.register({ id: "openSettingsBtn", order: 20, labelKey: "openSettings", onActivate: () => core.openSettings() });
+  headTools.register({ id: "fullBtnTitle", order: 30, icon: "⛶", labelKey: "ariaFullscreen", onActivate: () => toggleFullscreen() });
+}
 core.$("closeSettingsBtn").addEventListener("click", core.closeSettings);
 
 /* ---------- 🔍 設定の絞り込み（trk338：1 本に統合） ----------
@@ -575,7 +583,6 @@ core.$("volume").addEventListener("input", e => { core.settings.musicVolume = Nu
 /* ---------- プレイ中・一時停止・リザルト ---------- */
 core.$("pauseBtn").addEventListener("click", window.Trk.play.pauseGame);
 core.$("fullBtn").addEventListener("click", toggleFullscreen);
-core.$("fullBtnTitle").addEventListener("click", toggleFullscreen);
 core.$("resumeBtn").addEventListener("click", window.Trk.play.resumeGame);
 core.$("retryBtn").addEventListener("click", window.Trk.play.startGame);
 core.$("exportPauseBtn").addEventListener("click", () => window.Trk.media.exportChart("pauseStatus"));
@@ -644,7 +651,11 @@ core.$("gameFxMode").value = core.settings.gameFxMode;
 core.video.volume = core.settings.musicVolume;
 /* 再生速度を変えても音程を保つ（初期値でもオンですが、念のため） */
 core.video.preservesPitch = true; core.video.mozPreservesPitch = true; core.video.webkitPreservesPitch = true;
-if (!fullscreenSupported) { core.$("fullBtn").hidden = true; core.$("fullBtnTitle").hidden = true; }
+if (!fullscreenSupported) {
+  core.$("fullBtn").hidden = true;
+  /* 🧰 trk339：見出しの ⛶ も、全画面が使えない端末では出さない（登録の hidden で） */
+  if (headTools) headTools.setHidden("fullBtnTitle", true);
+}
 
 core.applySkin(core.settings.skin, false);
 core.applyLanguage(core.settings.language);

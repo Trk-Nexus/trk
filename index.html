@@ -39,7 +39,7 @@
 <meta name="theme-color" content="#07080d">
 <!-- 🏷 trk255：いまの版。設定の「🔄 アプリの更新」だけに出す（帯には出さない）。
      sw.js の CACHE と同じ番号にそろえる（tools と tests が見張ります）。 -->
-<meta name="trk-build" content="trk338">
+<meta name="trk-build" content="trk339">
 <!-- 🍎 iOS のホーム画面アプリ（standalone）として開くための指定。
      iOS 26 以降は manifest が無くても standalone で開きますが、古い iOS のために残します。 -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -124,10 +124,10 @@
           <h1>trk<span>!</span></h1>
           <p data-i18n="tagline"></p>
         </div>
-        <div class="headTools">
-          <button id="openSettingsBtn" type="button" data-i18n="openSettings"></button>
-          <button id="fullBtnTitle" type="button" data-i18n-aria="ariaFullscreen">⛶</button>
-        </div>
+        <!-- 🧰 trk339：見出しの道具箱は **登録で並ぶ**（js/head-tools.js）。
+             ここにベタ書きせず、⚙・⛶・📱・📡 はそれぞれの持ち主が register します。
+             並びは order（小さいほど左）で決まり、「どのファイルが先に走ったか」に左右されません。 -->
+        <div class="headTools"></div>
       </header>
 
       <section id="quickGuide" class="panel quickGuide" aria-labelledby="guideTitleText">
@@ -577,6 +577,11 @@
               </select>
             </label>
             <div class="hint" data-i18n="playerBarHint"></div>
+            <!-- 🧰 trk339：見出しの道具箱（⚙・⛶・📱・📡）を「ツールバー」として使うか。
+                 既定はオフ＝ただのボタンの並び（Tab で全部に届く）。オンにすると Tab は箱に 1 回だけ止まり、
+                 中は ←→／Home／End で移動します（guidance ui-components/toolbar の作法）。 -->
+            <label class="check"><input id="headToolbarChk" type="checkbox"><span data-i18n="headToolbarLabel"></span></label>
+            <div class="hint" data-i18n="headToolbarHint"></div>
             <!-- 🎵 trk225：バーの置き場所（スマホ型）と、誤って消さないための鍵 -->
             <label class="field">
               <span data-i18n="playerBarPosLabel"></span>
@@ -2605,6 +2610,8 @@
 <script src="js/extras.js"></script>
 <!-- ===== サウンドエフェクト（自作プリセットのMODは fx.js より前に読み込む） ===== -->
 <script src="js/fx-presets.js"></script>
+<!-- 🧰 trk339：見出しの道具箱（登録で並ぶ）。fx-dock と mobile-shell より先に読む -->
+<script src="js/head-tools.js"></script>
 <script src="js/fx-dock.js"></script>
 <script src="js/tv-dock.js"></script>
 <script src="js/tv-rich.js"></script>

@@ -214,6 +214,10 @@ input[type=color]{width:52px;height:34px;padding:2px;border:1px solid var(--ui-b
 .brand h1 span{color:var(--ui-accent)}
 .brand p{margin:8px 0 0;color:var(--ui-muted);font-size:1.125rem}
 .headTools{display:flex;gap:12px;align-items:flex-end}
+/* 🧰 trk339：見出しの道具箱は登録で並ぶ（js/head-tools.js）。ツールバーにしたときは、
+   箱そのものに焦点が入るので輪を出す（中は ←→ で移る）。 */
+.headTools[role="toolbar"]{gap:10px;border-radius:12px}
+.headTools[role="toolbar"]:focus-visible{outline:3px solid var(--ui-accent);outline-offset:4px}
 /* 🖥 trk221：選曲画面の右上の「画面の形」（自動 → スマホ型 → PC型）。
    PC でもスマホ型に切り替えられるようにするため、スマホ以外でも見える場所に置きます。 */
 .uiModeBtn{min-width:44px;min-height:44px;padding:0 10px;border:1px solid var(--ui-border);border-radius:12px;

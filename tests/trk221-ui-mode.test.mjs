@@ -124,8 +124,12 @@ function runShell({ mobile = false, uiMode = "auto", uiModeLock = true, language
     openSettings() {},
     saveUserPrefs() { saves += 1; }
   };
+  /* 🧰 trk339：📱／🖥 のボタンは「見出しの道具箱」へ登録して並べる（prepend/append をやめた）。
+     ここでは登録を受け取るだけの偽物を置き、DOM への差し込みは head-tools.js 側の仕事にする。 */
+  const registered = [];
+  const headToolsFake = { register: def => { registered.push(def); return def; } };
   const window = {
-    Trk: { core },
+    Trk: { core, headTools: headToolsFake },
     TrkLite: { info: () => ({ mobile, standalone: false }) },
     TrkFX: { list: () => [], select() {}, off() {}, prev() {}, next() {} },
     TrkTV: { list: () => [], current: () => "", select() {}, filter: () => "none" },
@@ -144,7 +148,7 @@ function runShell({ mobile = false, uiMode = "auto", uiModeLock = true, language
     tr: key => `T:${key}`
   });
   vm.runInContext(shellSrc, context, { filename: "js/mobile-shell.js" });
-  return { dom, core, events, window, saves: () => saves };
+  return { dom, core, events, window, registered, saves: () => saves };
 }
 
 describe("trk221 画面の形の判断（純粋関数）", () => {
@@ -211,9 +215,13 @@ describe("trk221 PC でもスマホ型へ、その場で切り替えられる", 
 
   /* trk222：3択（自動・PC・スマホ）をやめて、押すたびに PC ↔ スマホ が入れ替わる2択にした */
   test("選曲画面の右上のボタンは、押すたびに PC型 ↔ スマホ型 を入れ替える", () => {
-    const { dom, window } = runShell({ mobile: false, uiMode: "auto" });
-    const button = dom.headTools.childNodes.find(n => n.id === "uiModeBtn");
-    assert.ok(button, "右上に切り替えのボタンを置く");
+    const { dom, window, registered } = runShell({ mobile: false, uiMode: "auto" });
+    /* 🧰 trk339：ボタンは「見出しの道具箱」へ登録する（並べるのは head-tools.js） */
+    const def = registered.find(d => d.id === "uiModeBtn");
+    assert.ok(def, "右上（見出しの道具箱）に切り替えのボタンを登録する");
+    assert.equal(def.order, 40, "いちばん右");
+    const button = def.el;
+    assert.equal(dom.headTools.childNodes.length, 0, "ここでは DOM に足さない（並べるのは道具箱の仕事）");
     assert.equal(button.type, "button", "ボタン");
     assert.ok(String(button.attributes["aria-label"] || "").includes("T:uiModeButton"), "説明は読み上げ名にも入れる");
 

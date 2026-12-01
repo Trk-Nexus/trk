@@ -31,9 +31,13 @@ const library = read("js/library.js");
 /* ---------- 1. 置き場所：常設の見出しから設定へ ---------- */
 describe("trk337 ことばの欄の置き場所", () => {
   test("選曲画面の見出し（headTools）には置かない", () => {
-    const head = html.slice(html.indexOf('<div class="headTools">'), html.indexOf('<button id="openSettingsBtn"'));
+    /* 🧰 trk339：箱は空になり、中身は登録で並ぶ（js/head-tools.js）。何が入っても select は置かない。 */
+    const head = html.slice(html.indexOf('<div class="headTools">'), html.indexOf("</header>"));
     assert.ok(head.length > 0, "headTools の塊が取れる");
     assert.doesNotMatch(head, /<select/, "見出しに select を置かない（常に出す必要はない）");
+    const registered = fs.readFileSync(`${ROOT}/js/main.js`, "utf8") + fs.readFileSync(`${ROOT}/js/fx-dock.js`, "utf8")
+      + fs.readFileSync(`${ROOT}/js/mobile-shell.js`, "utf8");
+    assert.doesNotMatch(registered, /register\(\{[^}]*"language"/, "登録でも見出しにことばの欄を出さない");
   });
 
   test("設定のいちばん上（段を選ぶ setLevel より前）に 1 つだけ", () => {

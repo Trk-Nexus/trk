@@ -645,6 +645,10 @@ const settings = {
   /* ⚖ trk279：⚙ の「段」（見せる量）。既定はスタンダード。
      値は変えません（段を下げても、いまの動きはそのまま）。 */
   setLevel: pick(prefs.setLevel, SET_LEVELS, "standard"),
+  /* 🧰 trk339：見出しの道具箱を「ツールバー」として使うか（矢印キーで中を移動する）。
+     既定はオフ＝今までどおり、ただのボタンの並び（Tab で全部に届く）。
+     guidance（ui-components/toolbar）は「名乗るなら矢印キーの作法ごと」なので、入れるときは作法ごと入れます。 */
+  headToolbar: prefs.headToolbar === true,
   /* ⚖ trk279：自分で動かしたことのある設定の名前。段で隠れる行でも、
      一度でも触ったものは必ず出します（「設定したのに消えた」を作らない）。 */
   setTouched: cleanSkinIdList(prefs.setTouched, 160),
@@ -991,7 +995,7 @@ function resetAllPrefs() {
   /* ⌨ trk267：ターミナルの行き先（プレイヤー）・見た目（自動）・覚えた呪文（無し）も工場出荷状態へ */
   settings.cliPlay = "media"; settings.cliSkin = "keep"; settings.cliSpells = {}; settings.cliBell = true; settings.cliKey = ""; settings.cliShift = false; settings.cliInsert = "native"; settings.cliMod = "ctrlOrMeta"; settings.cliAutoClose = false; settings.cliSheetSize = "tall"; settings.cliTypingCheck = "badge"; settings.cliSkinPickOn = false; settings.cliSkinPick = ""; settings.cliPromptStyle = "linux";
   /* ⚖ trk279：⚙ の段（スタンダード）と「触った設定」も工場出荷状態へ */
-  settings.setLevel = "standard"; settings.setTouched = [];
+  settings.setLevel = "standard"; settings.setTouched = []; settings.headToolbar = false;
 }
 /* trk247：設定JSONの「中身」を決める1か所（書き出しと、書き出しsizes表示が同じ物を見る）。
    ⚠ kind ごとに載せる物が違う（notes／tv／audio／all）。all は settings 全体。 */

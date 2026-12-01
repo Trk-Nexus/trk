@@ -213,7 +213,10 @@ describe("trk255 U5 `/` で設定のさがすへ飛ぶ", () => {
 describe("trk255 U7 読み上げ名を4言語にそろえる", () => {
   test("英語の aria-label を index.html に直書きしない（全部 data-i18n-aria 経由）", () => {
     assert.equal(count(html, /aria-label="/g), 0);
-    for (const key of ["ariaSeek", "ariaFullscreen", "ariaMasterRush"])
+    /* 🧰 trk339：⛶ は index.html のベタ書きをやめ、見出しの道具箱へ登録する形になった。
+       読み上げ名は今までどおり **訳した言葉**（data-i18n-aria 相当）で、直書きの英語はありません。 */
+    assert.match(fs.readFileSync(`${ROOT}/js/main.js`, "utf8"), /labelKey: "ariaFullscreen"/, "ariaFullscreen");
+    for (const key of ["ariaSeek", "ariaMasterRush"])
       assert.match(html, new RegExp(`data-i18n-aria="${key}"`), key);
     for (const key of ["studyA11yShelf", "studyA11yZoom", "studyA11yZoomOut", "studyA11yZoomIn",
                        "studyA11yTextSize", "studyA11yLineSpacing", "studyA11yMargins",
@@ -221,12 +224,14 @@ describe("trk255 U7 読み上げ名を4言語にそろえる", () => {
       assert.match(html, new RegExp(`data-i18n-aria="${key}"`), key);
   });
 
-  test("英語から置き換えた 13 個が、それぞれ1か所ずつある", () => {
-    const added = ["ariaSeek", "ariaFullscreen", "ariaMasterRush", "studyA11yShelf", "studyA11yZoom",
+  test("英語から置き換えた 13 個が、それぞれ1か所ずつある（⛶ は登録側で 1 か所）", () => {
+    const added = ["ariaSeek", "ariaMasterRush", "studyA11yShelf", "studyA11yZoom",
                    "studyA11yZoomOut", "studyA11yZoomIn", "studyA11yTextSize", "studyA11yLineSpacing",
                    "studyA11yMargins", "studyA11yTv", "studyA11yImageReader", "studyA11yPage"];
     let n = 0;
     for (const key of added) n += count(html, new RegExp(`data-i18n-aria="${key}"`, "g"));
-    assert.equal(n, 13);
+    assert.equal(n, 12);
+    const mainSrc = fs.readFileSync(`${ROOT}/js/main.js`, "utf8");
+    assert.equal(count(mainSrc, /labelKey: "ariaFullscreen"/g), 1, "⛶ の読み上げ名は登録の 1 か所");
   });
 });

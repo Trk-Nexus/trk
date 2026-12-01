@@ -408,8 +408,9 @@ addEventListener("DOMContentLoaded", () => {
   const cornerAnt = btn("cornerAnt", core.el("span", "caIcon", "📡"), core.el("i", "caSignal"));
   const cornerCharCv = core.el("canvas", "caCanvas"); cornerCharCv.width = 48; cornerCharCv.height = 48;
   cornerAnt.append(cornerCharCv);
-  const headTools = document.querySelector(".headTools");
-  if (headTools) headTools.prepend(cornerAnt);   /* 言語選択の左＝headTools の先頭 */
+  /* 🧰 trk339：見出しの道具箱は登録で並ぶ（小さい order ほど左）。📡 は 10＝いちばん左。
+     前は `headTools.prepend()` で差し込んでいたので、並びが「どのファイルが先に走ったか」で決まっていました。 */
+  window.Trk.headTools.register({ id: "cornerAnt", order: 10, el: cornerAnt });
 
   /* ---- ⭐ お気に入り（フォルダのチップと、ボタンに入りきらないぶん） ---- */
   const overLabel = tx("div", "dockFavLabel", "hint");
