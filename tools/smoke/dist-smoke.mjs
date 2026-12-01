@@ -9,8 +9,9 @@
  *   python3 -m http.server 8781 --bind 0.0.0.0 --directory /tmp/g
  *   cp tools/smoke/dist-smoke.mjs /tmp/browser/dist.mjs
  *   cd /tmp/browser && LD_LIBRARY_PATH=/tmp/al2023x/lib \
- *     SMOKE_BASE=http://127.0.0.1:8781 BUILD=trk350 VARIANT_DATE=2026-12-01g \
+ *     SMOKE_DIST_BASE=http://127.0.0.1:8781 BUILD=trk352 VARIANT_DATE=2026-12-01g \
  *     timeout 300 node dist.mjs
+ *   SMOKE_ALLOW_OLDER=1 を付けると、ZIP が前の版のままでも通します（文書だけの回）。
  *
  * 環境変数：SMOKE_BASE（配信の根）・BUILD（期待する trk-build）・VARIANT_DATE（ZIP 名の日付＋版）
  */
@@ -22,6 +23,8 @@ const BASE = process.env.SMOKE_BASE || "http://127.0.0.1:8781";
 const BUILD = process.env.BUILD || "trk350";
 const DATE = process.env.VARIANT_DATE || "2026-12-01g";
 const CACHE = process.env.CACHE_NAME || `trk-v2026.12.01-${BUILD}`;
+/* SMOKE_ALLOW_OLDER=1：文書だけの回で、ZIP が前の版のままなのを許す（表示は必ず出す） */
+const ALLOW_OLDER = process.env.SMOKE_ALLOW_OLDER === "1";
 const variants = [
   ["full", `${BASE}/full/trk-standalone-full-${DATE}/index.html`],
   ["slim", `${BASE}/slim/trk-standalone-slim-${DATE}/index.html`],
@@ -58,7 +61,11 @@ for (const [name, url] of variants) {
     dots: document.querySelectorAll(".favDots").length,
     songs: document.querySelectorAll(".libRow").length,
   }));
-  ok(`${name}: 起動とビルド印（${BUILD}）`, boot.app === true && boot.build === BUILD, JSON.stringify(boot));
+  /* 📌 trk353：ZIP は「版を名乗る物（sw.js・index.html・js/・css/）が変わった回」に作ります。
+     文書だけの回（例：trk352）は**前の版のまま**が正しいので、`BUILD` を緩められます（緩めたことは必ず表示）。 */
+  const buildOk = boot.build === BUILD || (ALLOW_OLDER && typeof boot.build === "string" && boot.build < BUILD);
+  ok(`${name}: 起動とビルド印（${BUILD}${ALLOW_OLDER && boot.build !== BUILD ? `／前の版 ${boot.build} も可` : ""}）`,
+    boot.app === true && buildOk, JSON.stringify(boot));
 
   /* ② ⭐ のメニューが、配った物でも「出て」「外側を押すと即座に消える」（trk350 が ZIP に入っているか）
      ⚠ DOM に .favDots は 10 個ほど居るが、画面に出ているのは曲の行の 1 つだけ。

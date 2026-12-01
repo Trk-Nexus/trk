@@ -339,3 +339,43 @@ cd /tmp/browser && LD_LIBRARY_PATH=/tmp/al2023x/lib SMOKE_BASE=http://127.0.0.1:
 - `window.THREE` では版を見分けられません（3D を使うまで遅延で読むので**どちらも false**）。MMD の欄（`#mmdPresetRow`）の中身で見ます。
 - `.favDots` は DOM に 10 個ほど居ますが、**画面に出ているのは曲の行の 1 つだけ**。出ていない物を `page.click()` すると `Node is not clickable` で落ちるので、`evaluate` の中で `click()` します。
 - 古い Chromium のプロセスが残っていると 2 コアのこの環境では**別のスモークが固まります**。`pkill -9 -f 'tmp/chromiu[m]'` で掃除してから流してください。
+
+## 27. 24 本をまとめて流す（trk353）
+
+`tools/smoke/run-all.mjs`。**1 本ずつ別の node で**流し、間で残りを掃除して、`OK`／`NG`／`timeout`／`skip` と所要秒だけを並べます。
+
+```sh
+cp /home/user/trk/tools/smoke/run-all.mjs /tmp/browser/run-all.mjs
+cd /tmp/browser && LD_LIBRARY_PATH=/tmp/al2023x/lib \
+  SMOKE_REPO=/home/user/trk SMOKE_BASE=http://127.0.0.1:8770 \
+  SMOKE_DIST_BASE=http://127.0.0.1:8781 BUILD=trk353 VARIANT_DATE=2026-12-01g \
+  timeout 1700 node run-all.mjs > /tmp/runall.log 2>&1; echo "exit=$?"
+```
+
+- `--list` で何を流すかだけ見る／`--only=menu,head` で名指し／`--skip=dist` で除く／`--stop` で最初の NG で止まる。何も付けなければ `remodern-dev-paint` と `remodern-paint-skin`（どちらも**状態を先に作る**本）は流しません。
+- `SMOKE_TIMEOUT=秒`（既定 300）で 1 本の上限。`SMOKE_LOG=1` で各本の出力もそのまま出します。
+- **実測（この環境・2 コア）**：21 本で **約 4 分**。最初は 8 分かかり、しかも途中で固まりました（下の 2 つを直す前）。
+- ⚠ **そのまま流すと数十分かかります**（Chromium を 21 回起動するため）。まず `--only=` で 1〜2 本試してください。
+
+**つまずいた 3 つ**（どれも「確認の道具」側の穴で、アプリは正しかった）
+
+1. **`browser.close()` が返らない**：`head-tools` の 2 回目の close が 300 秒待っても戻りませんでした（単体だと 33 秒かかって戻る）。
+   直し方＝`closeQuietly()`（5 秒で見切り、`browser.process()?.kill("SIGKILL")`）。**画面はもう閉じているので、確かめた内容は変わりません**。
+2. **時間切れで子を殺しても、孫の Chromium が生き残る**：使い捨てプロファイルが 96 個・`/tmp` が 5.9GB 溜まり、そのあとの本が「起動はするが close で固まる」形で連鎖しました。
+   `run-all.mjs` は**プロセス群ごと**起こして**群ごと**止め、毎回 `puppeteer_dev_chrome_profile-*` を消します。
+3. **`SMOKE_BASE` を配布物の根に向けると、ソースを見る本が全部落ちる**（アプリが無い）。配布物は **`SMOKE_DIST_BASE`** で別に渡し、`SMOKE_BASE/index.html` が読めるかを**先に**確かめます。
+
+**失敗の見せ方**：最初は stderr の末尾（スタックの底）だけを出していたので、肝心の**例外の文**が見えませんでした。いまは「**NG の行 → 例外の文 → 出力の末尾**」の順に出します（全文は `SMOKE_LOG=1`）。
+
+## 28. 配布 ZIP は「版を名乗る物が変わった回」だけ作り直す（trk353）
+
+`tools/pack-standalone.mjs --skip-if-docs-only`。`sw.js`・`index.html`・`js/`・`css/` が `HEAD` から変わっていなければ、**ZIP を作らずに終わります**（終了コード 0）。
+
+```sh
+node tools/pack-standalone.mjs --variant=full --skip-if-docs-only
+# ⏭ [full] 版を名乗る物（sw.js・index.html・js/・css/）が変わっていないので作りません。
+```
+
+なぜ要るか：文書と見張りだけの回（trk352）で ZIP を作り直すと、**中身は前の版のまま `trk-build` だけ新しい番号**になり、「配った物がその版」と嘘をつきます。逆に `trk350` のような回は必ず `sw.js` と `index.html` が変わるので、作り忘れは起きません。
+
+⚠ そのとき古い ZIP を新しい `BUILD` で見ると `dist-smoke` は**正直に NG** を出します。文書だけの回で通したいときは `SMOKE_ALLOW_OLDER=1`（**表示に「前の版 trkNNN も可」と出ます**。黙って緩めません）。

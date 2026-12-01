@@ -54,6 +54,22 @@ export function includeRel(rel) {
   return true;
 }
 
+/* 🔎 trk353：配る ZIP が、**その版の中身**と食い違っていないか。
+   版を上げる回は `sw.js`（CACHE）・`index.html`（trk-build）・`js/`・`css/` のどれかが必ず変わります。
+   文書と見張りだけの回（例：trk352）は逆に**どれも変わりません**。そのときに ZIP を作り直すと、
+   中身は前の版のまま `trk-build` だけ新しい番号になり、「配った物がその版」と嘘をつきます。
+   ここでは「最初に変わったファイル」を git から読み、版を名乗る物が変わっているかを返します。
+   ZIP は作りません（--check-only と同じ扱い）。 */
+export function versionMarksChanged(from = "HEAD") {
+  let out = "";
+  try {
+    out = execFileSync("git", ["-C", ROOT, "diff", "--name-only", from, "--"], { encoding: "utf8" });
+  } catch (_) { return { known: false, changed: [] }; }
+  const changed = out.split("\n").map(s => s.trim()).filter(Boolean);
+  const marks = ["sw.js", "index.html", "package.json", "manifest.webmanifest"];
+  return { known: true, changed, marked: changed.filter(rel => marks.includes(rel) || rel.startsWith("js/") || rel.startsWith("css/")) };
+}
+
 /** git が追跡しているファイルの一覧（.gitignore に左右されない） */
 export function trackedFiles() {
   const out = execFileSync("git", ["ls-files", "-z"], { cwd: ROOT, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
@@ -359,6 +375,15 @@ async function main() {
   const name = String(args.name || `trk-standalone${suffix}-${new Date().toISOString().slice(0, 10)}`).replace(/[^\w.@-]+/g, "-");
   const date = String(args.date || new Date().toISOString());
 
+  /* 版を名乗る物が変わっていないなら、作り直さない（今ある ZIP の `trk-build` と食い違うため） */
+  if (args["skip-if-docs-only"]) {
+    const v = versionMarksChanged(String(args["from"] || "HEAD"));
+    if (v.known && v.marked.length === 0) {
+      console.log(`⏭ [${variant}] 版を名乗る物（sw.js・index.html・js/・css/）が変わっていないので作りません。`);
+      console.log("   （いまの dist/ の ZIP は前の版の中身のまま。文書だけの回は ZIP を作り直さない）");
+      return;
+    }
+  }
   const files = pickVariantFiles(variant, trackedFiles());
   const problems = [...vendorProblems(files, variant), ...refProblems(files), ...payloadProblems(files)];
   if (problems.length) {
