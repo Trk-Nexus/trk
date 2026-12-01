@@ -195,3 +195,17 @@ cd /tmp/browser && LD_LIBRARY_PATH=/tmp/al2023x/lib timeout 200 node welcome-des
 見ること：素の `<dialog>`（`:modal`・`role`／`aria-modal` は無し）→ 名前は見出し・説明は `welcomeLead welcomeList welcomeHint` の順（リード文 → できることの 6 行 → ヒント）→ **ことばの欄は説明に入っていない** → 焦点はことばの欄（今までどおり）→ Esc で閉じ「もう出さない」が残り**読み込み直しても出ない** → 英語に切り替えると説明も英語。期待は **9 OK / 0 NG**、errors 0。スクリーンショットは `/home/user/smoke-welcome-description.png`。
 
 ⚠ 初回の案内は「まだ見ていない」ことを保存で覚えるので、確かめる前の初期値は**最初の 1 回だけ**置いてください（読み込みのたびに `welcomeSeen:false` を置くと、開き直しで戻ってしまう）。
+
+## 17. OS の「暗い」「白黒」に合っているか（trk342・M5-a）
+
+`tools/smoke/color-scheme-smoke.mjs`。`color-scheme:dark` の宣言と、白黒（強制色）での焦点の見え方を見ます。
+
+```sh
+cp /home/user/trk/tools/smoke/color-scheme-smoke.mjs /tmp/browser/color-scheme.mjs
+cd /tmp/browser && LD_LIBRARY_PATH=/tmp/al2023x/lib timeout 200 node color-scheme.mjs
+```
+
+見ること：`color-scheme` の計算値が `dark` → 部品ごとに明るい宣言をしていない（上書き 0 件）→ スキンの色（`--ui-accent`／`--don`／`--ui-text`）が今までどおり → **`forced-colors: active` で焦点の輪が `outline` で残り、`box-shadow` が消える** → 横スクロール 0。期待は **8 OK / 0 NG**、errors 0。スクリーンショットは `/home/user/smoke-color-scheme.png`。
+
+⚠ Puppeteer の `emulateMediaFeatures` は `forced-colors` を知りません（`Unsupported media feature`）。**CDP の `Emulation.setEmulatedMedia`** で当ててください。
+⚠ `color-scheme` は**継承**するので、子要素の `getComputedStyle(el).colorScheme` は空文字です。「上書きが 0 件か」で見ます。
