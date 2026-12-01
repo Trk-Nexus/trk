@@ -278,3 +278,16 @@ cd /tmp/browser && LD_LIBRARY_PATH=/tmp/al2023x/lib timeout 240 node remaining.m
 
 ⚠ この環境の headless では `keyboard.press("Escape")` が modal の `cancel` に届かないことがあります（trk347 で実測）。**Esc の道は §20／§21 の smoke が見ている**ので、ここはボタンで確かめています。
 ⚠ `keyboard.type` は ASCII しか「キー」として送れません（日本語の文字は入りません）。
+
+## 23. 残りの小窓がアプリの窓になっているか（trk348・M6-d）
+
+`tools/smoke/remaining-small-windows-smoke.mjs`。
+
+```sh
+cp /home/user/trk/tools/smoke/remaining-small-windows-smoke.mjs /tmp/browser/small.mjs
+cd /tmp/browser && LD_LIBRARY_PATH=/tmp/al2023x/lib timeout 240 node small.mjs
+```
+
+見ること：タイトルへ戻る（赤くない・「はい」で `true`）→ プレイヤーを閉じる（赤くない）→ プレイリストの名前（入力欄・上限 40・今までの初期値・焦点）→ バックアップを戻す（**赤い**・本文に日付と冊数）→ **セーフモードの脱出口は素の `confirm` のまま 3 か所**（理由の注記つき）→ OS の `confirm`／`prompt` は 0 回 → エラー 0。期待は **8 OK / 0 NG**。スクリーンショットは `/home/user/smoke-remaining-small-windows.png`。
+
+⚠ `js/core.js` のセーフモードの 3 か所は**わざと素のまま**です。アプリの窓が壊れているときにも開ける道なので、置き換えません（文言も 4 言語に通しません）。

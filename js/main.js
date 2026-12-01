@@ -43,11 +43,16 @@ function captureMenuKey(code) {
 function requestMenuReturn() {
   if (core.phase === "title" && core.screen === "select") return;
   const go = () => { if (typeof toTitle === "function") window.Trk.play.toTitle(); else if (typeof closeSettings === "function") core.closeSettings(); };
-  if (core.settings.menuConfirm === false || typeof confirm !== "function") { go(); return; }
+  if (core.settings.menuConfirm === false || typeof core.confirmDialog !== "function") { go(); return; }
   const wasPlaying = core.phase === "playing";
   if (wasPlaying) window.Trk.play.pauseGame();
-  if (confirm(tr("menuReturnConfirm"))) go();
-  else if (wasPlaying) window.Trk.play.resumeGame();
+  /* 🗣 trk348：`confirm()` を、このアプリの窓に。**遊んでいる途中で止めてから尋ねる**順番は今までどおり
+     （やめたら続きから再開する）。 */
+  core.confirmDialog({
+    mark:"menuReturn", title:tr("menuReturnTitle"), body:tr("menuReturnConfirm"),
+    yes:tr("askYes"), no:tr("askNo"),
+  }).then(ok => { if (ok) go(); else if (wasPlaying) window.Trk.play.resumeGame(); })
+    .catch(() => { if (wasPlaying) window.Trk.play.resumeGame(); });
 }
 
 /* ---------- 🧭 チュートリアル（trk!で完了 ＋ スタンプラリー） ----------

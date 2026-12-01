@@ -181,8 +181,14 @@ function drainSandbox({ inbox = [], extraUrls = [], withCaches = true, confirmAn
   if (withCaches) sandbox.caches = { open: async name => { state.opened.push(name); return cache; } };
   if (!withoutConfirm) {
     state.asked = [];
-    sandbox.tr = (key, vars) => `${key}:${vars.n}:${vars.names}`;
-    sandbox.confirm = (msg) => { state.asked.push(msg); return confirmAnswer !== false; };
+    /* 見出し（shareInboundTitle）は差し込む値を持たないので、vars が無くても壊れない形にする */
+    sandbox.tr = (key, vars) => (vars ? `${key}:${vars.n}:${vars.names}` : key);
+    /* 🗣 trk348：確認はアプリの窓（`window.Trk.core.confirmDialog`）に移った。この検査が見るのは
+       「何を尋ねたか」と「断ったら何もしないか」なので、**本文を集めて今までどおり yes/no を返す代役**を置く。 */
+    sandbox.window = { Trk:{ core:{ confirmDialog:opt => {
+      state.asked.push(String((opt && opt.body) || ""));
+      return Promise.resolve(confirmAnswer !== false);
+    } } } };
   }
   vm.createContext(sandbox);
   vm.runInContext(`

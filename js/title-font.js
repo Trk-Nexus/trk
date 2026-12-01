@@ -665,7 +665,12 @@
         const del = el("button", "titleFontRemove", t("tfRemove"));
         del.type = "button";
         del.addEventListener("click", async () => {
-          if (!window.confirm(removeConfirmText(c))) return;
+          /* 🗣 trk348：`window.confirm()` を、このアプリの窓に（書体の作品を消す＝危ない側を赤く）
+             今までの文（使用中か・作品の件数）は**本文**にそのまま置き、見出しで「何の窓か」を先に言う。 */
+          if (!await core.confirmDialog({
+            mark:"titleFontRemove", danger:true, title:t("tfRemoveTitle"),
+            body:removeConfirmText(c), yes:t("tfRemoveConfirmYes"), no:t("askNo"),
+          })) return;
           const r = await removeCandidate(c.id);
           await render(container);
           const l = document.getElementById("titleFontState");
@@ -757,7 +762,11 @@
       const seenRaw = snapW.raw;
       rm.addEventListener("click", async () => {
         const msg = snapW.state === "invalid" ? t("tfWorksRemoveInvalidConfirm") : t("tfWorksRemoveConfirm");
-        if (!window.confirm(msg)) return;
+        /* 🗣 trk348：同じく、このアプリの窓に（書体の作品の指定を消す） */
+        if (!await core.confirmDialog({
+          mark:"titleFontWorksRemove", danger:true, title:t("tfWorksRemoveTitle"),
+          body:msg, yes:t("tfRemoveConfirmYes"), no:t("askNo"),
+        })) return;
         const r = removeWorksSettings(seenRaw);
         await render(container);
         stateLine(r.ok ? t("tfWorksRemoved")

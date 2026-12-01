@@ -632,7 +632,16 @@
         setRowNote(entry, tr("catalogSizeBad", { want: formatBytes(check.want), got: formatBytes(check.got) }), true);
         return false;
       }
-      if (check.reason === "nameMismatch" && !opts.silent && !confirm(tr("catalogNameBad", { want: entry.file, got: file.name }))) return false;
+      /* 🗣 trk348：`confirm()` を、このアプリの窓に（名前が目録と違う＝入れるかどうかの確認。消さないので赤くしない）
+         ⚠ この file には `core` の束縛が無い（trk177）ので、その場で取る。窓が無い環境は今までどおり止める。 */
+      if (check.reason === "nameMismatch" && !opts.silent) {
+        const cAsk = core();
+        if (!cAsk || typeof cAsk.confirmDialog !== "function") return false;
+        if (!await cAsk.confirmDialog({
+          mark:"catalogNameBad", title:tr("catalogNameBadTitle"),
+          body:tr("catalogNameBad", { want: entry.file, got: file.name }), yes:tr("askYes"), no:tr("askNo"),
+        })) return false;
+      }
     }
     if (entry.sha256) {
       const got = await sha256Hex(file);
@@ -702,10 +711,22 @@
     setSummary(tr(sumKey, vars) + (pend.skip.length ? tr("catalogSetSummarySkip", { skip: pend.skip.length }) : ""), miss > 0);
     for (const entry of plan.missing) setRowNote(entry, tr("catalogSetMissingNote", { file:entry.file }), true);
     if (!plan.packs.length) { if (c.setStatus) c.setStatus("catalogStatus", "catalogSetEmpty"); return true; }
-    if (pend.pending.length && !confirm(tr(pend.skip.length ? "catalogSetConfirmSkip" : "catalogSetConfirm",
-      { n:pend.pending.length, size:formatBytes(pend.bytes), skip:pend.skip.length }))) {
-      if (c.setStatus) c.setStatus("catalogStatus", "catalogBundleNoPack");
-      return true;
+    if (pend.pending.length) {
+      /* 🗣 trk348：`confirm()` を、このアプリの窓に（何パック・何 MB 入るか。消さないので赤くしない） */
+      const cAsk = core();
+      let go = false;
+      try {
+        go = !!(cAsk && typeof cAsk.confirmDialog === "function") && await cAsk.confirmDialog({
+          mark:"catalogSet", title:tr("catalogSetTitle"),
+          body:tr(pend.skip.length ? "catalogSetConfirmSkip" : "catalogSetConfirm",
+            { n:pend.pending.length, size:formatBytes(pend.bytes), skip:pend.skip.length }),
+          yes:tr("askYes"), no:tr("askNo"),
+        });
+      } catch (_) { go = false; }
+      if (!go) {
+        if (c.setStatus) c.setStatus("catalogStatus", "catalogBundleNoPack");
+        return true;
+      }
     }
     let ok = 0, bad = 0, skip = 0, done = 0, okBytes = 0;
     for (const item of plan.packs) {

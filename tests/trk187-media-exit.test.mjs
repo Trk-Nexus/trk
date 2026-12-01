@@ -23,20 +23,25 @@ test('media header remains outside the scrollable body', () => {
   assert.match(css, /\.instBody\{overflow-y:auto;min-height:0;/);
 });
 
-test('keyboard exit keeps confirmation cancellation and opt-out behavior', () => {
+test('keyboard exit keeps confirmation cancellation and opt-out behavior', async () => {
+  /* 🗣 trk348：確認はアプリの窓（`core.confirmDialog`・Promise）に移った。**やめたら閉じない／
+     設定で切っていれば尋ねずに閉じる**という約束は変えないので、代役で同じ 3 通りを見る。 */
   const fn = src.match(/function requestMediaExit\(\) \{[\s\S]*?\n\}/)[0];
   let closed = 0, prompts = 0, accepted = false;
   const settings = { mediaExitConfirm: true };
-  const context = vm.createContext({ core: { settings }, closeMedia: () => closed++, tr: x => x,
-    confirm: () => { prompts++; return accepted; } });
+  const context = vm.createContext({ core: { settings, confirmDialog: () => { prompts++; return Promise.resolve(accepted); } },
+    closeMedia: () => closed++, tr: x => x });
   vm.runInContext(fn, context);
   vm.runInContext('requestMediaExit()', context);
-  assert.equal(closed, 0);
+  await new Promise(r => setTimeout(r, 5));
+  assert.equal(closed, 0, "やめたら閉じない");
   accepted = true;
   vm.runInContext('requestMediaExit()', context);
-  assert.equal(closed, 1);
+  await new Promise(r => setTimeout(r, 5));
+  assert.equal(closed, 1, "「はい」で閉じる");
   settings.mediaExitConfirm = false;
   vm.runInContext('requestMediaExit()', context);
-  assert.equal(closed, 2);
-  assert.equal(prompts, 2);
+  await new Promise(r => setTimeout(r, 5));
+  assert.equal(closed, 2, "設定で切っていれば尋ねずに閉じる");
+  assert.equal(prompts, 2, "設定で切っているときは尋ねない（2 回だけ）");
 });

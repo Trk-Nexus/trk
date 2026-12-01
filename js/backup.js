@@ -627,7 +627,11 @@
         packs:m.counts ? m.counts.packs || 0 : 0, media:m.counts ? m.counts.media || 0 : 0,
         addonCount, addonNames,
       });
-      if (!confirm(ask)) return;
+      /* 🗣 trk348：`confirm()` を、このアプリの窓に（バックアップを戻す＝今の内容が入れ替わるので危ない側を赤く） */
+      if (!await core.confirmDialog({
+        mark:"backupRestore", danger:true, title:window.tr("backupRestoreTitle"),
+        body:ask, yes:window.tr("backupRestoreYes"), no:window.tr("askNo"),
+      })) return;
       say("backupRestoreWorking");
       try {
         const r = await restoreBackup(f, { info }), vars = { details:formatRestoreDetails(r) };

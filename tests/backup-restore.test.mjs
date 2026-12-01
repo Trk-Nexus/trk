@@ -106,7 +106,12 @@ function loadBackup({ idb, custom, tr = (key, vars = {}) => `${key}:${JSON.strin
   studyLimits = { shelf:500, pages:3000, imageBytes:600 * 1048576, imageFileBytes:100 * 1048576, textBytes:12 * 1048576 } }) {
   /* 🌏 trk344：日付は `core.localeOf()`（いまのことば）で書く。この検査は控えの**中身**を見るので、
      ことばは今までと同じ（OS のことば＝未指定）の小さな代役を渡す。 */
-  const window = { tr, alert:alertFn, Trk:{ core:{ storageLimitsIgnored:() => limitsIgnored, $:() => null, setStatus() {}, localeOf:() => undefined }, custom, zipIO:Z, studyLimits } };
+  /* 🗣 trk348：確認は `core.confirmDialog`（アプリの窓）に移った。この検査が見るのは「何を・どんな言葉で尋ねるか」と
+     「戻さないときは何もしないか」なので、**尋ねた文を集めて、今までどおり yes/no を返す代役**を置く。 */
+  const asked = [];
+  const coreStub = { storageLimitsIgnored:() => limitsIgnored, $:() => null, setStatus() {}, localeOf:() => undefined,
+    confirmDialog:opt => { asked.push({ body:String(opt && opt.body || ""), title:String(opt && opt.title || ""), danger:!!(opt && opt.danger), mark:opt && opt.mark }); return Promise.resolve(confirmFn()); } };
+  const window = { tr, alert:alertFn, Trk:{ core:coreStub, custom, zipIO:Z, studyLimits } };
   const sandbox = {
     window, document:{ readyState:"complete", getElementById:id => elements[id] || null, addEventListener() {} },
     confirm:confirmFn, location:{ reload:reloadFn },
@@ -116,6 +121,7 @@ function loadBackup({ idb, custom, tr = (key, vars = {}) => `${key}:${JSON.strin
   };
   vm.createContext(sandbox);
   vm.runInContext(fs.readFileSync(`${ROOT}/js/backup.js`, "utf8"), sandbox);
+  window.Trk.backup.__asked = asked;   /* 検査から「何を尋ねたか」を見られるように */
   return window.Trk.backup;
 }
 
@@ -289,7 +295,7 @@ test("restored add-ons are previewed by name and count, sanitized for the prompt
 test("restore confirmation includes add-on count, names, and the disabled-by-default rule", async () => {
   const element = () => ({ checked:false, disabled:false, files:[], value:"", handlers:{},
     addEventListener(type, handler) { this.handlers[type] = handler; } });
-  const input = element(), prompts = [];
+  const input = element();
   input.files = [await backupWithLocalItems({ trk_addons_v1:JSON.stringify({
     "addon-one":{ id:"addon-one", name:"Echo", enabled:true, code:"code" },
     "addon-two":{ id:"addon-two", name:"Foxtrot", enabled:true, code:"code" },
@@ -299,10 +305,13 @@ test("restore confirmation includes add-on count, names, and the disabled-by-def
     elements:{ backupMakeBtn:element(), backupRestoreFile:input, ignoreLimitsChk:element() },
     tr:(key, vars = {}) => key === "backupRestoreAsk"
       ? `ask:${vars.addonCount}:${vars.addonNames}` : key,
-    confirmFn:text => { prompts.push(text); return false; },
+    confirmFn:() => false,
   });
   await input.handlers.change();
-  assert.deepEqual(prompts, ["ask:2:Echo, Foxtrot"], "the native confirmation receives the count and add-on name list (comma-separated in every locale)");
+  /* 🗣 trk348：文は `window.confirm(...)` の引数ではなく、窓の **body**（と title）で渡る */
+  assert.deepEqual(restore.__asked.map(a => a.body), ["ask:2:Echo, Foxtrot"], "the app dialog receives the count and add-on name list (comma-separated in every locale)");
+  assert.equal(restore.__asked[0].danger, true, "戻す＝今の内容が入れ替わるので危ない側を赤くする");
+  assert.match(restore.__asked[0].title, /backupRestoreTitle/, "見出しは「何の窓か」");
 
   const i18nSource = fs.readFileSync(`${ROOT}/js/i18n.js`, "utf8");
   assert.equal((i18nSource.match(/backupRestoreAsk:/g) || []).length, 4, "confirmation text exists in all four locales");

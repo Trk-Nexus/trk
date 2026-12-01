@@ -504,10 +504,15 @@ const occurrences = (text, re) => [...text.matchAll(re)];
   const drainStart = shareInbox.indexOf("async function drainShareInbox()");
   const drainEnd = shareInbox.indexOf("\n}\nfunction shareStartup", drainStart);
   const drainSource = drainStart >= 0 && drainEnd >= 0 ? shareInbox.slice(drainStart, drainEnd) : "";
-  const shareConsent = drainSource.includes('confirm(tr("shareInboundAsk"') &&
+  /* 🗣 trk348：窓は OS の confirm() から、このアプリの窓（core.confirmDialog・await）に。
+     約束は 1 つも変えない：①受け取った中身は尋ねる前に消す（断ったら残さない）②断ったら -1 で振り分けない
+     ③尋ねる前に振り分けない ④尋ねる文は 4 言語 */
+  const askedAt = drainSource.indexOf("confirmDialog({");
+  const shareConsent = askedAt > 0 && drainSource.includes('mark:"shareInbound"') &&
+    drainSource.includes('body:tr("shareInboundAsk"') &&
     drainSource.includes("if (!ok) return -1") &&
-    drainSource.indexOf("await cache.delete(req)") < drainSource.indexOf('confirm(tr("shareInboundAsk"') &&
-    drainSource.indexOf('confirm(tr("shareInboundAsk"') < drainSource.indexOf("await routeInboundFiles(files)") &&
+    drainSource.indexOf("await cache.delete(req)") < askedAt &&
+    askedAt < drainSource.indexOf("await routeInboundFiles(files)") &&
     shareInbox.includes("function shareDisplayName(name)") && drainSource.includes("files.map(f => shareDisplayName(f.name))") &&
     shareInbox.includes("launchQueue.setConsumer") && (shareInbox.match(/shareInboundAsk:/g) || []).length === 4;
   rule(shareConsent, "OS share inbox explains cross-site delivery, asks before routing, clears refusals, and keeps launchQueue user-initiated (F-38)");
