@@ -1582,6 +1582,9 @@ dialog.trkAskDialog::backdrop, dialog.plDialog::backdrop{overscroll-behavior:con
 dialog.trkAskDialog[open], dialog.plDialog[open]{animation:none}
 @media (prefers-reduced-motion:reduce){ dialog.trkAskDialog, dialog.plDialog{transition:none} }
 /* 確認（♻️ 全リセット・アドオンの同意）：色は呼び出し側が --trk-ask-* で渡す */
+/* 🗣 trk340：小ダイアログの「何を聞かれているか」（説明・補足）は、見出しと結んで読み上げに渡します。
+   見た目は今までどおり（箱は透明のまま）。`display:contents` で、余白の計算は変えません。 */
+.trkAskInfo, .plDlgInfo { display: contents; }
 .trkAskCard{
   max-width:min(92vw,500px);background:#16181d;color:#f2f3f5;border:2px solid var(--trk-ask-border,#ff3d7f);
   border-radius:14px;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.6);font:15px/1.65 system-ui,sans-serif;
