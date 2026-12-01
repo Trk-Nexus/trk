@@ -182,3 +182,16 @@ cd /tmp/browser && LD_LIBRARY_PATH=/tmp/al2023x/lib timeout 200 node dialog-desc
 
 ⚠ この確認は URL を見て**自動で開く**ので、「開いた人へ焦点を戻す」相手がいません（Esc のあと body に残るのが正しい）。押したボタンから開く窓（📋 の ＋）で「戻る」を確かめています。
 ⚠ `element.click()` はボタンに焦点を当てません。「押した所へ戻る」を見るには **`page.click()`**（本物のマウス）を使ってください。
+
+## 16. 初回の「ようこそ」の説明が読み上げに渡るか（trk341）
+
+`tools/smoke/welcome-description-smoke.mjs`。初回の案内が「見出し」だけでなく**案内の文**まで読み上げに渡るかを見ます。
+
+```sh
+cp /home/user/trk/tools/smoke/welcome-description-smoke.mjs /tmp/browser/welcome-description.mjs
+cd /tmp/browser && LD_LIBRARY_PATH=/tmp/al2023x/lib timeout 200 node welcome-description.mjs
+```
+
+見ること：素の `<dialog>`（`:modal`・`role`／`aria-modal` は無し）→ 名前は見出し・説明は `welcomeLead welcomeList welcomeHint` の順（リード文 → できることの 6 行 → ヒント）→ **ことばの欄は説明に入っていない** → 焦点はことばの欄（今までどおり）→ Esc で閉じ「もう出さない」が残り**読み込み直しても出ない** → 英語に切り替えると説明も英語。期待は **9 OK / 0 NG**、errors 0。スクリーンショットは `/home/user/smoke-welcome-description.png`。
+
+⚠ 初回の案内は「まだ見ていない」ことを保存で覚えるので、確かめる前の初期値は**最初の 1 回だけ**置いてください（読み込みのたびに `welcomeSeen:false` を置くと、開き直しで戻ってしまう）。

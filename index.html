@@ -39,7 +39,7 @@
 <meta name="theme-color" content="#07080d">
 <!-- 🏷 trk255：いまの版。設定の「🔄 アプリの更新」だけに出す（帯には出さない）。
      sw.js の CACHE と同じ番号にそろえる（tools と tests が見張ります）。 -->
-<meta name="trk-build" content="trk340">
+<meta name="trk-build" content="trk341">
 <!-- 🍎 iOS のホーム画面アプリ（standalone）として開くための指定。
      iOS 26 以降は manifest が無くても standalone で開きますが、古い iOS のために残します。 -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -158,10 +158,15 @@
       <!-- 👋 trk337：素の <dialog> ＋ showModal() に（modern-web-guidance の ui-components/dialog・Rule 1）。
            role="dialog" と aria-modal="true" は**書きません**（モーダルが自分で持ちます）。Esc・外へ出ない焦点・
            閉じたあと開いた人へ戻す、はブラウザが持ちます。背景クリックで閉じるのは closedby="any"（未対応は自前）。 -->
-      <dialog id="welcomeBox" class="welcomeBox" aria-labelledby="welcomeTitle" closedby="any">
+      <!-- 🗣 trk341：窓の名前は見出し、**理由（案内の文）**は `aria-describedby` で結びます
+           （`welcomeLead` → `welcomeList` → `welcomeHint` の順に読まれる）。焦点はことばの欄に当たるので、
+           結ばないと「ようこそ」の見出しと欄の名前しか読まれませんでした（trk340 と同じ穴）。
+           ⚠ ことばの欄は**結びません**（選ぶ欄の名前のあとに案内を続けて読ませないため）。
+           箱を足さず id を 3 つ指すだけなので、**DOM の並びは今までどおり**（見た目も変わりません）。 -->
+      <dialog id="welcomeBox" class="welcomeBox" aria-labelledby="welcomeTitle" aria-describedby="welcomeLead welcomeList welcomeHint" closedby="any">
         <div class="welcomeCard">
           <h2 id="welcomeTitle" data-i18n="welcomeTitle"></h2>
-          <p class="welcomeLead" data-i18n="welcomeLead"></p>
+          <p id="welcomeLead" class="welcomeLead" data-i18n="welcomeLead"></p>
           <!-- 🌏 trk337：はじめて開いたときに一度だけ、ことばを選べる（選んだ場で切り替わる）。
                設定の欄と同じ 4 言語・同じ並び。data-language-select は写しをまとめて扱う目印。 -->
           <div class="welcomeLanguage">
@@ -176,7 +181,7 @@
             </label>
             <p class="hint" data-i18n="welcomeLanguagePick"></p>
           </div>
-          <ul class="welcomeList">
+          <ul id="welcomeList" class="welcomeList">
             <li data-i18n="welcomeMusic"></li>
             <li data-i18n="welcomePlayer"></li>
             <li data-i18n="welcomeVideo"></li>
@@ -184,7 +189,7 @@
             <li data-i18n="welcomeOffline"></li>
             <li data-i18n="welcomeBackup"></li>
           </ul>
-          <p class="welcomeHint" data-i18n="welcomeHint"></p>
+          <p id="welcomeHint" class="welcomeHint" data-i18n="welcomeHint"></p>
           <div class="welcomeActions">
             <button type="button" id="welcomeGuideBtn" class="welcomeBtn" data-i18n="welcomeGuide"></button>
             <button type="button" id="welcomeCloseBtn" class="welcomeBtn primary" data-i18n="welcomeClose"></button>
