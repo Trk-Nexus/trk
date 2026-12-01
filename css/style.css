@@ -1606,6 +1606,12 @@ dialog.trkAskDialog[open], dialog.plDialog[open]{animation:none}
 .trkAskBtn{flex:1 1 auto;min-height:44px;padding:10px 14px;border-radius:10px;font-size:.9375rem;cursor:pointer}
 .trkAskYes{border:0;background:var(--trk-ask-yes-bg,#ff3d7f);color:var(--trk-ask-yes-ink,#fff);font-weight:700}
 .trkAskNo{border:1px solid #555;background:#22252b;color:#f2f3f5}
+/* 🗣 trk345：入力の窓（prompt() の置き換え）。今までの `.trkAsk*` の見た目に、欄を 1 つ足すだけ */
+.trkAskField{width:100%;box-sizing:border-box;margin:0 0 12px;padding:10px 12px;border-radius:10px;border:1px solid #555;
+  background:#0f111a;color:#f2f3f5;font:15px/1.4 system-ui,sans-serif;min-height:44px}
+.trkAskField:focus-visible{outline:3px solid var(--ui-accent);outline-offset:2px}
+/* 合言葉を打たせる確認は、打ち間違いが見えるよう等幅に（数字と文字の区別） */
+.trkAskField.isDanger{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.04em}
 /* プレイリストの小ダイアログ（中身は今までの .plCard のまま） */
 dialog.plDialog .plCard{max-height:min(86dvh,720px);overflow:auto}
 /* 🗔 trk333：まだ自前のオーバーレイのままの窓（ようこそ・インストール案内）は、今までどおり */

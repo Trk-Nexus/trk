@@ -238,3 +238,29 @@ cd /tmp/browser && LD_LIBRARY_PATH=/tmp/al2023x/lib timeout 200 node locale-intl
 ⚠ **並びが ことばで変わる組**は漢字（ピンイン順か字の順か）。ローマ字や「あ」は、どの ことばでも同じ順でした（実測）。
 ⚠ **桁区切りは ja／en／zh-CN／ko の 4 つとも同じ**（`1,234,567`）。数字で差を見ようとしないでください。
 ⚠ vm の文脈には `Intl` が最初から生えています。「Intl が無い環境」は**明示的に `Intl: undefined`** を入れて作ります。
+
+## 20. confirm()／prompt() の置き換えの土台（trk345・M6-a）
+
+`tools/smoke/confirm-prompt-smoke.mjs`。`core.confirmDialog`／`confirmThen`／`promptDialog` が trk340 の作法どおりに動くかを見ます。
+
+```sh
+cp /home/user/trk/tools/smoke/confirm-prompt-smoke.mjs /tmp/browser/confirm-prompt.mjs
+cd /tmp/browser && LD_LIBRARY_PATH=/tmp/al2023x/lib timeout 200 node confirm-prompt.mjs
+```
+
+見ること：素の `<dialog>`・`:modal`・名前は見出し・説明を結ぶ・危ない側に焦点 → Esc で `false` → 二度押しでも 1 回 → 入力欄に焦点・今の値・上限・読み上げ名 → **IME の変換中の Enter では閉じない** → 390px ではみ出さない。期待は **9 OK / 0 NG**、errors 0。スクリーンショットは `/home/user/smoke-confirm-prompt.png`。
+
+⚠ `confirm()` は**同期**です。`await` に書き換えると**呼び出し側の流れが全部変わる**ので、移すときは `core.confirmThen(opt, accept)` の形（返事が来たら accept を呼ぶ）を使ってください。
+
+## 21. 危ない操作の `confirm()` が、このアプリの窓になっているか（trk346・M6-b）
+
+`tools/smoke/destructive-confirms-smoke.mjs`。trk345 が「窓そのもの」を見たのに対して、ここは**置き換えた画面**を見ます。
+
+```sh
+cp /home/user/trk/tools/smoke/destructive-confirms-smoke.mjs /tmp/browser/destructive.mjs
+cd /tmp/browser && LD_LIBRARY_PATH=/tmp/al2023x/lib timeout 240 node destructive.mjs
+```
+
+見ること：スキンの削除で**OS の `confirm` が 0 回**・アプリの窓が出る・危ない側が赤・焦点は安全側 → Esc で消えない → 「消す」で本当に消える → 記録のリセットもアプリの窓（`confirmThen`）→ 上限「無制限」は**答え待ちの間 `1g` のまま**、はいで揃う → 言語 en で窓の言葉も en → エラー 0。期待は **8 OK / 0 NG**。スクリーンショットは `/home/user/smoke-destructive-confirms.png`。
+
+⚠ `window.confirm`／`window.prompt` を**数える形で包んで**から開きます（OS の窓が出たら 1 以上になる）。「置き換えた」を**目で見ずに**判定するためです。

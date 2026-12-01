@@ -837,6 +837,116 @@ function askFactoryReset(onYes, onNo) {
     onYes, onNo,
   });
 }
+/* 🗣 trk345（M6-a）：ブラウザの `confirm()`／`prompt()` の置き換えの土台。
+   なぜ置き換えるか（trk331 U-4・trk342 の計画 M6）：
+     ・`confirm()` は**見た目が OS 任せ**で、このアプリの暗い画面から浮く（しかも 25 か所ある）
+     ・`prompt()` は**入力の作法**（長さ・種類・読み上げ名）をこちらで決められない
+     ・どちらも **Esc・焦点の扱いがブラウザ任せで、ことばの切替にも追随しない**
+   どう置き換えるか（**同期の形は崩さない**のが肝）：
+     ・呼び出し側は「返事が来たら実行する関数」を渡す（`core.confirmThen(...)`）。`confirm()` を await に
+       書き換えると**呼び出し側の流れが全部変わる**ので、置き換えは 1 画面ずつ・形はそのままにします。
+     ・`Promise` で待ちたい所には `core.confirmDialog()`／`core.promptDialog()`（新しいコード用）。
+     ・見た目は trk340 の `buildDialog` のまま（新しい CSS を書かない）。入力欄だけ 1 行足す。
+     ・**2026-12-01 のこの版では、まだどの画面も置き換えていません**（土台だけ）。置き換えは trk346／trk347。 */
+
+/* 2 択の確認。返事は Promise<boolean>（Esc・外側クリックは「やめる」） */
+function confirmDialog(opt) {
+  const o = opt || {};
+  return new Promise(resolve => {
+    let done = false;
+    const answer = (yes) => { if (done) return; done = true; resolve(yes); };
+    buildDialog({
+      mark: o.mark || "confirm",
+      border: o.border || (o.danger ? "#ff3d7f" : "#5aa9ff"),
+      title: String(o.title || tr("askConfirmTitle")),
+      body: String(o.body || ""),
+      hint: String(o.hint || ""),
+      yesLabel: String(o.yes || tr("askYes")),
+      noLabel: String(o.no || tr("askNo")),
+      yesBg: o.danger ? "#ff3d7f" : "#2f6fd0", yesInk: "#fff",
+      onYes: () => answer(true), onNo: () => answer(false),
+    });
+  });
+}
+/* 同期のまま置き換えるための形：`confirm()` の「返事が来たら…」を、そのまま関数で渡す。
+   ・`decline` は「やめたとき」に走らせたい処理（`confirm()` なら if を抜けるだけなので、ふつうは省く）
+   ・返り値は窓（`buildDialog` の `<dialog>`）。テストはこれを押して答えられる */
+function confirmThen(opt, accept, decline) {
+  const o = opt || {};
+  let done = false;
+  const once = (fn) => { if (done) return; done = true; if (typeof fn === "function") fn(); };
+  return buildDialog({
+    mark: o.mark || "confirm",
+    border: o.border || (o.danger ? "#ff3d7f" : "#5aa9ff"),
+    title: String(o.title || tr("askConfirmTitle")),
+    body: String(o.body || ""),
+    hint: String(o.hint || ""),
+    yesLabel: String(o.yes || tr("askYes")),
+    noLabel: String(o.no || tr("askNo")),
+    yesBg: o.danger ? "#ff3d7f" : "#2f6fd0", yesInk: "#fff",
+    onYes: () => once(accept), onNo: () => once(decline),
+  });
+}
+/* 1 行の入力を求める確認。返事は Promise<string|null>（空で OK・Esc は null）
+   ・`initial` は今までの `prompt()` の第 2 引数と同じ役目
+   ・`maxlength` は既定 120（今までの `prompt()` は無制限だったが、名前欄に無限は要らない）
+   ・`danger` のときは「合言葉」を打たせる使い方を想定して、入力欄を等幅にする */
+function promptDialog(opt) {
+  const o = opt || {};
+  return new Promise(resolve => {
+    const dlg = document.createElement("dialog");
+    dlg.dataset.trkAsk = o.mark || "prompt";
+    dlg.setAttribute("aria-labelledby", "trkAskTitle");
+    if (String(o.body || "") || String(o.hint || "")) dlg.setAttribute("aria-describedby", "trkAskInfo");
+    dlg.className = "trkAskDialog";
+    try { if (typeof HTMLDialogElement !== "undefined" && "closedBy" in HTMLDialogElement.prototype) dlg.setAttribute("closedby", "any"); } catch (_) {}
+    dlg.style.cssText = `--trk-ask-border:${o.danger ? "#ff3d7f" : "#5aa9ff"};--trk-ask-yes-bg:${o.danger ? "#ff3d7f" : "#2f6fd0"};--trk-ask-yes-ink:#fff`;
+    const card = document.createElement("div"); card.className = "trkAskCard";
+    const titleEl = document.createElement("b"); titleEl.id = "trkAskTitle"; titleEl.className = "trkAskTitle";
+    titleEl.textContent = String(o.title || tr("askPromptTitle"));
+    const bodyEl = document.createElement("div"); bodyEl.className = "trkAskBody"; bodyEl.textContent = String(o.body || "");
+    const hintEl = document.createElement("div"); hintEl.className = "trkAskHint"; hintEl.textContent = String(o.hint || "");
+    const infoEl = document.createElement("div"); infoEl.id = "trkAskInfo"; infoEl.className = "trkAskInfo";
+    infoEl.append(bodyEl, hintEl);
+    /* 入力欄は 1 つだけ。読み上げ名は見出しではなく `aria-label`（見出しは窓の名前なので二重に読ませない） */
+    const field = document.createElement("input");
+    field.type = "text"; field.className = "trkAskField"; field.id = "trkAskField";
+    field.maxLength = Number(o.maxlength) > 0 ? Number(o.maxlength) : 120;
+    field.value = o.initial == null ? "" : String(o.initial);
+    field.setAttribute("aria-label", String(o.label || o.title || tr("askPromptTitle")));
+    if (o.danger) field.classList.add("isDanger");
+    const rowBox = document.createElement("div"); rowBox.className = "trkAskRow";
+    const ok = document.createElement("button"); ok.type = "button"; ok.className = "trkAskBtn trkAskYes"; ok.textContent = String(o.ok || tr("askOk"));
+    const cancel = document.createElement("button"); cancel.type = "button"; cancel.className = "trkAskBtn trkAskNo"; cancel.textContent = String(o.cancel || tr("askNo"));
+    let done = false;
+    const finish = (value) => {
+      if (done) return; done = true;
+      try { if (dlg.open) dlg.close(); } catch (_) {}
+      setTimeout(() => { try { dlg.remove(); } catch (_) {} }, 0);   /* 🎯 trk337：焦点が戻ってから消す */
+      resolve(value);
+    };
+    ok.addEventListener("click", () => finish(field.value));
+    cancel.addEventListener("click", () => finish(null));
+    dlg.addEventListener("cancel", () => finish(null));
+    dlg.addEventListener("click", e => {
+      if (e.target !== dlg) return;
+      if (typeof HTMLDialogElement !== "undefined" && "closedBy" in HTMLDialogElement.prototype) return;
+      finish(null);
+    });
+    /* Enter で決める（IME の変換中は決めない＝日本語・中国語・韓国語の入力中に窓が閉じないように） */
+    field.addEventListener("keydown", e => {
+      if (e.key !== "Enter" || e.isComposing) return;
+      e.preventDefault(); finish(field.value);
+    });
+    rowBox.append(ok, cancel);
+    card.append(titleEl, infoEl, field, rowBox);
+    dlg.append(card);
+    (document.body || document.documentElement).append(dlg);
+    try { if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", ""); } catch (_) { dlg.setAttribute("open", ""); }
+    /* 入力欄に最初の焦点（今までの `prompt()` と同じ）。値を選んでおくと、打ち直しがすぐできる */
+    try { field.focus(); field.select(); } catch (_) {}
+  });
+}
 function resetVideoPrefs() {
   settings.videoStyle = "color";
   settings.videoZoom = 1; settings.videoMaxWheelStep = 5; settings.videoMaxChrome = "full"; settings.videoMaxCloseGesture = "down"; settings.mediaSubsPos = "bottom"; settings.mediaSubsSize = "normal"; settings.mediaPipKeep = true; settings.mediaPipHideStage = true; settings.videoKeys = VIDEO_KEY_DEFAULTS.slice(); settings.castPolicy = "off"; settings.backgroundPolicy = "off"; settings.fxAntenna = false; settings.fxAntennaShape = "rod"; settings.fxAntennaCustomOn = ""; settings.fxAntennaCustomOff = ""; settings.mediaLoopTrigger = "toggle"; settings.mediaWallTrigger = "toggle"; settings.mediaWallStyle = "midnight"; settings.mediaWallClock = true; settings.mediaWallStopsVideo = true; settings.mediaExitKey = "Escape"; settings.mediaExitConfirm = true; settings.mediaResumeRewind = 0; settings.mediaWakeLock = true; settings.mediaWave = true; settings.libProgress = "all"; settings.mediaLyricsOpen = false;
@@ -3156,7 +3266,7 @@ window.view = view;
 window.windows = windows;
 /* 領域（window.Trk.core）：コア状態の正規の場所。window直下の旧互換名は frozen js/fx.js が読む5件だけ。 */
 window.Trk = window.Trk || {};
-window.Trk.core = Object.assign(window.Trk.core || {}, { cleanMediaQueue, clampCrossfade, $, applyUiScale, fitStage, uiScaleValue, UI_SCALES, UI_DENSITIES, UI_DENSITY_CHOICES, DENSITY_BY_SCALE, DENSITY_WINDOW_STEPS, densityFromScale, densityFromWindow, libListHeight, applyDensityClasses, uiDensityValue, uiDensityAuto, uiScaleCompactOn, uiScaleShrinks, renderStoragePersist, storageLimitsIgnored, requestStoragePersist, storagePersistState, BEST_KEY, CAPTION_MS, CUSTOM_SKIN_MAX, KEY_PRESETS, PAD_DEFAULTS, SKIN_FORMAT, TRK_ENUM_VALUES, TV_PARAM_FAV_MAX, VIDEO_KEY_DEFAULTS, activeMascot, applyLanguage, applyNoteVars, baseName, buildSkinGrid, buildSkinNow, chartSummary, clampTvBlur, clampTvDim, cleanTvParamFavorites, closeSettings, ctx, customSkinDefs, downloadBlob, downloadJSON, el, emit, esc, extOf, fmtDate, fmtTime, localeOf, collator, cmpText, fmtNumber, fontFamily, formatKey, formatPadBind, fx, gameplayFxMultiplier, gameplayFxPower, hashString, idbStore, isPclMascot, keyCodeOf, keysLabel, laneCol, laneColor, laneName, modsUnranked, mulberry32, noteShape, num, on, openSettings, pick, prefsForSave, refreshSeedSecrets, rememberMusicVolume, renderAllStatuses, renderStatus, safeHttpUrl, safeLink, safeModeHref, safeName, saveCustomSkins, saveUserPrefs, savedSkinAtBoot, setPhase, setStatus, settings, showScreen, skin, slotLane, slotOfKey, stage, syncPickers, syncTypeClass, buildDialog, announce, tr, takeAmpReset, travelMs, updateChartButtons, updateKeyUI, updateTouchKeys, validCode, validPadBind, vctx, video, view, windows });
+window.Trk.core = Object.assign(window.Trk.core || {}, { cleanMediaQueue, clampCrossfade, $, applyUiScale, fitStage, uiScaleValue, UI_SCALES, UI_DENSITIES, UI_DENSITY_CHOICES, DENSITY_BY_SCALE, DENSITY_WINDOW_STEPS, densityFromScale, densityFromWindow, libListHeight, applyDensityClasses, uiDensityValue, uiDensityAuto, uiScaleCompactOn, uiScaleShrinks, renderStoragePersist, storageLimitsIgnored, requestStoragePersist, storagePersistState, BEST_KEY, CAPTION_MS, CUSTOM_SKIN_MAX, KEY_PRESETS, PAD_DEFAULTS, SKIN_FORMAT, TRK_ENUM_VALUES, TV_PARAM_FAV_MAX, VIDEO_KEY_DEFAULTS, activeMascot, applyLanguage, applyNoteVars, baseName, buildSkinGrid, buildSkinNow, chartSummary, clampTvBlur, clampTvDim, cleanTvParamFavorites, closeSettings, ctx, customSkinDefs, downloadBlob, downloadJSON, el, emit, esc, extOf, fmtDate, fmtTime, localeOf, collator, cmpText, fmtNumber, fontFamily, formatKey, formatPadBind, fx, gameplayFxMultiplier, gameplayFxPower, hashString, idbStore, isPclMascot, keyCodeOf, keysLabel, laneCol, laneColor, laneName, modsUnranked, mulberry32, noteShape, num, on, openSettings, pick, prefsForSave, refreshSeedSecrets, rememberMusicVolume, renderAllStatuses, renderStatus, safeHttpUrl, safeLink, safeModeHref, safeName, saveCustomSkins, saveUserPrefs, savedSkinAtBoot, setPhase, setStatus, settings, showScreen, skin, slotLane, slotOfKey, stage, syncPickers, syncTypeClass, buildDialog, confirmDialog, confirmThen, promptDialog, announce, tr, takeAmpReset, travelMs, updateChartButtons, updateKeyUI, updateTouchKeys, validCode, validPadBind, vctx, video, view, windows });
 /* catch.js／stage.js はこの正規アクセサを差し替える（旧window.activeMods別名はtrk90で廃止）。 */
 Object.defineProperty(window.Trk.core, "activeMods", { configurable:true, get:() => activeMods, set:v => { activeMods = v; } });
 Object.defineProperty(window.Trk.core, "analysis", { configurable:true, get:() => analysis, set:v => { analysis = v; } });

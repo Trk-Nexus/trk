@@ -482,7 +482,12 @@ async function setupGhostPanel(){
   if(btnClear) btnClear.addEventListener("click", async()=>{
     const total = ghostSongs.length;
     if(!total) return;
-    if(!confirm(tr("ghostClearConfirm",{count:total}))) return;
+    /* 🗣 trk346：`confirm()` を、このアプリの窓に */
+    if(!await core.confirmDialog({
+      mark:"ghostClear", danger:true,
+      title:tr("ghostClearTitle"), body:tr("ghostClearConfirm",{count:total}),
+      yes:tr("confirmDeleteYes"), no:tr("askNo"),
+    })) return;
     await clearGhostSongs();
     syncGhostUI();
     core.setStatus("ghostStatus","ghostCleared");
@@ -527,8 +532,15 @@ function mediaKeepSerialize(task) {
   mediaKeepQueue = next.catch(() => {});
   return next;
 }
-function mediaKeepConfirm(key, vars) {
-  try { return typeof window.confirm === "function" && window.confirm(tr(key, vars)); } catch (_) { return false; }
+/* 🗣 trk346：`window.confirm()` を、このアプリの窓に。
+   非同期になったので、呼び出し側は `await`（この関数を使う 4 か所はすべて `async` の中）。
+   `spec.danger` … 取り返しがつかない（消す）もの。`spec.mark` … 見張り用の名札。 */
+function mediaKeepAsk(spec) {
+  return core.confirmDialog({
+    mark: spec.mark, danger: !!spec.danger,
+    title: tr(spec.title), body: tr(spec.body, spec.vars || {}),
+    yes: tr(spec.danger ? "confirmDeleteYes" : "askYes"), no: tr("askNo"),
+  }).catch(() => false);
 }
 function mediaKeepUsageBytes() { return savedSongs.reduce((sum, it) => sum + Math.max(0, Number(it.size || (it.file && it.file.size)) || 0), 0); }
 function mediaKeepOverCapNoticeOnce() {
@@ -616,8 +628,10 @@ async function keepAddedMedia(it) {
         const estimate = await storage.estimate();
         if (Number.isFinite(estimate && estimate.usage) && Number.isFinite(estimate && estimate.quota)) {
           const available = Math.max(0, estimate.quota - estimate.usage + oldSize);
-          if (it.file.size > available && !mediaKeepConfirm("mediaKeepQuotaAsk", {
-            size:formatMediaBytes(it.file.size), available:formatMediaBytes(available)
+          /* ⚠ ここは「保存してよいか」の確認（消さない）ので danger にしない */
+          if (it.file.size > available && !await mediaKeepAsk({
+            mark:"mediaQuota", title:"mediaKeepQuotaTitle", body:"mediaKeepQuotaAsk",
+            vars:{ size:formatMediaBytes(it.file.size), available:formatMediaBytes(available) }
           })) return false;
         }
       }
@@ -651,7 +665,10 @@ async function keepAddedMedia(it) {
 }
 async function deleteSavedMedia(it) {
   if (!it || !savedSongs.some(x => x.key === it.key)) return false;
-  if (!mediaKeepConfirm("mediaKeepDeleteOneConfirm", { name:it.file && it.file.name || it.title })) return false;
+  if (!await mediaKeepAsk({
+    mark:"mediaDelete", danger:true, title:"mediaKeepDeleteOneTitle", body:"mediaKeepDeleteOneConfirm",
+    vars:{ name:it.file && it.file.name || it.title }
+  })) return false;
   return mediaKeepSerialize(async () => {
     mediaKeepBusy = true; void renderMediaKeep();
     try {
@@ -669,7 +686,11 @@ async function deleteSavedMedia(it) {
 }
 async function clearSavedMedia() {
   const count = savedSongs.length, used = mediaKeepUsageBytes();
-  if (!count || savedMediaLoadFailed || !mediaKeepConfirm("mediaKeepClearConfirm", { count, size:formatMediaBytes(used) })) return false;
+  if (!count || savedMediaLoadFailed) return false;
+  if (!await mediaKeepAsk({
+    mark:"mediaClear", danger:true, title:"mediaKeepClearTitle", body:"mediaKeepClearConfirm",
+    vars:{ count, size:formatMediaBytes(used) }
+  })) return false;
   return mediaKeepSerialize(async () => {
     mediaKeepBusy = true; void renderMediaKeep();
     try {
@@ -5905,12 +5926,16 @@ if (libKeepChk) libKeepChk.addEventListener("change", async () => {
   syncShareUI();
 });
 const mediaKeepLimitSelect = core.$("mediaKeepLimit");
-if (mediaKeepLimitSelect) mediaKeepLimitSelect.addEventListener("change", () => {
+if (mediaKeepLimitSelect) mediaKeepLimitSelect.addEventListener("change", async () => {
   const prev = core.settings.mediaKeepLimit === "5g" || core.settings.mediaKeepLimit === "unlimited" ? core.settings.mediaKeepLimit : "1g";
   const next = ["1g", "5g", "unlimited"].includes(mediaKeepLimitSelect.value) ? mediaKeepLimitSelect.value : "1g";
-  if (next === "unlimited" && prev !== "unlimited" && !mediaKeepConfirm("mediaKeepUnlimitedConfirm")) {
-    mediaKeepLimitSelect.value = prev; return;
+  /* ⚠ trk346：窓の答えが来るまで、選ばれた値は元に戻したまま（先に「無制限」になったように見せない） */
+  mediaKeepLimitSelect.value = prev;
+  if (next === "unlimited" && prev !== "unlimited") {
+    const ok = await mediaKeepAsk({ mark:"mediaUnlimited", title:"mediaKeepUnlimitedTitle", body:"mediaKeepUnlimitedConfirm" });
+    if (!ok) return;
   }
+  mediaKeepLimitSelect.value = next;
   core.settings.mediaKeepLimit = next; core.saveUserPrefs();
   void renderMediaKeep();
 });

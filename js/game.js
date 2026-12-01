@@ -631,9 +631,16 @@ core.$("recImportFile").addEventListener("change", async e => {
   core.setStatus("recStatus", "recImported", { n });
 });
 core.$("recResetBtn").addEventListener("click", () => {
-  if (!core.fingerprint || !records[core.fingerprint] || !confirm(tr("recConfirmReset"))) return;
-  delete records[core.fingerprint]; saveRecords(); renderRecords(); core.emit("records");
-  core.setStatus("recStatus", "recCleared");
+  if (!core.fingerprint || !records[core.fingerprint]) return;
+  /* 🗣 trk346：`confirm()` を、このアプリの窓に（この曲の自己ベストを消す） */
+  core.confirmThen({
+    mark: "recReset", danger: true,
+    title: tr("recResetTitle"), body: tr("recConfirmReset"),
+    yes: tr("confirmDeleteYes"), no: tr("askNo"),
+  }, () => {
+    delete records[core.fingerprint]; saveRecords(); renderRecords(); core.emit("records");
+    core.setStatus("recStatus", "recCleared");
+  });
 });
 /* メディア終端・外部一時停止は、モード共通のゲーム進行側で一元処理 */
 core.video.addEventListener("ended", handleVideoEnded);

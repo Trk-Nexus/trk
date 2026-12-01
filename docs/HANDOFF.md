@@ -108,7 +108,7 @@
 | 目的 | iPhone のホーム画面から開く standalone PWA。0円・不特定多数・ストアなし・バックエンドなし・広告なし・端末内データ・GPL-3.0-or-later |
 | ミッションと決定事項 | [`HANDOFF-TRK-STANDALONE.md`](HANDOFF-TRK-STANDALONE.md)、配布URLの決定は [`ORIGIN.md`](ORIGIN.md) |
 | 配り方 | GitHub Pages（`.github/workflows/pages.yml`）＋ `manifest.webmanifest` ＋ `sw.js`。配布ZIPは作りません |
-| 安定版 `/trk/` | **trk の `main` を鏡で写したもの**（上流 [`trk`](https://github.com/Trk-Nexus/trk)・`https://trk-nexus.github.io/trk/`）。この作業版は **trk344**（cache `trk-v2026.12.01-trk344`／実体 `trkPWA-…@trk`）。作り方は [`STABLE-RELEASE-INSTRUCTIONS-TRK328-2026-11-27.md`](STABLE-RELEASE-INSTRUCTIONS-TRK328-2026-11-27.md)、手順の期待値は [`TRK-STABLE-RUNBOOK-2026-11-02.md`](TRK-STABLE-RUNBOOK-2026-11-02.md)。**公開中の版は `/trk/` の `sw.js` の `CACHE` が正**（trk219 のままなら、まだ差し替えていません） |
+| 安定版 `/trk/` | **trk の `main` を鏡で写したもの**（上流 [`trk`](https://github.com/Trk-Nexus/trk)・`https://trk-nexus.github.io/trk/`）。この作業版は **trk346**（cache `trk-v2026.12.01-trk346`／実体 `trkPWA-…@trk`）。作り方は [`STABLE-RELEASE-INSTRUCTIONS-TRK328-2026-11-27.md`](STABLE-RELEASE-INSTRUCTIONS-TRK328-2026-11-27.md)、手順の期待値は [`TRK-STABLE-RUNBOOK-2026-11-02.md`](TRK-STABLE-RUNBOOK-2026-11-02.md)。**公開中の版は `/trk/` の `sw.js` の `CACHE` が正**（trk219 のままなら、まだ差し替えていません） |
 | 画面の形 | `settings.uiMode`（PC型／スマホ型の2択）＋❓謎設定「画面の形は、常に選んだものを使う」。詳しくは [`UI-MODE-AND-PLAYER-BAR.md`](UI-MODE-AND-PLAYER-BAR.md) |
 | trk222〜trk227・trk244・trk246 の設定 | `uiScale`（50/75/100/125）・`fixedIconSize`・`uiModeLock`・`fxInLibrary`・`playerBar`・`playerBarPos`・`playerBarLock`（trk225 まで**新しい保存キーなし**）・`playerBarSeekLock`（trk226、既定オフ）・`playerBarRepeatOneOnly`・`playerBarShuffleInList`（trk227、どちらも既定オフ）・**`uiDensity`（trk244・trk245、既定 `auto`＝窓の広さ）と `uiScaleCompact`（trk244、既定オン）**、**`typography`（trk246、既定 `null`＝使わない）**、**`swUpdateNotice`（trk255、既定 `true`）と `swUpdateSnooze`（trk255、既定 `0`＝眠らせていない）**。trk244・trk246・trk255 のどれも `core.settings` の中なので **localStorage のキーは増えていません** |
 | スキン | **291 種（本体 49＋ミク 4＋ウィザード 62＋巻別 176）**。trk274 で Skin 側の目録（`catalog/skins.json` の 291 種）を全部受け、棚に **📚 巻** の絞り込みを足した（既定は**「定番」だけ**（trk280 でウィザードを外し、trk281 で段のカテゴリに絞る＝スタンダード 44 種・マスター 53 種・ウィザードの段 114 種）／色を目録へ差し戻した 18 種は既定の棚から外し、ALL とその巻では見えます）。trk228 で**書体スキン 9 種**と、棚の **`type`（書体）** カテゴリ・カード内の見本の文字（`あア漢 Aa 12`）を追加（[`FONT-SKINS-TRK228-2026-10-31.md`](FONT-SKINS-TRK228-2026-10-31.md)）。trk229 で棚に**さがす（4言語・カテゴリ語も）／並べる（おすすめ・名前・よく使う・最近）／⭐お気に入り／🚫隠す／使用回数と最終使用日／「表示／全体」の件数**（[`SKIN-SHELF-TRK229-2026-10-31.md`](SKIN-SHELF-TRK229-2026-10-31.md)） |
@@ -162,7 +162,7 @@
 | **trk276〜278（merge 済み）** | **📚 をキーで動かす**。ご要望＝上下を含む 4 方向の**キーアサイン**・**使わない**設定・**縦読み**。決めた形＝フォーカスだけ動く（Enter で決定）／読み方向「横書き・縦書き」／4 方向を個別に／📚 のパネルの中に置く。trk277 で**端の回り込み**（端で止まる／反対側へ回り込む）と**言葉の整理**（見出しを先に置く）。trk278 で**連読**（次の本へ続ける）と**「先頭に戻りました」**の読み上げ。記録＝[`PLAN-TRK276-2026-11-03.md`](PLAN-TRK276-2026-11-03.md)、返事＝[`LETTER-TRK276-2026-11-03.md`](LETTER-TRK276-2026-11-03.md)・[`LETTER-TRK277-2026-11-03.md`](LETTER-TRK277-2026-11-03.md)、実機＝[`VIEWER-TRK276-2026-11-03.md`](VIEWER-TRK276-2026-11-03.md) |
 | **trk275（merge 済み）** | **trk274 へのレビュー対応**。必須 **M1**（`Esc` で 📚 パネルが残る）・**M2**（巻の外の「使用中・⭐・🕒・🚫・検索」が消える）・**M3**（既定カードの数が 291）を直し、推奨 **R1〜R9** を反映（R3・R8・R9 は文書）。Q2 は「**寄せ幅の上限**」＝面の ΔE(OKLab) が 0.15 を超えるものは**目録へ差し戻し**（18 種）。返事＝[`LETTER-TRK275-2026-11-03.md`](LETTER-TRK275-2026-11-03.md) |
 | テスト | `npm run check` **1762 pass / 0 fail**（trk289 時点。版ごとの件数は §7）、`node tools/check-repo.mjs` 0 failure / 0 warning。**`TZ=Asia/Tokyo` でも同じ**（CI も両方で流します） |
-| Service Worker | cache は trk-v2026.12.01-trk344@<スコープ>（trk344＝**並び順・日付・数字を「いまのことば」で**（M5-c。`core.localeOf`／`collator`／`cmpText`／`fmtNumber` の 4 つに集約し、OS のことば任せと `'ja'` 固定を置き換え））。以前は trk-v2026.12.01-trk343@<スコープ>（trk343＝**数字の桁を揃える**（M5-b。タブの曲数・曲の行のベスト・記録の 1 行・見出しの件数に `tabular-nums`。曲名など数字を含まない所には付けない））。以前は trk-v2026.12.01-trk342@<スコープ>（trk342＝**OS の「暗い」「白黒」に合わせる**（`:root` に `color-scheme:dark` を 1 回だけ宣言・`forced-colors` では焦点の輪を `outline` で描く。明暗の切り替えはスキンの色と二重になるので採らない）。以前は trk-v2026.12.01-trk341@<スコープ>（trk341＝**初回の「ようこそ」が案内の文まで読み上げる**（`aria-describedby="welcomeLead welcomeList welcomeHint"`＝理由の 3 つだけを画面の順に。ことばの欄は結ばない・箱は足さない）。以前は trk-v2026.12.01-trk340@<スコープ>（trk340＝**小ダイアログが「何を聞かれているか」まで読み上げる**（`aria-describedby` で本文と補足を結び、空なら結ばない・危ない側へ `autofocus`。ブラウザで実際に開いて見つけた穴）。以前は trk-v2026.12.01-trk339@<スコープ>（trk339＝**見出しの道具箱を「登録して並べる」形に**（index.html のベタ書き・`prepend`・`append` の 3 通りをやめ、`js/head-tools.js` が唯一の持ち主に。並びは `order`。`role="toolbar"` と矢印キーは設定の 1 行で選べる形（既定は今までどおり Tab で全部に届く））。以前は trk-v2026.12.01-trk338@<スコープ>（trk338＝**設定の検索欄を 1 本に統合**（同じ用途の欄が 2 つ並んでいたのを `<search>` の中の 1 つに。guidance `guides/html` §1。行まで絞る trk198 とパネル単位の trk243 の良いとこ取り・`setFindInput` は廃止）。以前は trk-v2026.12.01-trk337@<スコープ>（trk337＝**ことばの切替を設定へ移し、初回の案内にも出す**（4 言語をそれぞれの言語で・並びは 日本語→English→简体中文→한국어）＋ブラウザで見つけた穴（ダイアログを閉じたあと焦点が body に落ちる・初回案内が aria-modal を名乗るだけの div で Tab が後ろへ抜ける）を guidance に沿って直した）。以前は trk-v2026.12.01-trk336@<スコープ>（trk336＝**ブラウザで実際に動かして見つけた焦点の 2 つの穴**（全画面ビューアで Tab が後ろの画面へ抜ける・キーボードで操作していても時間で帯が消える）を直した。`aria-modal` は読み上げにしか効かず、タブ順は止めない）。以前は trk-v2026.11.30-trk335@<スコープ>（M4＝重さの測り方を決めたうえで、配布を 2 つに（全部入り／軽量。同じ道具・同じ形で、3D の部品と同梱モデル・デモ曲だけを配らない））。以前は trk-v2026.11.30-trk334@<スコープ>（M3＝再生まわりの作法（焦点があるあいだは全画面とプレイヤーの操作パネルを隠さない・映像の上の焦点の輪・消音の状態を読み上げにも渡す・位置と音量のつまみに名前））。以前は trk-v2026.11.30-trk333@<スコープ>（M2＝確認と小ダイアログを素の `<dialog>`＋`showModal()` に（Esc・外側・戻る・焦点はブラウザ任せ）・見出しの `text-wrap: balance` と本文の `pretty`・結果画面を焦点を奪わずに読み上げ）。以前は trk-v2026.11.30-trk332@<スコープ>（M1＝OS の文字サイズへの追随（`<meta name="text-scale">` と px→rem）・指の当たり判定を 44px に・下のバーに焦点が隠れない `scroll-padding-bottom`）。以前は trk-v2026.11.30-trk330@<スコープ>（上流向け：イヤホンの再生／一時停止・プレイヤーの全画面の長押しシーク（既定オフ）・通常のエフェクトタブの曲名と再生ボタン）。以前は trk-v2026.11.28-trk329@<スコープ>（モバイル操作の改善）。以前は trk-v2026.11.27-trk328@<スコープ>（trk328・安定版を出す前の 2 つの修正（生成の道具の差し戻し・フェードの後始末）と推奨の 1 行。以前は trk-v2026.11.27-trk327（trk327・メディアプレイヤーの点検表 P1（ロック画面の再生状態と絵・読み込み中／詰まり／失敗と再試行・キュー編集とキューからプレイリスト・続きの知らせ・曲間のつなぎは既定オフ）。以前は trk-v2026.11.27-trk326（trk326・Avatar 倉庫の受け子 7 件（R-VOL-1〜R-WIZ-1）。以前は trk-v2026.11.27-trk325（trk325・全画面⏪⏩ 曲送り・セーフモードボタン既定オフ・設定を隠す。以前は trk-v2026.11.04-trk324（trk324・保存のキー保持・未知の値・削除の変更検出・tfHowTo。以前は trk-v2026.11.04-trk323（trk323・zh／ko の題字の文言。以前は trk-v2026.11.04-trk322（trk322・作品の保存の単一読取。以前は trk-v2026.11.04-trk321（trk321・削除案内の使用中・不明・部分失敗。以前は trk-v2026.11.04-trk320）（当時の cache 名）。install で `index.html` と、それが読み込む CSS・JS・アイコンを先に取ります（[`PWA.md`](PWA.md) §9.1）。同じオリジンに2つ置いても、片方の更新がもう片方のキャッシュを消しません |
+| Service Worker | cache は trk-v2026.12.01-trk346@<スコープ>（trk346＝**危ない操作の `confirm()` をこのアプリの窓に**（M6-b。`custom.js`・`game.js`・`library.js` の 12 か所。`async` は `await`・同期は `confirmThen`・返り値は今までどおり・危ない側は赤。**この 3 ファイルに素の `confirm(` は 0**）。以前は trk-v2026.12.01-trk345@<スコープ>（trk345＝**`confirm()`／`prompt()` の置き換えの土台**（M6-a。`confirmDialog`／`confirmThen`（同期の形のまま）／`promptDialog` と、入力欄の 1 ブロックだけの CSS））。以前は trk-v2026.12.01-trk344@<スコープ>（trk344＝**並び順・日付・数字を「いまのことば」で**（M5-c。`core.localeOf`／`collator`／`cmpText`／`fmtNumber` の 4 つに集約し、OS のことば任せと `'ja'` 固定を置き換え））。以前は trk-v2026.12.01-trk343@<スコープ>（trk343＝**数字の桁を揃える**（M5-b。タブの曲数・曲の行のベスト・記録の 1 行・見出しの件数に `tabular-nums`。曲名など数字を含まない所には付けない））。以前は trk-v2026.12.01-trk342@<スコープ>（trk342＝**OS の「暗い」「白黒」に合わせる**（`:root` に `color-scheme:dark` を 1 回だけ宣言・`forced-colors` では焦点の輪を `outline` で描く。明暗の切り替えはスキンの色と二重になるので採らない）。以前は trk-v2026.12.01-trk341@<スコープ>（trk341＝**初回の「ようこそ」が案内の文まで読み上げる**（`aria-describedby="welcomeLead welcomeList welcomeHint"`＝理由の 3 つだけを画面の順に。ことばの欄は結ばない・箱は足さない）。以前は trk-v2026.12.01-trk340@<スコープ>（trk340＝**小ダイアログが「何を聞かれているか」まで読み上げる**（`aria-describedby` で本文と補足を結び、空なら結ばない・危ない側へ `autofocus`。ブラウザで実際に開いて見つけた穴）。以前は trk-v2026.12.01-trk339@<スコープ>（trk339＝**見出しの道具箱を「登録して並べる」形に**（index.html のベタ書き・`prepend`・`append` の 3 通りをやめ、`js/head-tools.js` が唯一の持ち主に。並びは `order`。`role="toolbar"` と矢印キーは設定の 1 行で選べる形（既定は今までどおり Tab で全部に届く））。以前は trk-v2026.12.01-trk338@<スコープ>（trk338＝**設定の検索欄を 1 本に統合**（同じ用途の欄が 2 つ並んでいたのを `<search>` の中の 1 つに。guidance `guides/html` §1。行まで絞る trk198 とパネル単位の trk243 の良いとこ取り・`setFindInput` は廃止）。以前は trk-v2026.12.01-trk337@<スコープ>（trk337＝**ことばの切替を設定へ移し、初回の案内にも出す**（4 言語をそれぞれの言語で・並びは 日本語→English→简体中文→한국어）＋ブラウザで見つけた穴（ダイアログを閉じたあと焦点が body に落ちる・初回案内が aria-modal を名乗るだけの div で Tab が後ろへ抜ける）を guidance に沿って直した）。以前は trk-v2026.12.01-trk336@<スコープ>（trk336＝**ブラウザで実際に動かして見つけた焦点の 2 つの穴**（全画面ビューアで Tab が後ろの画面へ抜ける・キーボードで操作していても時間で帯が消える）を直した。`aria-modal` は読み上げにしか効かず、タブ順は止めない）。以前は trk-v2026.11.30-trk335@<スコープ>（M4＝重さの測り方を決めたうえで、配布を 2 つに（全部入り／軽量。同じ道具・同じ形で、3D の部品と同梱モデル・デモ曲だけを配らない））。以前は trk-v2026.11.30-trk334@<スコープ>（M3＝再生まわりの作法（焦点があるあいだは全画面とプレイヤーの操作パネルを隠さない・映像の上の焦点の輪・消音の状態を読み上げにも渡す・位置と音量のつまみに名前））。以前は trk-v2026.11.30-trk333@<スコープ>（M2＝確認と小ダイアログを素の `<dialog>`＋`showModal()` に（Esc・外側・戻る・焦点はブラウザ任せ）・見出しの `text-wrap: balance` と本文の `pretty`・結果画面を焦点を奪わずに読み上げ）。以前は trk-v2026.11.30-trk332@<スコープ>（M1＝OS の文字サイズへの追随（`<meta name="text-scale">` と px→rem）・指の当たり判定を 44px に・下のバーに焦点が隠れない `scroll-padding-bottom`）。以前は trk-v2026.11.30-trk330@<スコープ>（上流向け：イヤホンの再生／一時停止・プレイヤーの全画面の長押しシーク（既定オフ）・通常のエフェクトタブの曲名と再生ボタン）。以前は trk-v2026.11.28-trk329@<スコープ>（モバイル操作の改善）。以前は trk-v2026.11.27-trk328@<スコープ>（trk328・安定版を出す前の 2 つの修正（生成の道具の差し戻し・フェードの後始末）と推奨の 1 行。以前は trk-v2026.11.27-trk327（trk327・メディアプレイヤーの点検表 P1（ロック画面の再生状態と絵・読み込み中／詰まり／失敗と再試行・キュー編集とキューからプレイリスト・続きの知らせ・曲間のつなぎは既定オフ）。以前は trk-v2026.11.27-trk326（trk326・Avatar 倉庫の受け子 7 件（R-VOL-1〜R-WIZ-1）。以前は trk-v2026.11.27-trk325（trk325・全画面⏪⏩ 曲送り・セーフモードボタン既定オフ・設定を隠す。以前は trk-v2026.11.04-trk324（trk324・保存のキー保持・未知の値・削除の変更検出・tfHowTo。以前は trk-v2026.11.04-trk323（trk323・zh／ko の題字の文言。以前は trk-v2026.11.04-trk322（trk322・作品の保存の単一読取。以前は trk-v2026.11.04-trk321（trk321・削除案内の使用中・不明・部分失敗。以前は trk-v2026.11.04-trk320）（当時の cache 名）。install で `index.html` と、それが読み込む CSS・JS・アイコンを先に取ります（[`PWA.md`](PWA.md) §9.1）。同じオリジンに2つ置いても、片方の更新がもう片方のキャッシュを消しません |
 | まだ足りないもの | **実機・実ブラウザでの見た目**（この作業環境にブラウザも端末もない）。trk246 の確認項目は [`TYPOGRAPHY-TRK246-2026-11-01.md`](TYPOGRAPHY-TRK246-2026-11-01.md) §5、trk244・trk245 の確認項目は [`DENSITY-TRK244-2026-11-01.md`](DENSITY-TRK244-2026-11-01.md) §6 と [`DENSITY-WINDOW-TRK245-2026-11-01.md`](DENSITY-WINDOW-TRK245-2026-11-01.md) §5、trk229 の確認項目は [`SKIN-SHELF-TRK229-2026-10-31.md`](SKIN-SHELF-TRK229-2026-10-31.md) §6、trk228 の確認項目は [`FONT-SKINS-TRK228-2026-10-31.md`](FONT-SKINS-TRK228-2026-10-31.md) §7、trk227 の確認項目は [`PLAYER-BAR-TRK227-2026-10-31.md`](PLAYER-BAR-TRK227-2026-10-31.md) §5、trk226 は [`PLAYER-BAR-TRK226-2026-10-31.md`](PLAYER-BAR-TRK226-2026-10-31.md) §6、trk225 は [`PLAYER-BAR-TRK225-2026-10-31.md`](PLAYER-BAR-TRK225-2026-10-31.md) §5、trk223 の確認項目は [`REVIEW-REQUEST-TRK223-2026-10-31.md`](REVIEW-REQUEST-TRK223-2026-10-31.md)、trk220〜trk222 は [`REVIEW-REQUEST-2026-10-31.md`](REVIEW-REQUEST-2026-10-31.md) |
 | 移行 | **組織 `Trk-Nexus` へ移籍済み**（trk250〜trk252）。Pages は稼働中（開発版 <https://trk-nexus.github.io/trk/>）。個人側の同名リポジトリは**空のまま**（墓標 README は所有者待ち・[`BACKLOG-2026-11-02.md`](BACKLOG-2026-11-02.md) §6 X4） |
 
@@ -672,7 +672,7 @@ Windows の「サウンド」などで**音の出力先（スピーカー／ヘ�
 | 📦 まるごとバックアップ・ZIP CRC・復元 | `js/backup.js`（歌詞・字幕キーの許可、アドオン概要の確認、復元アドオンの無効化）、`js/zip-io.js`、`js/custom.js`（.stpackのストリーム読書き・`packIdentityFromManifest`）、`tests/backup-codec.test.mjs`、`tests/backup-restore.test.mjs`、`tests/pack-identity.test.mjs`、`tests/pack-zip-stream.test.mjs`、`tests/zip-io.test.mjs`、`tools/check-security.mjs` |
 | CBZ／ZIP書斎のページ展開上限 | `js/study-room.js`（`studyAlbumLimits`・`studyImportArchiveBook`）、`tests/storage-limits.test.mjs` |
 | Endfield楽曲台帳・曲名fixture・検査 | `docs/ARKNIGHTS-ENDFIELD-MUSIC.md`、`tools/endfield-zeroth-directive-tracklist.json`、`tools/endfield-msr-albums-tracklist.json`、`tools/check-repo.mjs` |
-| Service Worker | `sw.js`（**このリポジトリの現行cache名：`trk-v2026.12.01-trk344`＝trk344（§111・§165 を正とする）**。以下は trk246 当時の記録：`trk-v2026.11.01-trk246`＝trk246。名前に `@<スコープ>` が付きます（`/trk/` なら `@trk`）**。上流の配布版は `trk-v2026.10.29-trk219`＝trk219。**配布ZIP（1.1.7）は `trk218`**、配布済みの 1.1.6 は `trk217`、1.1.5 は `trk216`、1.1.4 は `trk214`。1.1.2 は `trk211`、1.1.1 は `trk210`、1.1.0 は `trk208`、1.0.9 は `trk207`。アプリ本体が変わらない版では cache 名を上げない） |
+| Service Worker | `sw.js`（**このリポジトリの現行cache名：`trk-v2026.12.01-trk346`＝trk346（§111・§165 を正とする）**。以下は trk246 当時の記録：`trk-v2026.11.01-trk246`＝trk246。名前に `@<スコープ>` が付きます（`/trk/` なら `@trk`）**。上流の配布版は `trk-v2026.10.29-trk219`＝trk219。**配布ZIP（1.1.7）は `trk218`**、配布済みの 1.1.6 は `trk217`、1.1.5 は `trk216`、1.1.4 は `trk214`。1.1.2 は `trk211`、1.1.1 は `trk210`、1.1.0 は `trk208`、1.0.9 は `trk207`。アプリ本体が変わらない版では cache 名を上げない） |
 | 🚪 メディアプレイヤーの抜け方（trk206） | `js/media-player-mode.js`（`mediaExitPlan`・`closeMedia`）、`js/library.js`（`previewContinue`）、`js/core.js`（`mediaReloadOnExit`）、`js/i18n-options.js`＋`index.html`（❓謎設定）、`tests/trk206-media-exit.test.mjs` |
 | 📦 配布ZIPの組み立て（1.0.8〜・現在 1.1.7） | `tools/prepare-release.mjs`（`npm run release`。`index.html`＋`README.txt`＋`trk-files/` に組み、形を検査してZIPにする）、`release/README.txt`（配布用のかんたん起動。`--readme` を省くとこれが入る。**版と `README-1.x.y.md` の名前は `--version` とそろえる**）、`tests/release-layout.test.mjs`（形・時刻・README の版） |
 | 📂 フォルダー共有の共通部品（trk208） | `js/shared-folders.js`（`window.TrkSharedFolders`＝`plan`／`uniqueLabel`／`mergeScans`／`walk`／`pathParts`／`readFileAt`。DOM・IndexedDB・書き込みなし）、`js/library.js`（登録簿 `"folders"`・`addSharedFolder`／`readSharedFolders`／`restoreSharedFolders`／`folderAutoKickShared`／`removeSharedFolder`／`renderSharedFolderList`）、`index.html`（`#libShareVideoBtn`・`#libSharedFolderList`）、`tests/trk208-shared-folders.test.mjs` |
@@ -889,6 +889,71 @@ Windows の「サウンド」などで**音の出力先（スピーカー／ヘ�
 | PC／スマホ実機で 1.1.2 のUIを操作（📂 の共有・🔓） | **未確認** | ヘッドレスsmokeは実機のタッチ・許可ダイアログを再現しない。#43・#44・#45 の手順で確認する |
 
 ## 7. 最近の変更
+
+- **🗣 trk346：危ない操作の `confirm()` を、このアプリの窓に（M6-b・2026-12-01）**
+  - **相談**：計画の M6-b。trk345 の土台の上で、**取り返しがつかない操作**から先に移しました。
+    対象は `custom.js`（6 か所）・`game.js`（1 か所）・`library.js`（5 か所）。**この 3 ファイルに素の `confirm(` は 0 か所**。
+  - **いちばん大事な判断**：**`async` の関数は `await`、同期の関数は `confirmThen`**。
+    `async` な関数（パックの削除・保存した曲の削除など）は、もともと `await` を書けるので**答えを待ってから**
+    続きを書き、**返り値の約束（`true`／`false`・`{ ok, cancelled }`）を変えていません**。同期の聴取関数
+    （自作スキンの削除・記録のリセット）は `confirmThen` のまま＝呼び出し側の流れを崩さない。
+  - **見た目と読み上げ**：消す・上書きする操作は **`danger: true`**（危ない側が赤・焦点は安全側）。消さない確認
+    （容量の問い合わせ・VRM パックの利用条件）は**赤くしない**。**見出し＝何の窓か**（「パックを削除」など）と
+    **本文＝何が起きるか**（件数・合計）を分け、見出しは 4 言語で 2〜24 文字に収めました。
+  - **落とし穴だった所**：パック全消しは**今までどおり 2 段**（件数と合計 → `DELETE` と入力）。順番も文言も変えていません。
+    保存の上限を「無制限」にする選択は、**答えが来るまで選ばれた値を見せない**（先に無制限になったように見せない）。
+  - **見張り**：`tests/trk346-destructive-confirms.test.mjs` **36 件**（12 の窓が `danger`／消さない 2 つは赤くない・
+    `async` は `await` で返り値そのまま・同期は `confirmThen` で `await` を入れない・2 段の順番・
+    「無制限」の見せ方・見出し 13＋ボタン 4 の 4 言語・残りは trk347 の 4 画面だけ）。
+  - **ブラウザ**：`tools/smoke/destructive-confirms-smoke.mjs` **8 OK / 0 NG・errors 0**
+    （①スキン削除でアプリの窓・OS の `confirm` は **0 回**・危ない側が赤・焦点は安全側 ②Esc で消えない
+    ③「消す」で本当に消える ④記録のリセットもアプリの窓 ⑤「無制限」は答え待ちの間 1g のまま ⑥「はい」で揃う
+    ⑦言語 en で窓の言葉も en ⑧エラー 0。スクリーンショット `/home/user/smoke-destructive-confirms.png`）。
+  - **変えた範囲と理由**：
+    | ファイル | 変えたこと | なぜ |
+    |---|---|---|
+    | `js/custom.js` | 6 か所を `confirmDialog`／`confirmThen`／`promptDialog` に。`deletePackById` に `opts.skipConfirm` を追加 | 取り返しがつかない操作から先に、アプリの窓へ |
+    | `js/game.js` | 記録のリセットを `confirmThen` に | 聴取関数は同期のまま（続きの順番を変えない） |
+    | `js/library.js` | `mediaKeepConfirm`（同期）→ `mediaKeepAsk`（`Promise`）に。4 か所を `await`。「無制限」は答え待ちの間 1g のまま | 窓は待つ必要がある。**先に見た目だけ進めない** |
+    | `js/i18n.js` | 見出し・ボタンの言葉 **17 個 × 4 言語** | 見出しと本文を分け、ことばに追随させる |
+    | `tests/trk234-pack-storage.test.mjs` | 2 件だけ読み替え（`confirm(tr(...))` → `core.confirmDialog({…`、`deletePackById(id, opts)`） | **約束（二重確認・返り値）は変えない**。窓の種類だけが変わった |
+    | `tests/trk345-confirm-prompt.test.mjs` | 「まだ置き換えていない」1 件を「進み具合」を見る形に | 置き換えが進んだため。**残りは trk347 の 4 画面だけ**を数える |
+    | `tests/trk346-destructive-confirms.test.mjs`・`tools/smoke/destructive-confirms-smoke.mjs`・`tools/smoke/README.md` §21 | **新規** | 危ない側の色・流れの形・返り値・2 段の順番を 1 つずつ |
+  - **まだ置き換えていません**：`study-room.js`・`tv-dock.js`・`synth-mode.js`・`addons.js`（trk347 で `prompt()` 8 か所と一緒に）。
+  - **`npm run check` は 2376 pass / 0 fail**。cache は `trk-v2026.12.01-trk346`。
+
+- **🗣 trk345：`confirm()`／`prompt()` の置き換えの土台（M6-a・2026-12-01）**
+  - **相談**：計画の M6-a。`confirm()` **25 か所**・`prompt()` **8 か所**が残っており、OS の見た目・Esc と焦点の作法・
+    ことばの切替に追随しない、という穴があります。**広い**ので、移す前に**土台**を 1 版かけました（この版）。
+  - **いちばん大事な判断**：**同期の形を崩さない**。`confirm()` は同期なので、呼び出し側は
+    `if (!confirm(x)) return;` の形で、そのあとに続きが書かれています。これを `await` に書き換えると
+    **呼び出し側の流れが全部変わる**（25 か所）。そこで `core.confirmThen(opt, accept, decline)`＝
+    「返事が来たら実行する関数」を渡す形にし、**置き換えは 1 画面ずつ**・形はそのままにします。
+    `Promise` で待ちたい新しいコードには `confirmDialog()`／`promptDialog()` も用意しました。
+  - **見た目**：trk340 の `buildDialog` のまま（新しい CSS は**入力欄の 1 ブロックだけ**）。
+    `promptDialog` は見出し（窓の名前）・説明（`aria-describedby`）・入力欄 1 つ・OK／やめる。
+    入力欄の読み上げ名は `aria-label`（見出しを二重に読ませない）・最初の焦点は入力欄（今までの `prompt()` と同じ）。
+  - **決めたこと**：Esc・外側クリックは「やめる」／答えは**1 回だけ**／`promptDialog` の長さは既定 120（`prompt()` は無制限）／
+    **IME の変換中の Enter では決めない**（日本語・中国語・韓国語の入力中に窓が消えない）／
+    合言葉の窓（`danger`）は入力欄を等幅に／文言は 4 言語（`askConfirmTitle`・`askPromptTitle`・`askYes`・`askNo`・`askOk`）。
+  - **まだ置き換えていません**：この版は土台だけ。`confirm(` は `custom.js`・`game.js`・`library.js`・`study-room.js`・
+    `tv-dock.js`・`synth-mode.js`・`addons.js` に**そのまま残っています**（trk346／trk347 で 1 画面ずつ）。
+    見張りにも「まだ残っていること」を 1 件入れて、置き換えの進み具合を数えられるようにしました。
+  - **見張り**：`tests/trk345-confirm-prompt.test.mjs` **15 件**（はい／やめる／Esc／外側・答えは 1 回・危険の色・
+    `confirmThen` の同期の形・`promptDialog` の初期値と上限と読み上げ・説明が無ければ結ばない・IME の変換中・
+    まだ置き換えていない・4 言語・入力欄の見た目）。
+  - **ブラウザ**：`tools/smoke/confirm-prompt-smoke.mjs` で **9 OK / 0 NG・errors 0**（①素の `<dialog>`・説明を結ぶ・
+    危ない側に焦点 ②Esc で false ③二度押しでも accept は 1 回 ④入力欄に焦点・値・上限・読み上げ名 ⑤**IME の変換中の
+    Enter では閉じない** → 本物の Enter で決まる ⑥390px ではみ出さない）。
+  - **変えた範囲と理由**（**画面の動きは 1 つも変えていません**＝まだ呼ばれていない）：
+    | ファイル | 変えたこと | なぜ |
+    |---|---|---|
+    | `js/core.js` | `confirmDialog`（Promise）・`confirmThen`（同期の形）・`promptDialog`（1 行）を追加し、3 つを公開 | 25＋8 か所を 1 画面ずつ安全に移すための土台 |
+    | `js/i18n.js` | `askConfirmTitle`・`askPromptTitle`・`askYes`・`askNo`・`askOk`（**4 言語**） | 窓の文言をことばに追随させる |
+    | `css/style.css` | `.trkAskField` と `:focus-visible`・`isDanger`（3 行） | 入力欄だけ足す（trk340 の見た目は崩さない） |
+    | `tests/trk345-confirm-prompt.test.mjs`・`tools/smoke/confirm-prompt-smoke.mjs`・`tools/smoke/README.md` §20 | **新規** | 土台の約束（1 回だけ・Esc・IME・読み上げ）を 1 つずつ |
+    | `tests/trk333-m2-dialogs-and-wrap.test.mjs` | 1 件だけ、`announce` が窓口にあることを**並びに寄らず**見る | 窓口の並びに窓が 3 つ増えたため。**検査の意味は変えない** |
+  - **`npm run check` は 2340 pass / 0 fail**。cache は `trk-v2026.12.01-trk345`。
 
 - **🌏 trk344：並び順・日付・数字を「いまのことば」で（M5-c・2026-12-01）**
   - **相談**：[`NEXT-CANDIDATES-TRK342-2026-12-01.md`](NEXT-CANDIDATES-TRK342-2026-12-01.md) の M5-c（A-4）。**範囲が広い**ので先に調べました。

@@ -184,7 +184,8 @@ describe("trk333 U-5 結果画面の知らせ", () => {
     assert.ok(body.includes('$("trkLive")'), "live の箱に書く");
     assert.ok(!/\.focus\(/.test(body), "焦点は動かさない");
     assert.ok(body.includes("box.textContent = \"\""), "同じ文でも読み直されるように、いったん空へ");
-    assert.ok(coreSrc.includes("buildDialog, announce, tr,"), "core の窓口に出す（ほかのファイルから使える）");
+    /* 🗣 trk345：窓口の並びに確認の窓が 3 つ増えた。**並びに寄らず**、announce が窓口にあることを見る */
+    assert.match(coreSrc, /buildDialog,[^}]*\bannounce\b/, "core の窓口に出す（ほかのファイルから使える）");
   });
 
   test("結果画面（game.js）は、記録を残したあとに 1 文で知らせる", () => {
