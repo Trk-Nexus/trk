@@ -168,3 +168,17 @@ cd /tmp/browser && LD_LIBRARY_PATH=/tmp/al2023x/lib timeout 200 node head-tools.
 ```
 
 見ること：既定は role を名乗らない・4 つが order の順（📡 → ⚙ → ⛶ → 📱）・4 つとも Tab の列 → 画面を開いたまま `Trk.headTools.register()` すると ⚙ と ⛶ の間に入り、押すと動き、`unregister` で消える → 設定の 1 行でツールバーにすると `role="toolbar"`・読み上げ名・**Tab は箱に 1 回だけで次の欄へ抜ける** → ← → が端で折り返す・Home/End・0 は常に 1 つ・Esc は横取りしない → ことばを変えると箱の名前も変わる（4 言語）→ 外すと role も tabindex も残らない → 320px ではみ出さない。期待は **14 OK / 0 NG**、errors 0。スクリーンショットは `/home/user/smoke-head-tools.png`。
+
+## 15. 小ダイアログの説明が読み上げに渡るか（trk340）
+
+`tools/smoke/dialog-description-smoke.mjs`。確認ダイアログが「見出し」だけでなく**理由（本文と補足）**まで読み上げに渡るかを見ます。
+
+```sh
+cp /home/user/trk/tools/smoke/dialog-description-smoke.mjs /tmp/browser/dialog-description.mjs
+cd /tmp/browser && LD_LIBRARY_PATH=/tmp/al2023x/lib timeout 200 node dialog-description.mjs
+```
+
+見ること：`?reset=all` で開く**本物の確認**が素の `<dialog>`（`:modal`・`role`／`aria-modal` は無し）→ 名前は見出し・説明は `aria-describedby` → `#trkAskInfo`（本文＋補足）→ 最初の焦点は「やめる」（`autofocus` の印）→ Esc で閉じ、窓も URL の合図も片付く → 📋 プレイリストの小ダイアログは見出しだけを結び、**中身の無い説明の箱は指さない** → Esc で押した ＋ へ焦点が戻る（こちらで戻すコードは無い）→ 320px ではみ出さない。期待は **9 OK / 0 NG**、errors 0。スクリーンショットは `/home/user/smoke-dialog-description.png`。
+
+⚠ この確認は URL を見て**自動で開く**ので、「開いた人へ焦点を戻す」相手がいません（Esc のあと body に残るのが正しい）。押したボタンから開く窓（📋 の ＋）で「戻る」を確かめています。
+⚠ `element.click()` はボタンに焦点を当てません。「押した所へ戻る」を見るには **`page.click()`**（本物のマウス）を使ってください。

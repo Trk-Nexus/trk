@@ -104,7 +104,8 @@ describe("trk333 U-4 確認と小ダイアログは、ブラウザの <dialog> �
     assert.ok(body.includes('"plDialog plDialogOpen"'), "見つけやすさの印（モーダルを数える側が使う）");
     assert.ok(body.includes('document.querySelectorAll("dialog.plDialogOpen")'), "先に開いているものを閉じる（常に 1 枚）");
     assert.ok(body.includes('"aria-labelledby", "plDialogTitle"'), "読み上げ名は見出しを指す");
-    assert.ok(body.includes("return { card, close, dialog: dlg }"), "呼び出し側の形は今までどおり");
+    /* 🗣 trk340：説明（何を聞かれているか）の箱 `info` を足した。呼び出し側の `card` は今までどおり */
+    assert.match(body, /return \{ card, info, close, dialog: dlg \}/, "呼び出し側の形（card）は今までどおり・info を足した");
     assert.ok(!body.includes('setAttribute("aria-modal"'), "aria-modal は手で書かない");
   });
 });
@@ -261,7 +262,9 @@ describe("trk333 buildDialog の閉じ方は 1 回だけ（DOM の代役で実�
   test("はい → 1 回だけ。そのあとの cancel では何も起きない", () => {
     const dom = makeDom(); const calls = [];
     const dlg = run(dom, args(calls));
-    const yes = dlg.children[0].children[3].children[0];
+    /* 🗣 trk340：カードの中は「見出し・説明の箱・ボタンの列」（3 番目がボタンの列） */
+    const buttons = dlg.children[0].children[2];
+    const yes = buttons.children[0];
     yes.fire("click");
     dlg.fire("cancel");
     assert.deepEqual(calls, ["yes"], "はいは 1 回だけ");
@@ -284,7 +287,8 @@ describe("trk333 buildDialog の閉じ方は 1 回だけ（DOM の代役で実�
   test("初期の焦点は「やめる」", () => {
     const dom = makeDom(); const calls = [];
     const dlg = run(dom, args(calls));
-    const no = dlg.children[0].children[3].children[1];
+    /* 🗣 trk340：カードの中は「見出し・説明の箱・ボタンの列」（3 番目がボタンの列） */
+    const no = dlg.children[0].children[2].children[1];
     assert.equal(no.focused, true, "やめるに焦点");
   });
 });

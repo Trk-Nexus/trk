@@ -755,6 +755,11 @@ function buildDialog({ mark, border, title, body, hint, yesLabel, noLabel, yesBg
   const dlg = document.createElement("dialog");
   dlg.dataset.trkAsk = mark;              /* 見つけやすさのために印を付ける（テスト・支援技術） */
   dlg.setAttribute("aria-labelledby", "trkAskTitle");
+  /* 🗣 trk340：**何を聞かれているか**を読み上げに渡します。焦点は最初からボタンに当たるので、
+     結んでいないと「はい／やめる」としか読まれません（guidance は「dialog は必ず名付ける」、
+     理由を伝える文は `aria-describedby` で結ぶ、としている）。空の文は結びません
+     （空の id を指すと、かえって読み上げが止まることがあります）。 */
+  if (String(body || "") || String(hint || "")) dlg.setAttribute("aria-describedby", "trkAskInfo");
   dlg.className = "trkAskDialog";
   /* 背景クリックで閉じる宣言（対応ブラウザはこれだけで Esc も外側も効く） */
   try { if (typeof HTMLDialogElement !== "undefined" && "closedBy" in HTMLDialogElement.prototype) dlg.setAttribute("closedby", "any"); } catch (_) {}
@@ -771,6 +776,12 @@ function buildDialog({ mark, border, title, body, hint, yesLabel, noLabel, yesBg
   const hintEl = document.createElement("div");
   hintEl.className = "trkAskHint";
   hintEl.textContent = hint;
+  /* 説明と補足は 1 つの箱にまとめ、dialog の `aria-describedby` から 1 回で指せるようにします
+     （見た目は変えません＝CSS の `display:contents`）。 */
+  const infoEl = document.createElement("div");
+  infoEl.id = "trkAskInfo";
+  infoEl.className = "trkAskInfo";
+  infoEl.append(bodyEl, hintEl);
   const rowBox = document.createElement("div");
   rowBox.className = "trkAskRow";
   const yes = document.createElement("button");
@@ -799,13 +810,17 @@ function buildDialog({ mark, border, title, body, hint, yesLabel, noLabel, yesBg
     finish("no");
   });
   rowBox.append(yes, no);
-  card.append(titleEl, bodyEl, hintEl, rowBox);
+  card.append(titleEl, infoEl, rowBox);
   dlg.append(card);
   (document.body || document.documentElement).append(dlg);
   try {
     if (typeof dlg.showModal === "function") dlg.showModal();
     else dlg.setAttribute("open", "");   /* とても古いブラウザ：せめて出して、ボタンで閉じられるように */
   } catch (_) { dlg.setAttribute("open", ""); }
+  /* 🗣 trk340：危ない側（やめる）に最初の焦点。guidance の「破壊的な確認では安全な側へ autofocus」に合わせ、
+     ブラウザ任せにせず**同じ 1 か所**で決めます（showModal が先頭のボタンへ移すため、順序に頼らない）。
+     `autofocus` の印も付けておきます（ブラウザと読み上げが「最初の焦点」として扱えるように）。 */
+  try { no.autofocus = true; } catch (_) {}
   try { no.focus(); } catch (_) {}
   return dlg;
 }

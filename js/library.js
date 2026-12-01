@@ -2409,7 +2409,13 @@ function plDialog(title) {
   const card = el("div", "plCard");
   const titleEl = el("b", "plCardTitle", title);
   titleEl.id = "plDialogTitle";
-  card.append(titleEl);
+  /* 🗣 trk340：中身（何を聞かれているか）は、あとから入るので**空の箱**を先に置いておきます。
+     中身が入っていれば、dialog の `aria-describedby` がここを指し、見出しのあとに読み上げられます
+     （焦点は中の入力欄へ移るので、結んでいないと「何の窓か」が読まれません）。
+     見た目は `display:contents` なので、余白の計算は今までどおりです。 */
+  const info = el("div", "plDlgInfo");
+  info.id = "plDlgInfo";
+  card.append(titleEl, info);
   /* 🎯 trk337：`close()` の**あと同じ処理の中で** `remove()` すると、ブラウザが
      「開いた人へ焦点を戻す」前に要素が消え、焦点が body に落ちます（Chromium で実測）。
      modern-web-guidance（ui-components/dialog）は「戻すコードを書くな・ブラウザに任せろ」なので、
@@ -2425,9 +2431,22 @@ function plDialog(title) {
     close();
   });
   dlg.addEventListener("cancel", close);
+  /* 中身が入ってから結ぶ（空の箱を指すと、かえって読み上げが止まることがある）。
+     呼ぶ側は今までどおり `d.card` へ足すので、足されたことを見て、1 回だけ結びます。 */
+  const describe = () => {
+    if (!info.textContent.trim()) return;
+    if (dlg.getAttribute("aria-describedby") !== info.id) dlg.setAttribute("aria-describedby", info.id);
+  };
+  try {
+    const watcher = new MutationObserver(() => {
+      describe();
+      if (dlg.getAttribute("aria-describedby") === info.id) watcher.disconnect();
+    });
+    watcher.observe(card, { childList: true, subtree: true, characterData: true });
+  } catch (_) { /* MutationObserver が無い環境：結ばなくても今までどおり動く */ }
   dlg.append(card); document.body.append(dlg);
   try { if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", ""); } catch (_) { dlg.setAttribute("open", ""); }
-  return { card, close, dialog: dlg };
+  return { card, info, close, dialog: dlg };
 }
 function plRow(labelText, node) { const r = el("label", "plRow"); r.append(el("span", "plRowLabel", labelText), node); return r; }
 
