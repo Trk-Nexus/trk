@@ -241,12 +241,28 @@ function focusInside(barEl) {
   if (!barEl || barEl.hidden || !document.activeElement) return false;
   return barEl.contains(document.activeElement);
 }
+/* 🎯 trk336：帯の中に焦点があるあいだは「触っていない」ことにしない。
+   時計だけで idle にすると、キーボードで操作している人の足元で帯が消える（WCAG 2.4.11）。
+   trk334 は「焦点が入った瞬間に出す」までで、**入りっぱなしでも時間で消える**のが残っていた
+   （Chromium 141 で実測：開いて 8 秒で idle になり、Chrome からバーが隠れた）。 */
+let returnTo = null;      /* trk336：開く前に焦点があった場所（閉じたら戻す） */
+let byPointer = false;    /* trk336：最後に触れたのがポインターか（キーボードなら帯を消さない） */
+function focusInChrome() { return focusInside(topBar) || focusInside(bottomBar); }
 function pokeChrome() {
   if (!root) return;
   root.classList.remove("idle");
   clearTimeout(idleTimer);
   idleTimer = setTimeout(() => {
-    if (isOn && root) { root.classList.add("idle"); syncChrome(); }
+    if (!isOn || !root) return;
+    /* 🎯 trk336：帯の中に焦点があるあいだは消さない（隠すと、そのボタンはタブ順から消えて
+       焦点が body へ落ちる＝WCAG 2.4.11）。ただしポインターで触った人には今までどおり消す
+       ＝消す前に焦点を画面そのもの（余白）へ戻しておく。こうすれば焦点は画面の中に残り、
+       バーが居座ることもない（マウスで ⏩ を押したあと、何もしないのに帯が残る、を避ける）。 */
+    if (focusInChrome()) {
+      if (!byPointer) { pokeChrome(); return; }
+      if (root && document.activeElement !== root) { try { root.focus({ preventScroll: true }); } catch (_) {} }
+    }
+    root.classList.add("idle"); syncChrome();
   }, (vcApi() ? vcApi().IDLE_MS : 2600));
   syncChrome();
 }
@@ -670,8 +686,16 @@ function openMax() {
   try {
     if (videoEl.paused && videoEl.src) { const p = videoEl.play(); if (p && p.catch) p.catch(() => {}); playedByUs = true; }
   } catch (_) {}
+  byPointer = true;   /* 開いた直後は「ポインターで来た」とみなす（Tab を押せば切り替わる） */
   chromeShownKey = ""; revealUntil = 0; startLoop(); pokeChrome(); syncFsLabel();
-  if (closeNode) closeNode.focus();
+  /* 🎯 trk336：閉じたあと、開く前に触っていた場所へ焦点を戻す（開く前が body なら何もしない） */
+  const before = document.activeElement;
+  returnTo = before && before !== document.body && before !== root && !root.contains(before) ? before : null;
+  /* 🎯 trk336：焦点は「画面そのもの」へ（✕ ではない）。aria-modal の画面ではこれが正しい作法で、
+     かつ「焦点がバーの中にある」状態から始めないので、ポインターで開いた人にはいつもどおり
+     2.6 秒で帯が消える。キーボードの人は Tab で中へ入り、そこからは帯が保たれる。 */
+  if (root.tabIndex < 0) root.tabIndex = -1;
+  try { root.focus({ preventScroll: true }); } catch (_) {}
   notify();
   if (typeof showToast === "function") window.Trk.play.showToast(tr("videoMaxToast"));
   return true;
@@ -691,6 +715,10 @@ function closeMax() {
   if (fsCurrent()) { try { const exit = document.exitFullscreen || document.webkitExitFullscreen; if (exit) { const p = exit.call(document); if (p && p.catch) p.catch(() => {}); } } catch (_) {} }
   if (playedByUs) { try { videoEl.pause(); } catch (_) {} }
   playedByUs = false;
+  /* 🎯 trk336：焦点を開く前の場所へ戻す（戻れなければ何もしない＝body に落とさない） */
+  const back = returnTo;
+  returnTo = null;
+  if (back && back.isConnected && back.getClientRects().length && !back.disabled) { try { back.focus({ preventScroll: true }); } catch (_) {} }
   notify();
 }
 function toggleMax() { if (isOn) closeMax(); else openMax(); }
@@ -819,14 +847,41 @@ function build() {
   root.addEventListener("focusin", () => { chromeShownKey = ""; syncChrome(); });
   root.addEventListener("focusout", () => { chromeShownKey = ""; setTimeout(() => { if (isOn) syncChrome(); }, 0); });
   root.addEventListener("pointerdown", e => { if (chromeMode() === "none" && insideEdgeZone(e.clientY)) revealChrome(); else pokeChrome(); });
+  /* 🎯 trk336：最後の入力がポインターかキーボードか（帯を消すかどうかの判断に使う） */
+  root.addEventListener("pointerdown", () => { byPointer = true; }, true);
+  root.addEventListener("pointermove", () => { byPointer = true; }, { passive:true, capture:true });
+  root.addEventListener("keydown", e => { if (["Tab", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Enter", "Space"].includes(e.code)) byPointer = false; }, true);
   document.addEventListener("fullscreenchange", syncFsLabel);
   document.addEventListener("webkitfullscreenchange", syncFsLabel);
   applyTexts();
 }
 
+/* 🎯 trk336：Tab を画面の中に閉じ込める。
+   `aria-modal="true"` は読み上げに「ここだけ」と伝えるが、ブラウザのタブ順は後ろの画面まで
+   歩いてしまう（Chromium 141 で実測＝1 回の Tab で body へ、次で後ろの「言語」ボタンへ抜けた）。
+   `inert` で後ろを止める手もあるが、この画面はプレイヤーの上に**重ねて**開くので、閉じたあとに
+   戻す先まで止めてしまう。並びは画面の中だけから作り、次／前の 1 つを自分で決める。 */
+function chromeFocusables() {
+  if (!root) return [];
+  return [...root.querySelectorAll("button, input, select, textarea, a[href]")]
+    .filter(n => !n.disabled && !n.hidden && n.tabIndex >= 0 && n.getClientRects().length);
+}
+function trapTab(e) {
+  byPointer = false;   /* キーボードで来た＝帯は保つ */
+  if (root && root.classList.contains("idle")) pokeChrome();   /* 帯を出してから並びを作る */
+  const vc = vcApi();
+  const list = chromeFocusables();
+  if (!list.length) return;
+  const next = vc ? vc.tabTarget(list, document.activeElement, e.shiftKey) : null;
+  if (!next) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  next.focus({ preventScroll: true });
+  pokeChrome();   /* 帯が出たばかりでも、入った先は隠さない */
+}
 /* ---- キー（開いている間だけ、先に受け取る） ---- */
 addEventListener("keydown", e => {
   if (!isOn || window.Trk.overlay.is("study")) return;
+  if (e.code === "Tab") { trapTab(e); return; }
   if (e.code === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); closeMax(); return; }
   if (e.code === "Space") { e.preventDefault(); e.stopImmediatePropagation(); togglePlay(); return; }
   if (e.code === "ArrowLeft" || e.code === "ArrowRight") {

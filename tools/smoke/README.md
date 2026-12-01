@@ -104,3 +104,28 @@ cd /tmp/browser && LD_LIBRARY_PATH=/tmp/al2023x/lib timeout 170 node theme-smoke
 ```
 
 見ること：30 テーマを順に切り替え、読書面の文字と背景の対比を測る（グラデーションは停止点すべてで見て、最も弱い値）。期待は **30 テーマ / 4.5:1 未満 0**、errors 0。
+
+## 10. 全画面ビューアの焦点（trk336）
+
+**trk334 の時点では壊れていた**ものを、実際の Chromium で見張ります。
+
+```sh
+cp /home/user/trk/tools/smoke/viewer-focus-smoke.mjs /tmp/browser/viewer-focus.mjs
+cd /tmp/browser && LD_LIBRARY_PATH=/tmp/al2023x/lib timeout 200 node viewer-focus.mjs
+```
+
+見ること：`Tab` が画面の外へ抜けない → 中で回る → 映像の上でも金の輪 → 焦点が中にあるあいだは 8 秒待っても帯が消えない → ポインターで開いて放置すると idle になる → 閉じたら開く前の場所へ戻る。期待は **9 OK / 0 NG**、errors 0。スクリーンショットは `/home/user/smoke-viewer-focus.png`。
+
+なぜ `inert` を使わないか：この画面はプレイヤーの上に**重ねて**開くので、後ろを止めると閉じたあとに戻す先まで止まる。並びは画面の中だけから作り、`js/viewer-chrome.js` の `tabTarget` で次／前を決める（テストは `tests/trk336-viewer-focus.test.mjs`）。
+
+## 11. 2 つの配布（全部入り／軽量）をブラウザで開く（trk335・trk336）
+
+`npm run pack:full` と `npm run pack:slim` で `dist/` に出したものを、そのまま配信して開きます（`file://` ではなく `http://` で見るのが確実）。
+
+```sh
+cd /home/user/trk && node tools/pack-standalone.mjs --variant=full && node tools/pack-standalone.mjs --variant=slim
+# 別のプロセスで: python3 -m http.server 8770 --bind 0.0.0.0
+# SMOKE_BASE=http://127.0.0.1:8770/dist で 2 つの index.html を開く
+```
+
+見ること：どちらも選曲画面まで行き、ページのエラー 0・失敗した取得 0。**軽量版の MMD 欄はボタンではなく入手先のリンク**（`preset.json` の `guide` が効いている）。全部入りは同梱モデルのボタンが出て、MMD の「チェック」が `three=180 loader=true`。軽量版は `three=NG` と**理由の分かる一文**（`mmdNoEngine`）で、起動は止まらない。
