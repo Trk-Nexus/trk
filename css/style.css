@@ -392,11 +392,14 @@ select{padding:8px 10px;border-radius:10px;background:var(--ui-field);color:var(
   border-radius:10px;background:var(--ui-panel);border:1px solid var(--ui-border);font-size:.875rem;font-weight:800;color:var(--ui-text)}
 .libGroupName{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .libGroupSub{flex:none;max-width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.6875rem;font-weight:700;color:var(--ui-muted)}
-.libGroupN{flex:none;margin-left:auto;font-size:.6875rem;font-weight:750;color:var(--ui-muted)}
+.libGroupN{flex:none;margin-left:auto;font-size:.6875rem;font-weight:750;color:var(--ui-muted);font-variant-numeric:tabular-nums}
 .libGroupLoadingHint{margin:2px 0}
 /* 🔍 trk198：設定の絞り込み欄（設定カードの上・全幅） */
 /* 🔍 trk338：検索の欄は 1 つになった（.setFind に統合）。旧 .setSearch はここから無くしました */
-.libTag{font-style:normal;font-size:.6875rem;font-weight:800;padding:2px 7px;border-radius:999px;background:var(--ui-field);border:1px solid var(--ui-border)}
+/* 🔢 trk343：数字を含む印（ベストスコア等）は桁を揃える。揃えないと、曲を切り替えるたびに
+   行の端が 1〜2px びくついて、目で追いにくくなります（HUD と記録の表では前から揃えていました）。 */
+.libTag{font-style:normal;font-size:.6875rem;font-weight:800;padding:2px 7px;border-radius:999px;background:var(--ui-field);border:1px solid var(--ui-border);
+  font-variant-numeric:tabular-nums}
 /* 🎞 trk196：再生できない場合がある形式の印（一覧の行）。目立たせすぎず、色だけで伝える */
 .libTag.libWarnTag{background:rgba(255,183,77,.16);border-color:rgba(255,183,77,.5);color:#ffcf7a}
 .libEmpty{padding:40px 10px;text-align:center;color:var(--ui-muted)}
@@ -482,7 +485,8 @@ body.trkNoMascot #vrmCanvas,body.trkNoMascot #vrmPreview{display:none!important}
 .recTable td{padding:5px 6px;border-bottom:1px solid var(--ui-border)}
 .recTable tr.cur td{color:var(--ui-accent-ink,var(--ui-accent));font-weight:800}
 #recHistory{max-height:220px;overflow:auto;font-size:.8125rem;font-variant-numeric:tabular-nums}
-.histRow{padding:4px 0;border-bottom:1px dashed var(--ui-border)}
+/* 🔢 trk343：記録の 1 行（日付・スコア・精度・P/G/M の数）は桁を揃える（縦に読む表なので） */
+.histRow{padding:4px 0;border-bottom:1px dashed var(--ui-border);font-variant-numeric:tabular-nums}
 .histRow.auto{opacity:.6}
 
 /* ===== 10. スキン・ノーツ ===== */
@@ -1558,7 +1562,8 @@ body.instOpen{overflow:hidden;overscroll-behavior:none}
   background:var(--ui-button);color:var(--ui-text)}
 .libTab:hover{filter:brightness(1.14)}
 .libTab .libTabName{overflow:hidden;text-overflow:ellipsis;max-width:160px}
-.libTab .libTabN{font-style:normal;font-size:.75rem;font-weight:800;padding:1px 7px;border-radius:999px;background:rgba(127,127,127,.25)}
+/* 🔢 trk343：タブの曲数も桁を揃える（2 → 10 → 100 で幅が変わると、タブの端が動いて押しにくい） */
+.libTab .libTabN{font-style:normal;font-size:.75rem;font-weight:800;padding:1px 7px;border-radius:999px;background:rgba(127,127,127,.25);font-variant-numeric:tabular-nums}
 .libTab[aria-selected="true"]{background:var(--ui-accent);color:var(--ui-on-accent);border-color:var(--ui-accent)}
 .libTab[aria-selected="true"] .libTabN{background:rgba(0,0,0,.24)}
 @media(max-width:520px){.libTab{max-width:170px;padding:7px 10px;font-size:.875rem}.libTab .libTabName{max-width:110px}}
