@@ -45,6 +45,7 @@ Object.assign(TEXT.ja, {
   instPatchLimit:"カスタム音色は最大20個です。不要な音色を削除してください。",
   instPatchNoOsc:"保存できるオシレーター音源がありません。音源を追加してください。",
   instPatchDeleted:"カスタム音色を削除しました。", instDeleteConfirm:"このカスタム音色を削除しますか？",
+    instDeleteTitle:"音色を削除",
   instSavedSourcesOnly:"サンプルファイルはプリセットに含まれません。オシレーター設定だけを保存しました。",
   instStop:"■ 音を止める", instPresetSine:"サイン・キー", instPresetSquare:"スクエア・リード", instPresetSaw:"ソー・リード",
   instPresetPad:"ウォーム・パッド", instPresetPluck:"プラック", instPresetBass:"サブベース", instPresetOrgan:"オルガン", instPresetBell:"ベル", instPresetSuper:"スーパーソー", instPresetZunpet:"ZUNPET風ブラス",
@@ -81,6 +82,7 @@ Object.assign(TEXT.en, {
   instPatchSaved:"Saved “{name}” on this device. Audio sample files are not saved.",
   instPatchLimit:"Up to 20 custom sounds. Delete one to make room.", instPatchNoOsc:"No oscillator source to save. Add an oscillator first.",
   instPatchDeleted:"Deleted the custom sound.", instDeleteConfirm:"Delete this custom sound?",
+    instDeleteTitle:"Delete sound",
   instSavedSourcesOnly:"Sample files are not included in presets. Only oscillator settings were saved.",
   instStop:"■ Stop notes", instPresetSine:"Sine Keys", instPresetSquare:"Square Lead", instPresetSaw:"Saw Lead",
   instPresetPad:"Warm Pad", instPresetPluck:"Pluck", instPresetBass:"Sub Bass", instPresetOrgan:"Organ", instPresetBell:"Bell", instPresetSuper:"Super Saw", instPresetZunpet:"ZUNPET-style Brass",
@@ -117,6 +119,7 @@ Object.assign(TEXT.zh, {
   instPatchSaved:"已在此设备保存“{name}”。音频采样文件不会保存。", instPatchLimit:"自定义音色最多20个，请先删除一个。",
   instPatchNoOsc:"没有可保存的振荡器音源，请先添加振荡器。", instPatchDeleted:"已删除自定义音色。",
   instDeleteConfirm:"要删除此自定义音色吗？", instSavedSourcesOnly:"预设不包含采样文件，仅保存振荡器设置。",
+    instDeleteTitle:"删除音色",
   instStop:"■ 停止发声", instPresetSine:"正弦键盘", instPresetSquare:"方波主音", instPresetSaw:"锯齿主音",
   instPresetPad:"暖音铺底", instPresetPluck:"拨弦", instPresetBass:"低音贝斯", instPresetOrgan:"管风琴", instPresetBell:"钟声", instPresetSuper:"超级锯齿", instPresetZunpet:"ZUNPET风格铜管",
   instPresetGuitar:"电吉他", instPresetESax:"电子萨克斯", instPresetEPiano:"FM电钢琴", instPresetStrings:"合成弦乐", instPresetChip:"8位芯片", instPresetVocal:"人声编码器"
@@ -152,6 +155,7 @@ Object.assign(TEXT.ko, {
   instPatchSaved:"'{name}'을(를) 이 기기에 저장했습니다. 오디오 샘플 파일은 저장되지 않습니다.",
   instPatchLimit:"사용자 음색은 최대 20개입니다. 하나를 삭제해 주세요.", instPatchNoOsc:"저장할 오실레이터 소스가 없습니다. 먼저 추가하세요.",
   instPatchDeleted:"사용자 음색을 삭제했습니다.", instDeleteConfirm:"이 사용자 음색을 삭제할까요?",
+    instDeleteTitle:"음색 삭제",
   instSavedSourcesOnly:"프리셋에는 샘플 파일이 포함되지 않습니다. 오실레이터 설정만 저장했습니다.",
   instStop:"■ 음 멈추기", instPresetSine:"사인 키", instPresetSquare:"스퀘어 리드", instPresetSaw:"쏘 리드",
   instPresetPad:"웜 패드", instPresetPluck:"플럭", instPresetBass:"서브베이스", instPresetOrgan:"오르간", instPresetBell:"벨", instPresetSuper:"슈퍼쏘", instPresetZunpet:"ZUNPET 스타일 브라스",
@@ -1046,9 +1050,14 @@ addEventListener("DOMContentLoaded", () => {
   }
   function deletePatch() {
     if (!originPresetId.startsWith("user-") || !customById(originPresetId)) return;
-    if (!confirm(tr("instDeleteConfirm"))) return;
-    customPatches = customPatches.filter(p => p.id !== originPresetId); persistPatches(); populatePresets();
-    choosePreset("sine"); setStatus("instPatchDeleted");
+    /* 🗣 trk347：`confirm()` を、このアプリの窓に（自作の音色を消す＝危ない側を赤く） */
+    core.confirmThen({
+      mark:"instDelete", danger:true, title:tr("instDeleteTitle"), body:tr("instDeleteConfirm"),
+      yes:tr("confirmDeleteYes"), no:tr("askNo"),
+    }, () => {
+      customPatches = customPatches.filter(p => p.id !== originPresetId); persistPatches(); populatePresets();
+      choosePreset("sine"); setStatus("instPatchDeleted");
+    });
   }
 
   /* ============ サンプルを読み込む ============ */

@@ -1321,13 +1321,19 @@ addEventListener("DOMContentLoaded", () => {
       u.searchParams.set("tv", core.settings.videoStyle);
       u.searchParams.set("skin", core.settings.tvDockSkin);
       const text = u.toString();
+      /* 🗣 trk347：コピーできなかったときの `prompt()` も、このアプリの窓に。
+         長い URL を打ち直させないよう、入力欄は**最初から全部選んだ状態**（今までの `prompt()` と同じ）。 */
+      const showShare = () => core.promptDialog({
+        mark:"tvShare", title:tr("tvShareTitle"), label:tr("tvSharePrompt"),
+        initial:text, maxlength:2000, ok:tr("askOk"), cancel:tr("askNo"),
+      }).then(v => { if (v == null) return; /* 閉じただけ（コピーはしない） */ });
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(() => {
           if (typeof showToast === "function") window.Trk.play.showToast(tr("tvShareCopied"));
           else alert(tr("tvShareCopied"));
-        }).catch(() => prompt(tr("tvSharePrompt"), text));
+        }).catch(showShare);
       } else {
-        prompt(tr("tvSharePrompt"), text);
+        showShare();
       }
     } catch (_) {}
   });
@@ -1908,7 +1914,9 @@ Object.assign(TEXT.ja, {
   tvmSaved:"保存しました。TVドックに反映しました。", tvmExported:"trk-tvskin を書き出しました。", tvmImported:"読み込んで、TVドックに反映しました。",
   tvmDeleted:"削除しました。TVは家庭用テレビに戻しました。", tvmLimit:"カスタムTVスキンは30個までです。", tvmBad:"TVスキンファイルの形式が正しくありません。",
   tvmLocked:"内蔵のTVスキンは上書き・削除できません。「＋ 新規保存」で複製してください。", tvmLoaded:"選択中のカスタムTVを読み込みました。",
-  tvmPresetLoaded:"ひな形を読み込みました。色と形を変えて「＋ 新規保存」してください。", tvmConfirmDelete:"このカスタムTVスキンを削除しますか？"
+  tvmPresetLoaded:"ひな形を読み込みました。色と形を変えて「＋ 新規保存」してください。", tvmConfirmDelete:"このカスタムTVスキンを削除しますか？",
+    tvShareTitle:"共有リンク",
+    tvmDeleteTitle:"TVスキンを削除",
 });
 Object.assign(TEXT.en, {
   tvmTitle:"🎨 Custom TV skin", tvmHint:"Pick colors, shape and a prop to build your own TV. Saved TVs appear in the dock's skin list as “🎨 name” (up to 30).",
@@ -1919,7 +1927,9 @@ Object.assign(TEXT.en, {
   tvmSaved:"Saved and applied to the TV dock.", tvmExported:"Exported a trk-tvskin file.", tvmImported:"Imported and applied to the TV dock.",
   tvmDeleted:"Deleted. The TV is back to the Home TV.", tvmLimit:"You can have up to 30 custom TV skins.", tvmBad:"Invalid TV skin file.",
   tvmLocked:"Built-in TV skins can't be overwritten or deleted. Use “＋ Save as new” to copy one.", tvmLoaded:"Loaded the selected custom TV.",
-  tvmPresetLoaded:"Template loaded. Tweak it and use “＋ Save as new”.", tvmConfirmDelete:"Delete this custom TV skin?"
+  tvmPresetLoaded:"Template loaded. Tweak it and use “＋ Save as new”.", tvmConfirmDelete:"Delete this custom TV skin?",
+    tvShareTitle:"Share link",
+    tvmDeleteTitle:"Delete TV skin",
 });
 Object.assign(TEXT.zh, {
   tvmTitle:"🎨 自定义电视皮肤", tvmHint:"选择颜色、形状和装饰，做一台自己的电视。保存后会以“🎨 名称”出现在电视坞的皮肤列表（最多30个）。",
@@ -1930,7 +1940,9 @@ Object.assign(TEXT.zh, {
   tvmSaved:"已保存，并应用到电视坞。", tvmExported:"已导出 trk-tvskin 文件。", tvmImported:"已导入并应用到电视坞。",
   tvmDeleted:"已删除。电视已恢复为家用电视。", tvmLimit:"自定义电视皮肤最多30个。", tvmBad:"电视皮肤文件格式不正确。",
   tvmLocked:"内置电视皮肤无法覆盖或删除，请用“＋ 另存为新皮肤”复制。", tvmLoaded:"已载入当前的自定义电视。",
-  tvmPresetLoaded:"已载入模板。调整颜色和形状后请用“＋ 另存为新皮肤”。", tvmConfirmDelete:"要删除这个自定义电视皮肤吗？"
+  tvmPresetLoaded:"已载入模板。调整颜色和形状后请用“＋ 另存为新皮肤”。", tvmConfirmDelete:"要删除这个自定义电视皮肤吗？",
+    tvShareTitle:"分享链接",
+    tvmDeleteTitle:"删除电视皮肤",
 });
 Object.assign(TEXT.ko, {
   tvmTitle:"🎨 커스텀 TV 스킨", tvmHint:"색·모양·장식을 골라 나만의 TV를 만들 수 있습니다. 저장하면 TV 독 스킨 목록에 “🎨 이름”으로 나타납니다 (최대 30개).",
@@ -1941,7 +1953,9 @@ Object.assign(TEXT.ko, {
   tvmSaved:"저장했습니다. TV 독에 적용했습니다.", tvmExported:"trk-tvskin 파일을 내보냈습니다.", tvmImported:"가져와 TV 독에 적용했습니다.",
   tvmDeleted:"삭제했습니다. TV는 가정용 TV로 돌아갔습니다.", tvmLimit:"커스텀 TV 스킨은 30개까지입니다.", tvmBad:"TV 스킨 파일 형식이 올바르지 않습니다.",
   tvmLocked:"내장 TV 스킨은 덮어쓰기·삭제할 수 없습니다. “＋ 새로 저장”으로 복사하세요.", tvmLoaded:"선택한 커스텀 TV를 불러왔습니다.",
-  tvmPresetLoaded:"템플릿을 불러왔습니다. 색과 모양을 바꾼 뒤 “＋ 새로 저장”하세요.", tvmConfirmDelete:"이 커스텀 TV 스킨을 삭제할까요?"
+  tvmPresetLoaded:"템플릿을 불러왔습니다. 색과 모양을 바꾼 뒤 “＋ 새로 저장”하세요.", tvmConfirmDelete:"이 커스텀 TV 스킨을 삭제할까요?",
+    tvShareTitle:"공유 링크",
+    tvmDeleteTitle:"TV 스킨 삭제",
 });
 
 (function setupTvMaker() {
@@ -2062,9 +2076,14 @@ Object.assign(TEXT.ko, {
     });
     if (btnDel) btnDel.addEventListener("click", () => {
       if (!isCustomCurrent()) { toast("tvmLocked"); return; }
-      if (!confirm(tr("tvmConfirmDelete"))) return;
-      unregisterTvSkin(core.settings.tvDockSkin);
-      core.settings.tvDockSkin = "cinema"; core.saveUserPrefs(); core.emit("tvChange"); toast("tvmDeleted");
+      /* 🗣 trk347：`confirm()` を、このアプリの窓に（自作の TV スキンを消す＝危ない側を赤く） */
+      core.confirmThen({
+        mark:"tvmDelete", danger:true, title:tr("tvmDeleteTitle"), body:tr("tvmConfirmDelete"),
+        yes:tr("confirmDeleteYes"), no:tr("askNo"),
+      }, () => {
+        unregisterTvSkin(core.settings.tvDockSkin);
+        core.settings.tvDockSkin = "cinema"; core.saveUserPrefs(); core.emit("tvChange"); toast("tvmDeleted");
+      });
     });
 
     maker.addEventListener("toggle", () => { if (maker.open) { fillSelects(); paint(); } });

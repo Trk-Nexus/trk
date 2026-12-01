@@ -264,3 +264,17 @@ cd /tmp/browser && LD_LIBRARY_PATH=/tmp/al2023x/lib timeout 240 node destructive
 見ること：スキンの削除で**OS の `confirm` が 0 回**・アプリの窓が出る・危ない側が赤・焦点は安全側 → Esc で消えない → 「消す」で本当に消える → 記録のリセットもアプリの窓（`confirmThen`）→ 上限「無制限」は**答え待ちの間 `1g` のまま**、はいで揃う → 言語 en で窓の言葉も en → エラー 0。期待は **8 OK / 0 NG**。スクリーンショットは `/home/user/smoke-destructive-confirms.png`。
 
 ⚠ `window.confirm`／`window.prompt` を**数える形で包んで**から開きます（OS の窓が出たら 1 以上になる）。「置き換えた」を**目で見ずに**判定するためです。
+
+## 22. 残り 4 画面の窓（書斎・TV ドック・音色・アドオン）が、アプリの窓になっているか（trk347・M6-c）
+
+`tools/smoke/remaining-confirms-smoke.mjs`。
+
+```sh
+cp /home/user/trk/tools/smoke/remaining-confirms-smoke.mjs /tmp/browser/remaining.mjs
+cd /tmp/browser && LD_LIBRARY_PATH=/tmp/al2023x/lib timeout 240 node remaining.mjs
+```
+
+見ること：書斎のフォルダー作成（入力の窓・入力欄に焦点・読み上げ名）→「作る」で閉じる → 本の削除は見出しと本文が分かれ危ない側が赤 →「やめる」で `false` →「削除の確認を飛ばす」設定の入口 → TV スキンの削除（`confirmThen`）→「やめる」で accept は呼ばれない → アドオンの削除は見出し＋本文 → **OS の `confirm`／`prompt` は 0 回** → エラー 0。期待は **10 OK / 0 NG**。スクリーンショットは `/home/user/smoke-remaining-confirms.png`。
+
+⚠ この環境の headless では `keyboard.press("Escape")` が modal の `cancel` に届かないことがあります（trk347 で実測）。**Esc の道は §20／§21 の smoke が見ている**ので、ここはボタンで確かめています。
+⚠ `keyboard.type` は ASCII しか「キー」として送れません（日本語の文字は入りません）。

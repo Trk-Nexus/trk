@@ -188,7 +188,12 @@ assert.ok(reader.includes("function studyCreateFolder") && reader.includes("stud
 assert.ok(reader.includes("studyShelfDragOver") && reader.includes("studyShelfMoveItem") && reader.includes("studyBindShelfDropTarget"), "shelf items can be dragged to folders and manually reordered");
 assert.ok(reader.includes('handle.addEventListener("pointerdown"') && reader.includes("studyHighlightShelfTarget"), "shelf dragging also supports touch and pen pointers");
 assert.ok(reader.includes("studyPrefs.manualShelfOrder") && reader.includes("studyPrefs.foldersFirst") && reader.includes("studyPrefs.skipDeleteConfirm"), "the three advanced shelf checkboxes are wired");
-assert.ok(reader.includes("!studyPrefs.skipDeleteConfirm && !confirm"), "book deletion can skip confirmation only when explicitly enabled");
+/* 🗣 trk347：窓は OS の confirm() から、このアプリの窓（core.confirmDialog）に。
+   **「設定で明示的に切ったときだけ飛ばす」という約束は変えない**ので、そこだけを読み替える。 */
+/* 注：この file の `read()` は `window.Trk.core.` の接頭辞を落として照合するので、`confirmDialog(` で見る */
+assert.ok(/!studyPrefs\.skipDeleteConfirm\s*&&\s*!await confirmDialog\(/.test(reader) &&
+  reader.includes('tr("studyDeleteConfirm", { title:book.title })'),
+  "book deletion can skip confirmation only when explicitly enabled");
 assert.ok(reader.includes('STUDY_DEFAULT_NEXT_KEY = "ArrowRight"') && reader.includes('STUDY_DEFAULT_PREVIOUS_KEY = "ArrowLeft"'),
   "Study's default keyboard navigation advances with right and goes back with left");
 assert.ok(reader.includes("studyHandleKeyCapture") && reader.includes("studyPrefs.studyNextKey") && reader.includes("studyPrefs.studyPreviousKey") &&
