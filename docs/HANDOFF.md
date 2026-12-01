@@ -672,7 +672,7 @@ Windows の「サウンド」などで**音の出力先（スピーカー／ヘ�
 | 📦 まるごとバックアップ・ZIP CRC・復元 | `js/backup.js`（歌詞・字幕キーの許可、アドオン概要の確認、復元アドオンの無効化）、`js/zip-io.js`、`js/custom.js`（.stpackのストリーム読書き・`packIdentityFromManifest`）、`tests/backup-codec.test.mjs`、`tests/backup-restore.test.mjs`、`tests/pack-identity.test.mjs`、`tests/pack-zip-stream.test.mjs`、`tests/zip-io.test.mjs`、`tools/check-security.mjs` |
 | CBZ／ZIP書斎のページ展開上限 | `js/study-room.js`（`studyAlbumLimits`・`studyImportArchiveBook`）、`tests/storage-limits.test.mjs` |
 | Endfield楽曲台帳・曲名fixture・検査 | `docs/ARKNIGHTS-ENDFIELD-MUSIC.md`、`tools/endfield-zeroth-directive-tracklist.json`、`tools/endfield-msr-albums-tracklist.json`、`tools/check-repo.mjs` |
-| Service Worker | `sw.js`（**このリポジトリの現行cache名：`trk-v2026.11.01-trk246`＝trk246。名前に `@<スコープ>` が付きます（`/trk/` なら `@trk`）**。上流の配布版は `trk-v2026.10.29-trk219`＝trk219。**配布ZIP（1.1.7）は `trk218`**、配布済みの 1.1.6 は `trk217`、1.1.5 は `trk216`、1.1.4 は `trk214`。1.1.2 は `trk211`、1.1.1 は `trk210`、1.1.0 は `trk208`、1.0.9 は `trk207`。アプリ本体が変わらない版では cache 名を上げない） |
+| Service Worker | `sw.js`（**このリポジトリの現行cache名：`trk-v2026.12.01-trk339`＝trk339（§111・§165 を正とする）**。以下は trk246 当時の記録：`trk-v2026.11.01-trk246`＝trk246。名前に `@<スコープ>` が付きます（`/trk/` なら `@trk`）**。上流の配布版は `trk-v2026.10.29-trk219`＝trk219。**配布ZIP（1.1.7）は `trk218`**、配布済みの 1.1.6 は `trk217`、1.1.5 は `trk216`、1.1.4 は `trk214`。1.1.2 は `trk211`、1.1.1 は `trk210`、1.1.0 は `trk208`、1.0.9 は `trk207`。アプリ本体が変わらない版では cache 名を上げない） |
 | 🚪 メディアプレイヤーの抜け方（trk206） | `js/media-player-mode.js`（`mediaExitPlan`・`closeMedia`）、`js/library.js`（`previewContinue`）、`js/core.js`（`mediaReloadOnExit`）、`js/i18n-options.js`＋`index.html`（❓謎設定）、`tests/trk206-media-exit.test.mjs` |
 | 📦 配布ZIPの組み立て（1.0.8〜・現在 1.1.7） | `tools/prepare-release.mjs`（`npm run release`。`index.html`＋`README.txt`＋`trk-files/` に組み、形を検査してZIPにする）、`release/README.txt`（配布用のかんたん起動。`--readme` を省くとこれが入る。**版と `README-1.x.y.md` の名前は `--version` とそろえる**）、`tests/release-layout.test.mjs`（形・時刻・README の版） |
 | 📂 フォルダー共有の共通部品（trk208） | `js/shared-folders.js`（`window.TrkSharedFolders`＝`plan`／`uniqueLabel`／`mergeScans`／`walk`／`pathParts`／`readFileAt`。DOM・IndexedDB・書き込みなし）、`js/library.js`（登録簿 `"folders"`・`addSharedFolder`／`readSharedFolders`／`restoreSharedFolders`／`folderAutoKickShared`／`removeSharedFolder`／`renderSharedFolderList`）、`index.html`（`#libShareVideoBtn`・`#libSharedFolderList`）、`tests/trk208-shared-folders.test.mjs` |
@@ -687,6 +687,8 @@ Windows の「サウンド」などで**音の出力先（スピーカー／ヘ�
 | 🍎 iPhone の standalone PWA（trk220） | `manifest.webmanifest`（`id`・`standalone`・`display_override`・アイコン）、`index.html`（`apple-mobile-web-app-*`・`apple-touch-icon`）、`js/ios-pwa.js`、`sw.js`（install の事前キャッシュ）、[`PWA.md`](PWA.md) |
 | 🖥📱 画面の形の2択（trk221・trk222） | `js/mobile-shell.js`（`uiMode()`・`setUiMode`・`toggle`／`sync`・`sessionMode`）、`index.html`（`#uiMode`・`#uiModeLock`）、`js/core.js`（`uiMode`・`uiModeLock`）、`tests/trk221-ui-mode.test.mjs` |
 | ▶ 下の再生バー（trk221） | `js/player-bar.js`（本物の再生要素を触るだけ・独自の再生状態を持たない）、`css/player-bar.css`（高さは `getBoundingClientRect` で測る）、`tests/trk221-player-bar.test.mjs` |
+| 🧰 見出しの道具箱（登録で並ぶ・trk339） | `js/head-tools.js`（**唯一の持ち主**。`register`／`unregister`／`setHidden`／`list`／`refresh`／`toolbar`／`isToolbar`、純粋関数 `headToolsOrder`・`headToolsNext`）、`index.html`（空箱＋`#headToolbarChk`）、`js/main.js`（⚙・⛶ の登録）、`js/fx-dock.js`（📡）、`js/mobile-shell.js`（📱）、`js/core.js`（`headToolbar`）、`css/style.css`（`[role="toolbar"]` の輪）、`tests/trk339-head-tools.test.mjs`、`tools/smoke/head-tools-smoke.mjs`、設計＝[`HEAD-TOOLS-PLAN-TRK339-2026-12-01.md`](HEAD-TOOLS-PLAN-TRK339-2026-12-01.md) |
+| 🔍 設定のさがす（1 本・trk338） | `index.html`（`<search id="setFind">` の中の `#settingsSearch`）、`js/settings-find.js`（**唯一の持ち主**。`setFindTerms`／`setFindHit`／`setFindPlan`（2 段）／`rowsOf`／`titleOf`／`snapshot`／`restore`／`apply`／`/`）、`js/settings-level.js`（絞っているあいだは段を無視）、`css/style.css`（`.setFind*`）、`tests/trk338-search-merge.test.mjs`、`tools/smoke/settings-search-smoke.mjs`、設計＝[`SEARCH-MERGE-PLAN-TRK338-2026-12-01.md`](SEARCH-MERGE-PLAN-TRK338-2026-12-01.md) |
 | 🔍 拡大率・アイコンの大きさ（trk222） | `js/core.js`（`UI_SCALES`・`uiScaleValue`・`applyUiScale`・`fitStage`）、`js/ui-prefs.js`（設定の配線）、`css/style.css`（`--trk-ui-zoom`・`--trk-icon-zoom`）、`css/player-bar.css`、`tests/trk222-ui-zoom.test.mjs` |
 | 🎛 スマホ型のエフェクト欄のタブ分け（trk222） | `js/mobile-shell.js`（`fxSync`＝body の印だけ）、`css/mobile-shell.css`（`body[data-trk-view]`＋`body.trk-fx-in-library` で見せ分け。**DOM は動かさない**）、`js/core.js`（`fxInLibrary`） |
 | 🧭 trk223：レビュー対応（配布ZIPの作り方） | `tools/pack-standalone.mjs`（**`git ls-files` から集める**・`vendor-lock.json` 全件と `index.html` の参照を照合・`--check-only` で一覧だけ確認）、`release/README-standalone.txt`（ZIP同梱の読み方） |
@@ -893,8 +895,23 @@ Windows の「サウンド」などで**音の出力先（スピーカー／ヘ�
   - **決めたこと**：状態は `core.settings.headToolbar` だけ（保存はこの 1 つ。押した内容のような一時状態は持ちません）／全画面が使えない端末では ⛶ を今までどおり隠す（`setHidden`）／見出し（`<h1>trk!</h1>`）の関係は変えない／読み上げ名は 4 言語（`headToolsLabel`・`headToolbarLabel`・`headToolbarHint`）。
   - **見張り**：`tests/trk339-head-tools.test.mjs` **29 件**（並べ方と矢印の行き先の純粋関数・登録／置き換え／外す／隠す・既定オフ／オン／オフに戻す・隠れたボタンは 0 にしない・Tab や Esc を横取りしない・設定との往復と保存・4 言語・配線が register になっていること）。`trk221`（11 件）と `trk255`（28 件）は登録の形に合わせて書き換え、`tools/check-repo.mjs` の 2 つの見張りも「登録」を見るように。
   - **ブラウザ**：`tools/smoke/head-tools-smoke.mjs` で **14 OK / 0 NG・errors 0**（①既定は role 無し・4 つが order の順・4 つとも Tab の列 ②画面を開いたまま登録すると ⚙ と ⛶ の間に入り、押すと動き、外すと消える ③オンで role/読み上げ名・箱が停留所・Tab は次の欄へ抜ける ④←→ が端で折り返す・Home/End・0 は 1 つ・Esc を横取りしない ⑤4 言語 ⑥オフで元の並びと Tab ⑦320px）。
-  - `npm run check` は **2277 pass / 0 fail**（static / security / a11y / vendor は 0 failure・0 warning）。cache は `trk-v2026.12.01-trk339`。
-  - **まだ実機で**：読み上げ（NVDA／TalkBack／VoiceOver）で「ツールバー」と名乗ったときの読み方と、矢印キーでの移動（4 言語）。Android WebView の TalkBack は `role="toolbar"` をどう扱うか。
+  - **変えた範囲と理由**（`9074aea`。どこを・なぜ変えたかを 1 行ずつ。**見た目と既定の操作は変えていません**）：
+    | ファイル | 変えたこと | なぜ |
+    |---|---|---|
+    | `js/head-tools.js` | **新規**。登録（`register`／`unregister`／`setHidden`）・並べ方（`order`）・描画（差分だけ）・`toolbar(on)`・矢印キー・設定の 1 行との往復。純粋関数 `headToolsOrder`・`headToolsNext` を分離 | 3 か所が別々に DOM へ差し込むのをやめ、**唯一の持ち主**を作るため（登録で並ぶ形＝ご指示の「作って設定に登録する形」） |
+    | `index.html` | `.headTools` の中の ⚙・⛶ のベタ書きをやめて**空箱**に。`js/head-tools.js` を `fx-dock.js` より前に読む。設定（⚙ → 🖥 画面と再生バー）に `#headToolbarChk` を 1 行 | 中身の出どころを 1 つにする。矢印キーの入切は**設定に登録**して選べる形にする |
+    | `js/fx-dock.js` | `headTools.prepend(cornerAnt)` → `register({ id: "cornerAnt", order: 10, el })` | 先頭に差し込む副作用をなくす（並びは `order` が決める） |
+    | `js/mobile-shell.js` | `tools.append(modeButton)` → `register({ id: "uiModeBtn", order: 40, el })` | 同上。`prepend`／`append` は削除し、**fallback も置かない**（1 本の道に） |
+    | `js/main.js` | ⚙ と ⛶ の DOM 直結（`#openSettingsBtn`／`#fullBtnTitle` の click）をやめ、`register({ …, onActivate })` に。全画面が使えない端末では `setHidden("fullBtnTitle", true)` | ボタンの在り処と動きを 1 か所に。隠す判定は今までどおり |
+    | `js/core.js` | `settings.headToolbar`（既定 `false`／`prefs.headToolbar === true`）と、工場出荷での戻し | 保存するのは**入切の 1 つだけ**（押した内容のような一時状態は持たない） |
+    | `js/i18n.js` | `headToolsLabel`・`headToolbarLabel`・`headToolbarHint`（**4 言語**） | 箱の名前は `role="toolbar"` のときだけ要る。欄と説明も同じ 4 言語 |
+    | `css/style.css` | `.headTools[role="toolbar"]` の 2 行（`gap` と箱の焦点の輪）。中は**既存のボタンの輪**のまま | 箱そのものが停留所になるので、輪を出す先を増やす。色は既存の `--ui-accent` を使う |
+    | `tests/trk339-head-tools.test.mjs` | **新規 29 件** | 並べ方・矢印の行き先を純粋関数で、登録／置き換え／外す／隠すを偽 DOM で |
+    | `tests/trk221-ui-mode.test.mjs`・`tests/trk255-polish.test.mjs`・`tests/trk337-language-and-modals.test.mjs`・`tools/check-repo.mjs` | **見張りの向き先だけ**更新（📱 は「登録されたか」・⛶ の読み上げ名は登録側の 1 か所・`headTools` の中に `select` が無いこと・`prepend`／⚙ の直結が**無い**こと） | 実装が移った先を見るようにする。**検査の意味は変えない**（今までと同じ約束を、新しい置き場所で確かめる） |
+    | `docs/HEAD-TOOLS-PLAN-TRK339-2026-12-01.md`・`tools/smoke/head-tools-smoke.mjs`・`tools/smoke/README.md` §14・HANDOFF §111／§165／§7・`release/README-standalone.txt` | **新規／追記** | 設計を先に残す（ご指示）・ブラウザで確かめる手順・版の記録 |
+    - **変えていないこと**（読む人がまず知りたいところ）：既定の `role`（無し）／ボタンの数と順（📡 ⚙ ⛶ 📱）／見た目（`.headTools` の gap は今までどおり）／Tab の動き（4 つとも Tab で届く）／保存キーの数（`headToolbar` の 1 つだけ増えた）。
+  - `npm run check` は **2283 pass / 0 fail**（static / security / a11y / vendor は 0 failure・0 warning）。cache は `trk-v2026.12.01-trk339`。
+  - **実機で**：読み上げ（NVDA／TalkBack／VoiceOver）で「ツールバー」と名乗ったときの読み方と、矢印キーでの移動（4 言語）。Android WebView の TalkBack は `role="toolbar"` をどう扱うか。
 
 - **🔍 trk338：設定の検索欄を 1 本に統合（2026-12-01）**
   - **相談**：guidance の「次の候補」を順番に。**影響の出る範囲を調べてから**一本に統合する──まず [`SEARCH-MERGE-PLAN-TRK338-2026-12-01.md`](SEARCH-MERGE-PLAN-TRK338-2026-12-01.md) に、2 つの欄の規則の違い・触るファイル・テスト・戻し方を書いてから手を入れました。
@@ -907,6 +924,18 @@ Windows の「サウンド」などで**音の出力先（スピーカー／ヘ�
   - **`/` で飛ぶ条件を 1 つ足した**：設定の画面が**別の画面（学習室・ビューア）の下にいる**ときは横取りしない（`pane.offsetParent === null`）。
   - **見張り**：`tests/trk338-search-merge.test.mjs` **22 件**（`<search>` は 1 つ・`role="search"` 無し・欄は 1 つ・`#setFindInput` 無し・旧 `.setSearch` の CSS 無し・`main.js` に実装が残っていない／AND・行まで絞る・入れ子・もともと隠れているもの・0 件・件数／**行まで含めて**元どおり・✕ の焦点・Esc／`settings`・`settingsClose`・`language`／段・`/`／公開関数・4 言語）。`trk198`（5 件）と `trk243`（22 件）は**統合後の 1 本**を見るように書き換えました（古い実装の写しを切り出していたため）。
   - **ブラウザ**：`tools/smoke/settings-search-smoke.mjs` で **19 OK / 0 NG・errors 0**（①`<search>` 1 つ・`role` 無し・見出しと結ぶ ②絞る＝24 欄 → 6 欄・267 行が隠れる・✕ と件数 ③0 件 ④行まで戻る ⑤Esc・✕ の焦点 ⑥`/` と段の無視 ⑦4 言語の引き直し ⑧開き直し ⑨320px）。⚠ `page.keyboard.press("/")` は Puppeteer では **`code: "NumpadDivide"`**（メディアのキー）として届き、動画のキーに吸われます。本物の `/` は `press("Slash")`。
+  - **変えた範囲と理由**（`9137c57`。同じ用途の欄を 2 つから 1 つへ。**利用者の操作は変えていません**）：
+    | ファイル | 変えたこと | なぜ |
+    |---|---|---|
+    | `index.html` | `#settingsSearch` の欄と `.setSearch` の箱をやめ、`<search id="setFind" aria-labelledby="setFindLabel">` に（可視の見出し＋`#settingsSearch`＋`#setFindClear`＋`#setFindCount`＋`#setFindNothing`）。`#setFindInput` は廃止 | guidance `guides/html` §1（検索と絞り込みは `<search>`・`role="search"` は要らない）。同じ画面に同じ用途の欄を 2 つ置かない |
+    | `js/settings-find.js` | 絞り込みの**唯一の持ち主**に。`setFindPlan` を 2 段（パネル → 行）に。当たり判定は見出し（`summary`）の言葉を使う。行＝`P`（まとめの文）以外の中身すべて。`snapshot`／`restore` が行まで覚える | trk243 の規則（AND・もともと隠れている物は出さない・保存しない）を保ったまま、trk198 の「行まで絞る」を足すため |
+    | `js/main.js` | trk198 の `applySettingsSearch`・`setSearchClear`・`screen` の配線を削除（指し先のコメントだけ残す） | 同じ動きをする実装を 2 つ持たない（片方だけ直る事故を防ぐ） |
+    | `js/settings-level.js` | `searchBoxes = [#settingsSearch]` | 「絞っているあいだは段を無視」の見張る先を 1 つにする |
+    | `css/style.css` | `.setSearch*` を削除し、`.setFind*` を `<search>` 用に（2 行・全幅・焦点の輪） | 見た目も 1 つに（同じ用途の欄が別々の見た目で並ばない） |
+    | `tests/trk338-search-merge.test.mjs` | **新規 22 件** | `<search>` 1 つ・`role` 無し・行まで絞る・行まで戻す・Esc／✕／`/`・段・4 言語 |
+    | `tests/trk198-settings-search.test.mjs`・`tests/trk243-settings-find.test.mjs`・`tests/trk255-polish.test.mjs` | **見張りの向き先だけ**更新（古い実装の写しを切り出していたのをやめ、`js/settings-find.js` の `setFindPlan` を動かす。`/` は「別画面の下では横取りしない」も見る） | 実装が移った先を見る。**検査の意味は変えない** |
+    | `docs/SEARCH-MERGE-PLAN-TRK338-2026-12-01.md`・`tools/smoke/settings-search-smoke.mjs`・`tools/smoke/README.md` §13・HANDOFF §111／§165／§7 | **新規／追記** | 影響範囲を**先に**調べてから統合する（ご指示）・ブラウザで確かめる手順・版の記録 |
+    - **変えていないこと**：欄の id（`settingsSearch`。モバイルの開閉記憶・段の判断・外の道具が見ている）／語の規則（空白と全角空白の AND・大小無視・部分一致）／**保存キーは増やさない**（検索語は残さない）／`settingsSearch*` の文言キーは残す（外から見ているため）／`/`・`Esc`・✕ の動き。
   - `npm run check` は **2254 pass / 0 fail**（static / security / a11y は 0 failure・0 warning）。cache は `trk-v2026.12.01-trk338`。
   - **次にやる（この相談の続き）**：選曲画面の見出しの道具箱（`headTools`）は、**作って設定に登録する形から**はじめる（`role="toolbar"` は矢印キーの作法が要るので、見出しだけ差し替えるのではなく、登録・入切できる形で設計してから別のリリースで）。残り：粗いポインターで 44px・`:playing`／`:paused`・ダイアログの焦点の輪の選択子・使っていない `barLabel`。
 
