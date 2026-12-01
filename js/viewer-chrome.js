@@ -54,6 +54,23 @@
     return { top: !!s.top || !!f.top, bottom: !!s.bottom || !!f.bottom };
   }
 
+  /* 🎯 trk336：Tab の行き先（焦点を画面の中に保つ）。
+     `aria-modal="true"` を名乗る画面は、読み上げには「ここだけ」と伝わるのに、
+     ブラウザのタブ順は後ろの画面まで歩いてしまう（Chromium 141 で実測＝全画面ビューアで
+     1 回 Tab を押すと body → 後ろの「言語」ボタンへ抜けた）。`inert` は後ろの画面を
+     本当に止めるが、全画面ビューアはプレイヤーの上に*重ねて*開くので、後ろを止めてはいけない。
+     そこで、画面の中の並びだけを見て「次／前の 1 つ」を決める（判断はここ＝純粋な関数）。
+       ・端では止めずに反対の端へ回す（閉じ込める）
+       ・焦点が並びの外にあったら、進むなら先頭・戻るなら末尾へ入れる
+     container に入っている並び（呼ぶ側が作る。並びは DOM の順）を、index と shift で選ぶ。 */
+  function tabTarget(container, active, shift) {
+    const list = Array.isArray(container) ? container : [];
+    if (!list.length) return null;
+    const i = list.indexOf(active);
+    if (i < 0) return shift ? list[list.length - 1] : list[0];
+    return list[(i + (shift ? -1 : 1) + list.length) % list.length];
+  }
+
   /* ▶ メディアプレーヤー：操作列を触らないと隠すか。
      全画面と同じ設定を使うが、あちらは「操作列が唯一の入口」なので
      bottom と none は同じ扱い（再生中だけ隠し、触れたら出す・止めたら出す）。 */
@@ -75,7 +92,7 @@
   window.Trk = window.Trk || {};
   window.Trk.viewerChrome = Object.freeze({
     MODES, SUBS_POS, SUBS_SIZE, IDLE_MS, REVEAL_MS, EDGE_PX,
-    mode, bars, holdForFocus, mediaAutoHide, subsPos, subsSize, subsScale, subsAttrs
+    mode, bars, holdForFocus, tabTarget, mediaAutoHide, subsPos, subsSize, subsScale, subsAttrs
   });
 })();
 /* ✅ viewer-chrome.js 完了 */
