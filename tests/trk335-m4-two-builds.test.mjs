@@ -137,7 +137,7 @@ describe("trk335 軽量版のデータ", () => {
       assert.ok(notice.includes(word), word);
     }
     assert.equal(pack.noticeText("full"), "", "全部入りには出さない");
-    assert.equal(pack.NOTICE_FILE, "00-この版に入っていないもの.txt");
+    assert.equal(pack.NOTICE_FILE, "00-NOT-INCLUDED.txt", "名前は ASCII（古い解凍ツールで化けないように）");
   });
 
   test("README.txt の先頭に版の名前を差し込む（本文は 1 枚をそのまま使う）", () => {
