@@ -234,7 +234,9 @@ describe("trk333 buildDialog の閉じ方は 1 回だけ（DOM の代役で実�
     return { document, HTMLDialogElement, created, body };
   }
   function run(dom, args) {
-    const ctx = vm.createContext({ document: dom.document, HTMLDialogElement: dom.HTMLDialogElement, requestAnimationFrame: fn => fn() });
+    /* 🌏 trk337：remove() は「焦点が戻ったあと」に回すため setTimeout を使う。
+       代役ではすぐ走らせる（順番だけ見たいので）。 */
+    const ctx = vm.createContext({ document: dom.document, HTMLDialogElement: dom.HTMLDialogElement, requestAnimationFrame: fn => fn(), setTimeout: fn => { fn(); return 0; } });
     const src = coreSrc.slice(coreSrc.indexOf("function buildDialog("), coreSrc.indexOf("\nfunction askFactoryReset("));
     vm.runInContext(`${src}\nthis.buildDialog = buildDialog;`, ctx);
     return ctx.buildDialog(args);

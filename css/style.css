@@ -2012,6 +2012,12 @@ dialog.plDialog .plCard{max-height:min(86dvh,720px);overflow:auto}
 /* ⚖ trk279：設定の「段」（見せる量。値は変えません）
    1 simple／2 standard／3 pro／4 master。行の data-tier と、画面の data-set-level で決まります。
    触った行（data-changed）は、段が低くても必ず出します。 */
+/* 🌏 trk337：設定のいちばん上の「ことば」。段（setLevel）より前＝どの段でも見える */
+.setLanguage{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 0}
+.setLanguageTitle{font-size:.75rem;font-weight:800;color:var(--ui-muted);letter-spacing:.02em}
+.setLanguage select{padding:7px 10px;border-radius:10px;border:1px solid var(--ui-border);
+  background:var(--ui-field);color:var(--ui-text);font:inherit;font-size:.875rem;font-weight:700;cursor:pointer}
+.setLanguage select:focus-visible{outline:3px solid var(--ui-accent);outline-offset:2px}
 .setLevel{margin:12px 0 0}
 .setLevelLabel{display:block;font-size:.75rem;font-weight:800;color:var(--ui-muted);letter-spacing:.02em}
 .setLevelBtns{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 0}
@@ -2377,8 +2383,15 @@ body.noMoreBtns .moreBtn { display:none !important; }
 body.noDev .devOnly { display: none !important; }
 
 /* 👋 はじめての「trk!にようこそ！」（trk144）。一度だけ出る。背景を押すか、ボタンで閉じる。 */
-.welcomeBox{position:fixed;inset:0;z-index:95;display:grid;place-items:center;padding:18px;background:rgba(0,0,0,.6)}
-.welcomeBox[hidden]{display:none}
+/* 👋 trk337：素の <dialog> に。`display` は [open] のときだけ書く（閉じた状態を上書きしない）。
+   背景の膜は ::backdrop（自前の膜を作らない）。中のカードは今までどおり .welcomeCard。 */
+.welcomeBox{position:fixed;inset:0;z-index:95;width:100%;height:100%;max-width:none;max-height:none;
+  margin:0;padding:18px;border:0;background:transparent;color:inherit;overflow:auto}
+.welcomeBox[open]{display:grid;place-items:center}
+.welcomeBox::backdrop{background:rgba(0,0,0,.6)}
+/* 開いているダイアログの中のスクロールが、後ろの画面へ伝わらないようにする */
+.welcomeBox:modal{overscroll-behavior:contain}
+.welcomeBox::backdrop{overscroll-behavior:contain}
 .welcomeCard{max-width:460px;width:100%;max-height:calc(100vh - 36px);overflow:auto;padding:24px 26px;border:1px solid var(--ui-border);border-radius:16px;background:var(--ui-panel);box-shadow:var(--ui-shadow);color:var(--ui-text)}
 .welcomeCard h2{margin:0 0 8px;font-size:1.375rem;color:var(--ui-gold)}
 .welcomeLead{margin:0 0 12px;font-size:.875rem;line-height:1.6}
@@ -2386,6 +2399,13 @@ body.noDev .devOnly { display: none !important; }
 .welcomeList li{font-size:.875rem;line-height:1.5;padding:8px 10px;border-radius:10px;background:var(--ui-soft)}
 .welcomeHint{margin:0 0 16px;font-size:.75rem;opacity:.75}
 .welcomeActions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+/* 🌏 trk337：はじめて開いたときの「ことば」。設定の欄と同じ 4 言語・同じ並び */
+.welcomeLanguage{margin:10px 0 4px;padding:10px 12px;border:1px solid var(--ui-border);border-radius:12px;background:var(--ui-field)}
+.welcomeLanguage .field{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-weight:700}
+.welcomeLanguage select{padding:7px 10px;border-radius:10px;border:1px solid var(--ui-border);
+  background:var(--ui-panel);color:var(--ui-text);font:inherit;font-size:.875rem;font-weight:700;cursor:pointer}
+.welcomeLanguage select:focus-visible{outline:3px solid var(--ui-accent);outline-offset:2px}
+.welcomeLanguage .hint{margin:6px 0 0}
 .welcomeBtn{min-height:40px;padding:8px 16px;border-radius:999px;border:1px solid var(--ui-border);background:var(--ui-soft);color:var(--ui-text);font:inherit;font-weight:700;cursor:pointer}
 .welcomeBtn.primary{background:var(--ui-gold);border-color:var(--ui-gold);color:#15111a}
 .welcomeBtn:focus-visible{outline:2px solid var(--ui-gold);outline-offset:2px}

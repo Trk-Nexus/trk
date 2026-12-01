@@ -129,3 +129,18 @@ cd /home/user/trk && node tools/pack-standalone.mjs --variant=full && node tools
 ```
 
 見ること：どちらも選曲画面まで行き、ページのエラー 0・失敗した取得 0。**軽量版の MMD 欄はボタンではなく入手先のリンク**（`preset.json` の `guide` が効いている）。全部入りは同梱モデルのボタンが出て、MMD の「チェック」が `three=180 loader=true`。軽量版は `three=NG` と**理由の分かる一文**（`mmdNoEngine`）で、起動は止まらない。
+
+## 12. ことばの切替と初回の案内（trk337）
+
+```sh
+cp /home/user/trk/tools/smoke/welcome-language-smoke.mjs /tmp/browser/welcome-language.mjs
+cd /tmp/browser && LD_LIBRARY_PATH=/tmp/al2023x/lib timeout 200 node welcome-language.mjs
+```
+
+見ること：初回は「ようこそ」が出て焦点は**ことばの欄** → 裏の画面は触れない（`elementFromPoint` が dialog を返す）→ Tab が後ろの画面へ抜けない → ようこそで English を選ぶとその場で切り替わり設定の欄もそろう → Esc で閉じる（`welcomeSeen`）→ 2 回目からは出ない → 設定のいちばん上に「ことば」（段をシンプルにしても出る）→ 320px 幅ではみ出さない。期待は **15 OK / 0 NG**。
+
+⚠ Chromium はモーダルの端から端へ回るとき、**1 回だけ `body` を経由**します（同じアプリの確認ダイアログでも同じ）。後ろの画面は inert なので、`body` は「抜けた」と数えません。
+
+## 13. ダイアログを閉じたあとの焦点（trk337）
+
+確認ダイアログ（`buildDialog`）と曲リストのダイアログ（`plDialog`）は、`close()` の**同じ処理**で `remove()` すると、ブラウザが開いた人へ焦点を戻す前に要素が消えて**焦点が body に落ちます**（Chromium 141 で実測）。消すのは次のタスクへ回しています。見張りは `tests/trk337-language-and-modals.test.mjs`（静的な目印）。ブラウザで見るときは、ダイアログを Esc・「はい」・「やめる」で閉じて、`document.activeElement` が**開く前に触っていたボタン**に戻ることを確かめてください。

@@ -778,7 +778,9 @@ function buildDialog({ mark, border, title, body, hint, yesLabel, noLabel, yesBg
     if (done) return;
     done = true;
     try { if (dlg.open) dlg.close(); } catch (_) {}
-    try { dlg.remove(); } catch (_) {}
+    /* 🎯 trk337：消すのは「焦点が戻ったあと」。同じ処理の中で remove() すると、
+       ブラウザが開いた人へ焦点を戻す前に要素が消えて、焦点が body に落ちる（Chromium で実測）。 */
+    setTimeout(() => { try { dlg.remove(); } catch (_) {} }, 0);
     const fn = which === "yes" ? onYes : onNo;
     if (typeof fn === "function") fn();
   };
@@ -1473,7 +1475,10 @@ function renderAllStatuses() { Object.keys(statusState).forEach(renderStatus); }
 
 /* ---------- 言語 ---------- */
 function applyLanguage(code) {
-  lang = TEXT[code] ? code : "en"; settings.language = lang; $("language").value = lang;
+  lang = TEXT[code] ? code : "en"; settings.language = lang;
+  /* 🌏 trk337：ことばの欄は 2 か所（設定・ようこそ）。どちらも同じ値を映す */
+  const langNodes = document.querySelectorAll("#language, select[data-language-select]");
+  langNodes.forEach(node => { node.value = lang; });
   document.documentElement.lang = { ja:"ja", en:"en", zh:"zh-CN", ko:"ko" }[lang];
   /* trk313：optgroup は textContent を書くと中の選択肢（option）が消える。見出しは label に書く（📚 書斎のテーマ選びが空になっていた） */
   document.querySelectorAll("[data-i18n]").forEach(n => { if (n.tagName === "OPTGROUP") n.label = tr(n.dataset.i18n); else n.textContent = tr(n.dataset.i18n); });

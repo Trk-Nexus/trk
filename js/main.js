@@ -192,20 +192,34 @@ core.$("tutorialReplayBtn").addEventListener("click", () => {
   if (typeof closeSettings === "function") core.closeSettings();
 });
 
-/* 👋 はじめての「trk!にようこそ！」（trk144）：一度だけ。チュートリアルを済ませた人・スキップした人には出さない。 */
+/* 👋 はじめての「trk!にようこそ！」（trk144）：一度だけ。チュートリアルを済ませた人・スキップした人には出さない。
+   🎯 trk337：素の <dialog> ＋ showModal() に。Esc・焦点の閉じ込め・開いた人へ戻す、はブラウザが持ちます
+   （以前は role="dialog" aria-modal="true" を名乗るだけの div で、Tab が後ろの画面へ抜け、Esc も効かなかった）。
+   背景クリックは closedby="any"（未対応のブラウザだけ、下の click が受け持つ）。 */
 function welcomeClose(openGuide) {
   const box = core.$("welcomeBox"); if (!box) return;
-  box.hidden = true;
+  try { if (box.open) box.close(); } catch (_) {}
   core.settings.welcomeSeen = true; core.saveUserPrefs();
   if (openGuide) guideSetOpen(true);
 }
 core.$("welcomeCloseBtn").addEventListener("click", () => welcomeClose(false));
 core.$("welcomeGuideBtn").addEventListener("click", () => welcomeClose(true));
-core.$("welcomeBox").addEventListener("click", e => { if (e.target === e.currentTarget) welcomeClose(false); });
+/* Esc（と戻る操作）も「閉じた」と同じ扱いにする（出しっぱなしにしない） */
+core.$("welcomeBox").addEventListener("cancel", () => welcomeClose(false));
+/* closedby="any" を知らないブラウザだけ、外側クリックで閉じる */
+core.$("welcomeBox").addEventListener("click", e => {
+  if (e.target !== e.currentTarget) return;
+  if (typeof HTMLDialogElement !== "undefined" && "closedBy" in HTMLDialogElement.prototype) return;
+  welcomeClose(false);
+});
 /* 緊急復旧（セーフモード）のときは出さない。緊急復旧の「ようこそをもう一度」から再表示できる */
 function welcomeShow() {
   const box = core.$("welcomeBox"); if (!box) return;
-  box.hidden = false; core.$("welcomeCloseBtn").focus();
+  try { if (typeof box.showModal === "function") box.showModal(); else box.setAttribute("open", ""); }
+  catch (_) { box.setAttribute("open", ""); }
+  /* 🌏 trk337：ことばを選ぶ欄を先に（自分の言葉を探せる人は、ここで切り替えられる） */
+  const pick = box.querySelector("select[data-language-select]");
+  (pick || core.$("welcomeCloseBtn")).focus();
 }
 core.$("emergencyWelcomeBtn").addEventListener("click", () => { core.settings.welcomeSeen = false; core.saveUserPrefs(); welcomeShow(); });
 if (!core.settings.welcomeSeen && !core.settings.tutorialDone && !core.safeModeOn) welcomeShow();
@@ -314,7 +328,15 @@ addEventListener("pointermove", poke);
 addEventListener("pointerdown", poke);
 
 /* ---------- 選曲画面 ---------- */
-core.$("language").addEventListener("change", () => { core.applyLanguage(core.$("language").value); core.saveUserPrefs(); });
+/* 🌏 trk337：ことばの切替は「設定」の欄と「ようこそ」の欄の 2 か所（同じ選択肢）。
+   どちらを動かしても同じ道を通る＝選んだ場で切り替わり、もう一方の表示もそろう。
+   （設定の絞り込みが使うので window.Trk.core にも渡す＝js/settings-find.js） */
+function setLanguageFrom(value) { core.applyLanguage(value); core.saveUserPrefs(); }
+core.setLanguage = setLanguageFrom;
+core.$("language").addEventListener("change", () => setLanguageFrom(core.$("language").value));
+document.querySelectorAll("select[data-language-select]").forEach(node => {
+  node.addEventListener("change", () => setLanguageFrom(node.value));
+});
 core.$("mediaFile").addEventListener("change", e => { const fs = Array.from(e.target.files || []); e.target.value = ""; window.Trk.library.addSongFiles(fs); });
 /* 🎬 動画を読み込む：映像つきかどうかを確かめてから記録し、そのまま全画面で流す（library.js） */
 core.$("videoFile").addEventListener("change", e => { const fs = Array.from(e.target.files || []); e.target.value = ""; window.Trk.library.addVideoFiles(fs); });
