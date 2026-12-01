@@ -943,3 +943,96 @@
   - **原因**：`folderAutoKickShared` の拒否の枝が、`sharedPendingName` を更新せずに `showReconnect()`／`syncShareUI()` を呼んでいた（🔓 には前にセットした名前が残る）。
   - **直し方**：`sharedPendingNameFrom(list)` を追加し、🔓 に出す名前を**次に聞く1本**（`prompt` の先頭・全部拒否なら先頭）に決め直す。`readSharedFolders`・`restoreSharedFolders`・`folderAutoKickShared`（拒否の後と読んだ後）・🔓 ボタン（拒否の後と成功後）の経路を通した。
   - `sw.js` の cache を **`trk-v2026.10.27-trk211`** に。`tests/trk211-review.test.mjs`（6件）を追加し **656 pass**。trk208 のサンプルに新しい関数を足し、trk210 の cache 検査は「trk210 以降」に緩めた（版が進むたびに直さないため）。
+
+## §7 の続き 2（trk205〜trk288・📦 1.1.0〜1.1.6。trk357 の棚卸しで `docs/HANDOFF.md` §7 から移した）
+
+> `docs/HANDOFF.md` の §7 は「直近の版」だけを持つ約束です（1900 行未満）。ここは trk357（2026-12-01）で
+> 移した分です。**trk288 以前**の記録が、当時のままの文面で残っています（版番号の順は当時のまま）。
+
+## §9 の続き（1.0.8〜1.1.8 の配布ZIP・上流 trk の決まり。trk357 で `docs/HANDOFF.md` §9 から移した）
+
+> trk はいま `main` が安定版で、配る用の ZIP はありません（`docs/HANDOFF.md` §0.2）。
+> ここは **trk219 までの上流 trk が配っていた ZIP** の決まりごと（版を上げるときに直す場所・配布版だけの文書）です。
+
+> **このリポジトリ（trk）では配布ZIPを作りません。** 配り方は GitHub Pages です（[`PWA.md`](PWA.md) §11・[`ORIGIN.md`](ORIGIN.md)）。以下の §9 は上流 `trk` の 1.1.x のZIPの話で、`npm run release` を使うときだけ関係します。
+
+**決めたこと（2026-10-26／1.0.8〜1.1.8）**：ZIPを開いたときに **`index.html`・`README.txt`・`trk-files/` の3つだけ**が見える形にする（1.0.6 のころの試作 `trk-1.0.6-layout-proto.zip` と同じ見た目。利用者からの指定）。**OS別のZIPは作らない**——Windows・macOS・Linux は同じアプリ本体で動くので、1本で足りる（1.0.7 までの win/linux・mac の2本は廃止）。
+
+```
+trk-1.1.8.zip
+└ trk-1.1.8/
+   ├ index.html   … 入口（meta refresh＋<a>＋location.replace で trk-files/index.html へ）
+   ├ README.txt   … かんたん起動・index.html だけでできること・ローカルサーバーの使い方・注意・権利
+   └ trk-files/   … アプリ本体（リポジトリのルートと同じ中身。README-1.1.8.md・LICENSE・docs/ を含む）
+```
+
+- **配布ZIPに入れないもの**：`.github/`・`tests/`・`tools/*.mjs`・開発用の `docs/HANDOFF.md`／`HANDOFF-ARCHIVE.md`／`MIGRATIONS.md` など（1.0.7 と同じ切り分け。アプリ本体の `docs/guide/`・`SECURITY.md`・`QUALITY-CHECKS.md` などは入る）。
+- **リポジトリの形は変えない**：GitHub Pages も開発も今までどおりルート直下の `index.html`。`trk-files/` に移すと相対URLが全部そのまま解決される（`sw.js` の `scope:"./"`・`manifest.webmanifest`・`assets/vendor` の importmap はすべて相対）。
+- **`file://` で開いたとき**：入口が `location.replace` で `trk-files/index.html` へ進む（Service Worker は `file:` では触らない）。`index.html` をダブルクリックするだけでゲーム・譜面・プレーヤー・書斎・保存が動く。**📂 のフォルダー共有は `file://` でも動く**（`showDirectoryPicker` は安全なコンテキストを要求しない）が、許可の記憶はブラウザー次第。
+- **`http://127.0.0.1:8000/` で開いたとき**：入口がルート直下に残った **1.0.7 以前の worker だけ**を `unregister()` してから進む（`trk-files/sw.js` は残す）。アプリの worker のスコープは `/trk-files/` になる。
+- **保存データは「開き方」ごとに別**（`file://` と `http://127.0.0.1:8000/` は別のオリジン）。これは 1.0.6 試作の README.txt と同じ注意書きを残している。
+- **`00_START_HERE.html` と `01_README_WIN_LINUX.txt`／`01_README_MAC.txt` は廃止**。起動案内は `README.txt` に集約（`--check` がアプリ側に残っていると fail にする。`README-1.1.4.md` などアプリ自身の README は残す）。
+- **`release-manifest.json`**（`trk-files/` の中）に `version`・`archive:"trk-1.1.8.zip"`・`layout:"wrapper"`・`wrapper{launcher:"index.html", readme:"README.txt", app:"trk-files", platforms:["win","linux","mac"]}`・`service_worker_cache`（`sw.js` の `CACHE` を書き写す）・`built_at` を記録。`platform` は持たない。**このファイルは `--version` から作る（手で書かない）**。
+
+**版を上げるときに直す場所（1.1.8 で実施した順）**
+
+1. `release/README.txt` — 1行目の版と、末尾の `README-1.x.y.md` の参照（`tests/release-layout.test.mjs` が「版が書いてあること」「アプリ内READMEの名前」を見る）。
+2. 配布アプリの `README-1.x.y.md` — 前の版から改名し、先頭に「今回」の更新点を足して、前回の見出しを「前回」へ。`README.md` も同じ内容にする。`README-SLIM.md` の版・cache・archive 名・ファイル数も直す。
+3. `sw.js` の `CACHE` — `trk-v<日付>-trk<番号>`（**1.1.8 は trk219 の `trk-v2026.10.29-trk219`**、1.1.7 は trk218 の `trk-v2026.10.29-trk218`、1.1.5 は trk216 の `trk-v2026.10.29-trk216`、1.1.4 は trk214 の `trk-v2026.10.27-trk214`、1.1.3 は trk213 の `trk-v2026.10.27-trk213`。アプリ本体が変わらない版では上げない＝1.1.0 は trk208、1.1.1 は trk210 のまま）。`release-manifest.json` は `--version` から作られる。
+4. 本書 — ヘッダ・§2（版の説明）・§4（新しい版の #）・§5（cache 名）・§6・§7・§9。
+5. **配布版だけの文書** — 下の「配布版だけの文書（毎版そろえる）」を読む。`--check` がリンク切れ（`README-1.x.y.md` の名前違い）を止める。
+
+**配布版だけの文書（毎版そろえる・1.1.4 で全部直した／1.1.5 は「版と README 名」だけ）**
+
+配布ZIPの `trk-files/` には、リポジトリと同じ名前でも**中身が配布向けに書き換えられた文書**がある（GitHub の URL や開発用の `docs/HANDOFF.md` を出さないため）。前の版の `trk-files/` を土台に差分だけを載せ替える作り方なので、ここは**放っておくと古い版のまま残る**（1.1.3 のレビューで指摘。1.1.1 にもあった）。
+
+- `docs/guide/files.md` — 1行目の見出し（`📁 ファイル構成（1.0.4 ポータブルZIP）`）・`README 1.0.4` のリンク・`README-1.0.4.md` の行。**さらに 1.0.7 までの `00_START_HERE.html` / `01_README_*.txt` の行が残っている**（1.0.8 で廃止。ルートの `README.txt` に集約）。
+- `docs/guide/appearance.md`（5行目 `1.0.4ポータブルZIPはslim版で`）・`docs/guide/en.md`（3行目と454行目の `1.0.4`）・`docs/guide/mods.md`（17行目）・`docs/guide/start.md`（11行目）
+- `CONTRIBUTING.md`（26行目の `[README 1.0.4](README-1.0.4.md)`）・`docs/SECURITY.md`（20行目の `1.0.4デスクトップ版`）
+- `README-1.x.y.md` と `README.md`（35行目の `trk-files/README-1.0.8.md`・64行目の `trk-files/README-1.1.1.md`）・`privacy.html`（111行目の `The 1.0.4 portable ZIP`）・`NOTICE.md`（138・140行目の `The 1.0.3 slim desktop ZIP`）
+- **直し方**：版の名前は**書かない**（`README.md` のように、版が変わらない名前へ）。「1.0.4 ポータブルZIP」のような**版入りの言い方もやめて**「このZIP」「配布ZIP」にする。リンクは `[README](../../README.md)` のように**入っているファイル**を指す。
+- **確かめ方**：`node tools/prepare-release.mjs --check=<組み上がったフォルダー>`。`checkDocLinks()` が、実在しない相対リンクと、入っていない `README-x.y.z.md` の名前を列挙する（1.1.3 のZIPでは8件 → **1.1.4 で全部直して0件**）。
+- **1.1.4 で直したもの**：`files.md`（見出し・リンク・`README-1.1.4.md` の行に整理、廃止した `00_START_HERE.html`／`01_README_*.txt` の行を削除）・`appearance.md`（5行目と48行目）・`en.md`（3・34・215・399・454・551行目）・`mods.md`・`start.md`（11行目）・`CONTRIBUTING.md`・`SECURITY.md`・`privacy.html`・`NOTICE.md`（138・140行目）・`README-1.1.4.md`／`README.md`（35・64行目）。**版の名前は書かず**、「このZIP」「このポータブルZIP」と言い、リンクは `README.md`・`../../README.md` のように**入っているファイル**へ向けた。
+
+**作り方**
+
+```sh
+# 1. アプリ本体を用意する（直前の配布ZIPの trk-files/ を土台にする。ほかの差分を混ぜない）
+#    例：/home/user/work/rel114/app114 に 1.1.3 のZIPの trk-files/ を展開し、
+#        変えたファイル（1.1.4 なら2ファイル＝js/video-max.js・sw.js）・README-1.1.4.md・
+#        配布版ガイドの該当行だけを載せ替える
+# 2. かんたん起動の README はリポジトリの release/README.txt（版と README-1.x.y.md の名前を直す）
+# 3. 組み立て＋検査＋ZIP（出力は dist/ で Git 管理外）
+#    --date は前の版の built_at より新しくする（--newer-than で機械的に確かめる）
+npm run release -- --app=/home/user/work/rel114/app114 --version=1.1.4 \
+  --out=/home/user/work/rel114/dist --zip \
+  --date=2026-10-27T22:00:00Z --newer-than=2026-10-27T21:00:00Z
+# 4. 形だけを検査（手で組み上げたときも同じ検査）
+node tools/prepare-release.mjs --check=/home/user/work/rel114/dist/trk-1.1.4
+# 5. 破損・ハッシュ（Drive の SHA256SUMS 用）
+unzip -t /home/user/work/rel114/dist/trk-1.1.4.zip && sha256sum /home/user/work/rel114/dist/trk-1.1.4.zip
+```
+
+- 組み立ては **`js/zip-io.js` の `zipWrite` をそのまま使う**（新しいZIP実装を増やさない）。全エントリ同じ mtime（`--date`）で、並びは名前順＝決定的。
+- **🕒 時刻は前の版より新しくする（必須・trk205）**：`--date` を省くと**組み立てた時刻（分まで）**になる。同じ時刻のZIPを配ると、同じポートの `python -m http.server` が `If-Modified-Since` に **304** を返し、ブラウザーは HTTP キャッシュにある**前の版の `index.html`（入口ではなく旧アプリ）**を使い続ける（`/js/…` が無いので一覧が空の壊れた画面になり、入口の Service Worker 解除も走らない。`file://` と別ポートは影響なし）。1.0.7 と 1.0.8 がどちらも `2026-10-27 12:00` で組まれていたため実際に起きた（2026-10-27 レビュー・必須）。`--newer-than=<前の版の built_at>` を渡すと、それ以前の時刻では組み立てを止める。`release-manifest.json` の **`built_at`** が次の版の基準になる。
+- `.gitignore` に `dist/` を入れてある（ZIPは Git に入れない）。
+- **1.1.8 の実績**：**227エントリ・3,933,293 bytes**・`unzip -t` 破損なし・全エントリ **`2026-10-29 14:00`（UTC）**（1.1.7 の `13:00` より新しい）・`--check` OK・`sha256 8075ce5bc3a15af65273455b5f29ed9be9657283ecf9b61dedda9d80274be9c2`。**コード4ファイル**（`index.html`・`js/audio-keep.js`＝新規・`js/fx.js`・`sw.js`）＋配布版の文書6本（`README-1.1.7.md`→`README-1.1.8.md`・`README.md`・`README-SLIM.md`・`docs/guide/{sound,en}.md`・`README.txt`）。
+- **1.1.7 の実績**：**226エントリ・3,926,426 bytes**・`unzip -t` 破損なし・全エントリ **`2026-10-29 13:00`（UTC）**（1.1.6 の `12:00` より新しい）・`--check` OK・`sha256 482a27adb35eda2f63abca08c2684e583460b441c0ac7a31658d7e35380c184a`。**コード4ファイル**（`css/style.css`・`js/core.js`・`js/library.js`・`sw.js`）＋配布版の文書4本（`README-1.1.6.md`→`README-1.1.7.md`・`README.md`・`README-SLIM.md`・`README.txt`）。
+- **1.1.6 の実績**：**226エントリ・3,922,091 bytes・`unzip -t` 破損なし**・全エントリ **`2026-10-29 12:00`（UTC）**（1.1.5 の `10:00` より新しい）・`--check` OK（`checkDocLinks` 0件）・`sha256 7f856d9f4f9d1a507047fcfd223de966e904a711a1f87c2f66aeed87bc47f5f9`。**コード3ファイル**（`index.html`・`sw.js`・`js/library.js`）＋配布版の文書3本（`README-1.1.5.md`→`README-1.1.6.md`・`README.md`・`README-SLIM.md`）。
+- **1.1.5 の実績**：**226エントリ・3,916,257 bytes・`unzip -t` 破損なし**・全エントリ **`2026-10-29 10:00`（UTC）**（1.1.4 の `2026-10-27 22:00` より新しい）。`sha256 0b12ae8c35062910aa5c66e2c027c7a85670bd5204e5ee9abc6a2fbd4c8f8599`。1.1.4 のZIPの `trk-files/` を土台に、**コード11ファイル**（trk215＋trk216）＋`README-1.1.5.md`（改名）・`README.md`・`README-SLIM.md`・`docs/guide/files.md`。`checkDocLinks()` は **0件**。
+- **1.1.4 の実績**：**226エントリ・3,910,309 bytes・`unzip -t` 破損なし**・全エントリ **`2026-10-27 22:00`（UTC）**（1.1.3 の `21:00` より新しい）。`sha256 b8050bc55fa499472079be2ebea3ea190bdd5d1bd408780c4804506a638501b2`。1.1.3 のZIPの `trk-files/` を土台に、**コード2ファイル**（`js/video-max.js`・`sw.js`）＋ガイド2本の1文＋**配布版の文書9本**＋README を差し替え。`checkDocLinks()` は **0件**。
+- **1.1.3 の実績**：**226エントリ・3,908,257 bytes・`unzip -t` 破損なし**・全エントリ **`2026-10-27 21:00`（UTC）**（1.1.2 の `20:00` より新しい）。`sha256 7f4c04a964d681ad450eaf90749e4fb624e465fd7e84bbbcb2da50037f1df3f5`。1.1.2 のZIPの `trk-files/` を土台に9ファイル＋ガイドの段落＋README を差し替え。
+- **1.1.2 の実績**：**226エントリ・3,899,166 bytes・`unzip -t` 破損なし**・全エントリ **`2026-10-27 20:00`（UTC）**（1.1.1 の `19:00` より新しい）。`sha256 837086d22d73f6fdea0952dc4293d27871aa3acfb33bd0fa79c5e4781906556c`（完全な値は Drive の `SHA256SUMS-1.1.2.txt` を正とする）。素材＝`/home/user/work/rel112/app`（**1.1.1 のZIPの `trk-files/` を土台**に、trk211 の2ファイルと `README-1.1.2.md`・`README.md`・`README-SLIM.md` だけを載せ替え＝ほかの差分は混ぜていない）。
+- **1.1.1 の実績**：**226エントリ・3,898,214 bytes・`unzip -t` 破損なし**・全エントリ **`2026-10-27 19:00`（UTC）**（1.1.0 の `18:00` より新しい）。`sha256 1a6f8a800886aa1da9436c8d046e3ed390a3e0a5018c12d57f17f71a0514ef43`（完全な値は Drive の `SHA256SUMS-1.1.1.txt` を正とする）。素材＝`/home/user/work/rel111/app`（**1.1.0 のZIPの `trk-files/` を土台**に、trk210 の4ファイルと `README-1.1.1.md`・`README.md`・`README-SLIM.md` だけを載せ替え＝ほかの差分は混ぜていない）。
+- **1.1.0 の実績**：**226ファイル・3,895,300 bytes・`unzip -t` 破損なし**・全エントリ **`2026-10-27 18:00`（UTC）**（1.0.9 の `15:00` より新しい）。`sha256 0bf813eec5137ad14cea6dd36f4f807ad84b8d447e96206c4dd8356b12693eec`（完全な値は Drive の `SHA256SUMS-1.1.0.txt` を正とする）。素材＝`/home/user/work/build110/app`（1.0.9 のZIPの `trk-files/` に trk208 の9ファイル＋README＋配布版ガイドの追記）と `release/README.txt`。
+- **Drive（古い版）**：`trk-1.0.8`（`1vSUJ_acZ3QR7ekIVOTG13KvqmHS8DtvD`）／`trk-1.0.9`（`1sOqj7fcMPNlCcSV77YCklSCEkt7jqmaM`）、親は `10fUiT4Q1POdmpoZOF_2ecFCZFXeOeMIu`。**中身を直したら同じ名前で差し替え、SHA256SUMS も取り直す**（1.0.7 の原本は `old-1.0.7-original`、1.0.8 の同時刻版は `old-1.0.8-same-mtime（配らないでください）` へ退避）。
+- **Drive（1.0.9）**：`trk-1.0.9.zip`（`1nE51uWzl6W53nWlTH1U5jEvDnHP9y-eo`・3,878,131 bytes・`sha256 39153c95…83fb6`・`built_at 2026-10-27T15:00:00Z`）と `SHA256SUMS-1.0.9.txt`（`1-Y65YPg1-WMu1EGCRqYxHhCQlUkkfYeZ`）。落とし直してバイト一致・`sha256sum -c` OK・`unzip -t` 破損なしを確認済み。
+- **Drive（1.1.0）**：親 `10fUiT4Q1POdmpoZOF_2ecFCZFXeOeMIu` の下に **`trk-1.1.0` フォルダー**（`1w4gOka3GSKmBJMpbcNWz2ET6CbQAtRK4`）を作り、**`trk-1.1.0.zip`（`1pilYb6W84XlePkmECBERpD4coZIGEV_K`・3,895,300 bytes・`sha256 0bf813eec5137ad14cea6dd36f4f807ad84b8d447e96206c4dd8356b12693eec`・`built_at 2026-10-27T18:00:00Z`）** と **`SHA256SUMS-1.1.0.txt`（`1XB-yCD4TlLEv2Rroa7bqYUMKlaa0cvF5`・80 bytes・新しいハッシュ1行）** を置いた。**落とし直してローカルとバイト一致（ZIP・SHA256SUMS とも）・`sha256sum -c` OK・`unzip -t` 破損なし（226エントリ）**を確認済み。
+- **Drive（1.1.1）**：親 `10fUiT4Q1POdmpoZOF_2ecFCZFXeOeMIu` の下に **`trk-1.1.1` フォルダー**（`17XhNIUAqrQK33Mi-8X6ByeztpNFm-HQO`）を作り、**`trk-1.1.1.zip`（`17pDUAR7xp4pxW6RZTWSV6Up0ZCs6XTD6`・3,898,214 bytes・`sha256 1a6f8a800886aa1da9436c8d046e3ed390a3e0a5018c12d57f17f71a0514ef43`・`built_at 2026-10-27T19:00:00Z`）** と **`SHA256SUMS-1.1.1.txt`（`1U6EbFCrOpTC4x4SVmF9a5iYvweJFH13o`）** を置いた。Drive 側の `sha256Checksum` が手元の値と一致することを確認済み（再ダウンロードはしていない）。**1.1.0 のフォルダーとZIPはそのまま**（同じ名前で差し替えない）。
+- **Drive（1.1.2）**：親 `10fUiT4Q1POdmpoZOF_2ecFCZFXeOeMIu` の下に **`trk-1.1.2` フォルダー**（`1JTdv1S0tMb7dlxV93E-ywgUjmcTLy1-x`）を作り、**`trk-1.1.2.zip`（`1KuN9vGcQq40dU5mTKnm3K0cCc4RD-X6w`・3,899,166 bytes・`sha256 837086d22d73f6fdea0952dc4293d27871aa3acfb33bd0fa79c5e4781906556c`・`built_at 2026-10-27T20:00:00Z`）** と **`SHA256SUMS-1.1.2.txt`（`14TmPwEblMf4QUkm5VWrWm0Vz5nfFZKz_`）** を置いた。Drive 側の `sha256Checksum` が手元の値と一致することを確認済み。**1.1.0・1.1.1 のフォルダーとZIPはそのまま**。- **Drive（1.1.2）**：親 `10fUiT4Q1POdmpoZOF_2ecFCZFXeOeMIu` の下に **`trk-1.1.2` フォルダー**（`1JTdv1S0tMb7dlxV93E-ywgUjmcTLy1-x`）を作り、**`trk-1.1.2.zip`（`1KuN9vGcQq40dU5mTKnm3K0cCc4RD-X6w`・3,899,166 bytes・`sha256 837086d22d73f6fdea0952dc4293d27871aa3acfb33bd0fa79c5e4781906556c`・`built_at 2026-10-27T20:00:00Z`）** と **`SHA256SUMS-1.1.2.txt`（`14TmPwEblMf4QUkm5VWrWm0Vz5nfFZKz_`）** を置いた。Drive 側の `sha256Checksum` が手元の値と一致することを確認済み。**1.1.0・1.1.1 のフォルダーとZIPはそのまま**。
+- **Drive（1.1.3）**：親 `10fUiT4Q1POdmpoZOF_2ecFCZFXeOeMIu` の下に **`trk-1.1.3` フォルダー**（`1RDDIa7yJcwGx_rbslCqUF33MgE_mdi1K`）を作り、**`trk-1.1.3.zip`（`1Bi9FPArUNopM_UDKDVqPDTr0D-mbGN4Q`・3,908,257 bytes・`sha256 7f4c04a964d681ad450eaf90749e4fb624e465fd7e84bbbcb2da50037f1df3f5`・`built_at 2026-10-27T21:00:00Z`）** と **`SHA256SUMS-1.1.3.txt`（`1GN1LHx1I1orY2YIJDvCqgOM2ADqU1DMr`）** を置いた。Drive 側の `sha256Checksum` が手元の値と一致することを確認済み。**1.1.0〜1.1.2 のフォルダーとZIPはそのまま**。- **Drive（1.1.3）**：親 `10fUiT4Q1POdmpoZOF_2ecFCZFXeOeMIu` の下に **`trk-1.1.3` フォルダー**（`1RDDIa7yJcwGx_rbslCqUF33MgE_mdi1K`）を作り、**`trk-1.1.3.zip`（`1Bi9FPArUNopM_UDKDVqPDTr0D-mbGN4Q`・3,908,257 bytes・`sha256 7f4c04a964d681ad450eaf90749e4fb624e465fd7e84bbbcb2da50037f1df3f5`・`built_at 2026-10-27T21:00:00Z`）** と **`SHA256SUMS-1.1.3.txt`（`1GN1LHx1I1orY2YIJDvCqgOM2ADqU1DMr`）** を置いた。Drive 側の `sha256Checksum` が手元の値と一致することを確認済み。**1.1.0〜1.1.2 のフォルダーとZIPはそのまま**。
+- **Drive（1.1.8）**：親 `10fUiT4Q1POdmpoZOF_2ecFCZFXeOeMIu` の下に **`trk-1.1.8` フォルダー**（`1z8rwhgcVJerFRYBCmKEjt49IEsC1AGM2`）を作り、**`trk-1.1.8.zip`**（`1oUv_0uArl9DXmDsOBNZv1jhIcgCefwye`・3,933,293 bytes）・`SHA256SUMS-1.1.8.txt`（`1lfl06hPxPSNeR2mpXRF3egKF538op2fr`）・`trk-1.1.8-code.diff`（`15qqpJAdTA52saDI02vkuCsH9RUYNvInI`）・`trk-1.1.8-docs.diff`（`1wmo_k5wBXomKst620fwreQ3psmPYJ_ss`）・`README-1.1.8-drive.txt`（`1qkhAjrWgUBWM0nsYIsmiuB3o7pyDUWSG`）を置いた（diff も `content_mime_type` は `text/plain`）。**落とし直して `cmp` バイト一致**（sha256 `8075ce5b…be9c2`）。**1.1.0〜1.1.7 のフォルダーはそのまま**。
+- **Drive（1.1.7）**：親 `10fUiT4Q1POdmpoZOF_2ecFCZFXeOeMIu` の下に **`trk-1.1.7` フォルダー**（`1dRkTvLFzV_q3eqaFY5UD6bbze8IkErjW`）を作り、**`trk-1.1.7.zip`**（`17qaO2nzy7MsAJDckrcnQxz14V4R2Rp-Z`・3,926,426 bytes）・`SHA256SUMS-1.1.7.txt`（`1Uw7k85QcGw9Qei39r218E2QIEQrFvM3o`）・`trk-1.1.7-code.diff`（`1NoBPHCswTgiPXKbtfg-R-rvdNulfiZAi`）・`trk-1.1.7-docs.diff`（`1CLb45OO0332kFgLvaTyIWRG6LLm8jcD1`）・`README-1.1.7-drive.txt`（`1rLfRDFNBNrshalgwPSbp3iw2VRsMADNy`）を置いた（diff も `content_mime_type` は `text/plain`）。**落とし直して `cmp` バイト一致**（sha256 `482a27ad…c184a`）。**1.1.0〜1.1.6 のフォルダーはそのまま**。
+- **Drive（1.1.6）**：親 `10fUiT4Q1POdmpoZOF_2ecFCZFXeOeMIu` の下に **`trk-1.1.6` フォルダー**（`1S01wbrKXkGBqGPgQ7wx9PvQaHXugAada`）を作り、**`trk-1.1.6.zip`**（`1zNF57JiNddl1m0XCXEk-Di84iBJ-7msx`・3,922,091 bytes）・`SHA256SUMS-1.1.6.txt`（`1UprImq17P-BlSaRnAmWDtzasiXpK-BWI`）・`trk217-playlist-picker-code.diff`（`1_pu8OZik4YeIkY51ySx0thU7J5DERoMW`）・`trk-1.1.5-to-1.1.6-docs.diff`（`1pzNPPhEs3ID-Pge25LOWagBa9hqGmxDG`）・`README-1.1.6-drive.txt`（`13B89sRGYx9WGDxl5lq0KoQZ_h6ydnXXM`）を置いた（`content_mime_type` は diff も `text/plain` で上げる）。**1.1.0〜1.1.5 のフォルダーはそのまま**。
+- **Drive（1.1.5）**：親 `10fUiT4Q1POdmpoZOF_2ecFCZFXeOeMIu` の下に **`trk-1.1.5` フォルダー**（`1j9mIFWIW5m7ZQSwXiy2OaqviT7JiXghw`）を作り、**`trk-1.1.5.zip`（`1TQMGHBdI0xMX2m9S1DfBLtYZX07EAiIG`・3,916,257 bytes・`sha256 0b12ae8c35062910aa5c66e2c027c7a85670bd5204e5ee9abc6a2fbd4c8f8599`・`built_at 2026-10-29T10:00:00Z`）**・**`SHA256SUMS-1.1.5.txt`（`1606Js3p3VzMsIp_WyeL3DAoBdHIFnnFd`）**・**`trk216-chartgen-default.diff`（`1iFMhE9l4oVWLfPV_u2yGQp40sekNVAVC`）**・**`trk-1.1.4-to-1.1.5-code.diff`（`19VcEV5YfCwDf2m_b4xF57aSCa0TfsIi0`）**・**`README-1.1.5-drive.txt`（`1I-9m7tKHZk-PXVl_P_K88Dlx06K32ZlRy`）** を置いた。落とし直してバイト一致・`sha256sum -c` OK。**diff を同梱した理由**：`trk-apk`（`TonbokiriRaikiriMuramasa-Taikoubou/trk-apk`）が 1.0.4 をベースに並行開発中で、今回の変更を手で当てるため（利用者の指定）。
+- **Drive（1.1.4）**：親 `10fUiT4Q1POdmpoZOF_2ecFCZFXeOeMIu` の下に **`trk-1.1.4` フォルダー**（`1GEciYn0igWmXUgXYJxnfO6lSaifIHQxe`）を作り、**`trk-1.1.4.zip`（`1Y46GP06hFj7go2NYxO895Z6kHoTX6IN7`・3,910,309 bytes・`sha256 b8050bc55fa499472079be2ebea3ea190bdd5d1bd408780c4804506a638501b2`・`built_at 2026-10-27T22:00:00Z`）** と **`SHA256SUMS-1.1.4.txt`（`1NfDZTvB4-d1wZ058UOgzgLsMGHSagId-`）** を置いた。Drive 側の `sha256Checksum` が手元の値と一致することを確認済み。**1.1.0〜1.1.3 のフォルダーとZIPはそのまま**。
