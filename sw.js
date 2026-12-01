@@ -101,7 +101,7 @@
    居ない差し戻し ID まで書いていた）と M3（フェードの途中で巻き戻すと音量が下がったまま）を直し、
    推奨の 1 行（iOS ではフェードが効かない・更新直後に崩れたら開き直す）を足しました。
    tools/import-skin-catalog.mjs・js/media-player-mode.js・js/i18n.js が変わったので、名前を上げます。 */
-const CACHE = "trk-v2026.12.01-trk358";
+const CACHE = "trk-v2026.12.01-trk359";
 const CACHE_PREFIX = "trk-";
 /* 🧭 trk252（2026-11-02）：CacheStorage に**実在させる名前**には `trkPWA-` を先頭に付けるようにしました。
    同じオリジンに別の trk!（上流 `/trk/` など）が在ると、相手が「`trk-` 始まりは全部消す」旧式の掃除を
@@ -133,6 +133,10 @@ const VENDOR_CACHE = `${CACHE_KEY_PREFIX}${VENDOR_CACHE_BASE}@${SCOPE_TAG}`;
    🗂 trk256（S2）：アプリからリンクしている書類（注意書き・追加機能の説明）も入れる。
    これを入れないと、**初回オフラインでリンクを押したときアプリが再表示**され、書類が読めません。
    3 つで 36 KB ほどです（残りの docs は容量が大きいので入れません）。 */
+/* 🪶 trk359：起動の列から外した JS（index.html の `<script src>` には無い）。
+   index.html から一覧を作る以上、ここに書かないと**オフラインで開けない**ので明示的に先読みする。
+   js/lazy-script.js が開いたときに読む（ネットが無くても、この 2 本はキャッシュから出る）。 */
+const PRECACHE_LAZY = ["js/cli.js", "js/synth-mode.js"];
 const PRECACHE_EXTRA = ["verified.json", "assets/mmd/lat-miku/preset.json",
   "credits.html", "privacy.html", "docs/ADDONS.md", "data/re-modern-registry.json",
   /* 🔤 trk315：題字の書体のライセンス全文（導入欄から開く）。オフラインでも読めるように先読みする */
@@ -283,6 +287,7 @@ async function precacheShell() {
   for (const m of html.matchAll(/<script\b[^>]*\bsrc=["']([^"'#?]+)["']/gi)) urls.add(m[1]);
   for (const m of html.matchAll(/<link\b[^>]*\bhref=["']([^"'#?]+)["']/gi)) urls.add(m[1]);
   for (const rel of PRECACHE_EXTRA) urls.add(rel);
+  for (const rel of PRECACHE_LAZY) urls.add(rel);
   await Promise.all([...urls].map(async ref => {
     let url;
     try { url = new URL(ref, indexUrl); } catch { return; }

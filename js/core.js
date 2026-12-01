@@ -3039,6 +3039,14 @@ async function runPrefsImport(file, setSt) {
     /* 🔤 trk326（R-REM-3）：書斎・基地のオプトイン（真偽だけを読む） */
     /* 📚 trk326（R-SKIN-1）：旧配色を使うスキン（知っている ID だけ・最大 300） */
     /* 📚 trk326（R-WIZ-1）：Advance Wizard 設定（禁止文字を含む語は捨てる。道具は js/cli.js と同じ判断） */
+    /* 🪶 trk359：cli.js は起動時に読まない（js/cli-open.js が開いたときに読む）。
+       ここで Trk.cli が無いのは「cli.js がまだ」ではなく「読み込みの手順の途中」なので、
+       ここで読み終えてから手当てする（readSpells・importAdvancePrefs は cli.js の中にある）。 */
+    if (hasImported("cliAdvance") && data.cliAdvance && typeof data.cliAdvance === "object"
+        && !(window.Trk && window.Trk.cli) && window.LazyScript && typeof window.LazyScript.load === "function") {
+      try { await window.LazyScript.load("js/cli.js"); }
+      catch (_) { /* 読めなければ、いつもどおりこの項目だけ捨てる（reject 側が記録する） */ }
+    }
     attempt("cliAdvance", () => {
       if (!hasImported("cliAdvance") || !data.cliAdvance || typeof data.cliAdvance !== "object") return false;
       const CLI = window.Trk && window.Trk.cli;

@@ -61,10 +61,12 @@ describe("trk288：起動時に落ちない（ROAD の定数は truck.js から�
 });
 
 describe("trk288：ターミナルの本文を 2 つに分けた（R8）", () => {
-  test("cli-pure.js を cli.js より先に読む（index.html の順）", () => {
+  test("cli-pure.js は入口（cli-open.js）より先、cli.js は開いたときに読む（🪶 trk359）", () => {
     const iPure = html.indexOf('src="js/cli-pure.js"');
-    const iCli = html.indexOf('src="js/cli.js"');
-    assert.ok(iPure > 0 && iCli > iPure, "cli-pure.js が先");
+    const iOpen = html.indexOf('src="js/cli-open.js"');
+    assert.ok(iPure > 0 && iOpen > iPure, "cli-pure.js が先（純粋な計算は起動時に要る）");
+    assert.ok(!html.includes('src="js/cli.js"'), "cli.js は index.html に書かない");
+    assert.ok(read("js/cli-open.js").includes('const src = "js/cli.js"'), "入口が cli.js を読む");
   });
   test("cli.js は純粋な名前を window.Trk.cliPure から取り出す", () => {
     assert.match(cli, /const \{ [^}]*\bexecute\b[^}]* \} = window\.Trk\.cliPure;/);

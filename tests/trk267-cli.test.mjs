@@ -331,7 +331,9 @@ describe("trk267：文言（4言語）と配線", () => {
     const html = read("index.html");
     assert.ok(html.includes('id="cliOpenBtn"'));
     assert.ok(html.includes('id="cliPlaySel"') && html.includes('id="cliSkinSel"'));
-    assert.ok(html.indexOf("js/media-player-mode.js") < html.indexOf("js/cli.js"), "cli.js はメディアプレーヤーの後ろ");
+    /* 🪶 trk359：cli.js は起動の列から外した。入口（cli-open.js）がメディアプレーヤーより後ろに居る */
+    assert.ok(!html.includes('src="js/cli.js"'), "cli.js は index.html に書かない（開いたときに読む）");
+    assert.ok(html.indexOf("js/media-player-mode.js") < html.indexOf("js/cli-open.js"), "入口はメディアプレーヤーの後ろ");
     const core = read("js/core.js");
     assert.ok(core.includes('{ study:false, media:false, synth:false, cli:false }'));
     assert.ok(core.includes('cliPlay: pick(prefs.cliPlay, ["media", "preview"], "media")'));

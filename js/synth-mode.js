@@ -2,6 +2,8 @@
 /* ========================================================================== 
    trk! synth-mode.js — 🎹 play-along synthesizer
    Open by long-pressing the FX dock's speaker/power button. Uses Web Audio
+   🪶 trk359：このファイルは **起動時に読まない**（js/lazy-script.js が ⏻ 長押しで読む）。
+     長押しの判定は js/fx-dock.js が持ち、読み終えたら Trk.synth.openOnce() で開く。
    oscillators (plus optional local one-shot samples); no audio is uploaded.
    ========================================================================== */
 "use strict";
@@ -385,7 +387,11 @@ function normalizePatch(raw, id) {
 }
 
 /* ============ 初期化・画面 ============ */
-addEventListener("DOMContentLoaded", () => {
+/* 🪶 trk359：このファイルは起動の列から外した（js/lazy-script.js が、⏻ を押した瞬間に読む）。
+   ・初期化は `DOMContentLoaded` のときではなく、**読み終わったらすぐ**（読み込みの時点で DOM は揃っている）
+   ・⏻ を押している途中で読み終わることもあるので、`openOnce()` で**長押しの判定を待たずに開く** */
+let requestOpen = null;   /* 読み終わる前に長押しされたら、ここに入れておく */
+function bootSynth() {
   const power = document.querySelector("#fxDock .dockPow");
   if (!power || !window.TrkFX) return;
 
@@ -1363,7 +1369,15 @@ addEventListener("DOMContentLoaded", () => {
   power.addEventListener("contextmenu", e => e.preventDefault());
 
   /* 🧪 trk261：テストと、端末の無い環境での配線確認のために、純粋な計算と MIDI の受け口を公開する */
+  /* 読み終わる前に長押しされていたら、ここで開く（読み込み中に押された 1 回を落とさない） */
+  if (requestOpen) { requestOpen = null; openSynth(); }
+
   window.Trk.synth = Object.assign(window.Trk.synth || {}, {
+    /* 🪶 trk359：lazy-script.js から呼ぶ入口。**判定を待たずに今すぐ開く** */
+    openOnce: () => {
+      if (core.settings.synthModeDisabled) return;
+      openSynth();
+    },
     KEY_RANGES, KEY_RANGE_IDS, KEY_FIT_IDS, KEYMAP_BASE,
     keyRangeFor, whiteKeyCount, pianoLayoutFor, parseMidiMessage, bendOffsetFromValue,
     keyMapFromLegacy, sanitizeKeyMap, keyMapMidiFor, isMappableKeyCode,
@@ -1385,6 +1399,9 @@ addEventListener("DOMContentLoaded", () => {
   choosePreset(PRESET_BY_ID[restoreId] || customById(restoreId) ? restoreId : "sine", true);
   renderVoiceControls(); renderSources(); renderPiano(); updateTrackControls(); updatePowerHint();
   if (window._trkSyncSynthModeSettings) window._trkSyncSynthModeSettings();
-});
+}
+/* 🪶 trk359：このファイルは index.html の列から外れている（読み終わった時点で DOM は揃っている） */
+if (document.readyState === "loading") addEventListener("DOMContentLoaded", bootSynth, { once: true });
+else bootSynth();
 })();
 /* ✅ synth-mode.js 完了 */

@@ -856,6 +856,34 @@ addEventListener("DOMContentLoaded", () => {
     lcdFlash(tr(core.settings.fxAntenna ? "dockAntOn" : "dockAntOff"));
     render();
   }
+  /* 🎹 trk261／🪶 trk359：⏻ は「短押し＝ミュート」「長押し＝🎹 シンセ」。
+     synth-mode.js は起動時に読まない（204 KB のうちの 99 KB）ので、**長押しの判定はここ**が持ち、
+     長押しが成立した瞬間に js/lazy-script.js で読み、読み終えたら `openOnce()` で開く
+     （読み込みの待ち時間で「押したのに何も起きない」を作らない）。 */
+  {
+    let holdTimer = 0, longPressed = false;
+    pow.addEventListener("pointerdown", e => {
+      if (e.button !== undefined && e.button !== 0) return;
+      clearTimeout(holdTimer); longPressed = false;
+      if (core.settings.synthModeDisabled) return;
+      const holdMs = core.settings.synthModeFastStart ? 200 : 650;
+      holdTimer = setTimeout(() => {
+        if (core.settings.synthModeDisabled || (window.TrkSafeMode && window.TrkSafeMode())) return;
+        longPressed = true;
+        if (!(window.LazyScript && window.LazyScript.load)) return;   /* 古い読み込み方では何もしない */
+        window.LazyScript.load("js/synth-mode.js")
+          .then(() => window.Trk.synth && window.Trk.synth.openOnce && window.Trk.synth.openOnce())
+          .catch(() => {});
+      }, holdMs);
+    }, true);
+    for (const type of ["pointerup", "pointerleave", "pointercancel"]) pow.addEventListener(type, () => clearTimeout(holdTimer), true);
+    window.addEventListener("pointerup", () => { clearTimeout(holdTimer); setTimeout(() => { longPressed = false; }, 0); }, true);
+    window.addEventListener("pointercancel", () => { clearTimeout(holdTimer); longPressed = false; }, true);
+    pow.addEventListener("contextmenu", e => e.preventDefault());   /* 長押しでメニューを出さない（指の端末） */
+    pow.addEventListener("click", e => {
+      if (longPressed) { e.preventDefault(); e.stopImmediatePropagation(); longPressed = false; }
+    }, true);
+  }
   pow.addEventListener("click", () => { core.video.muted = !core.video.muted; render(); });
   core.video.addEventListener("volumechange", () => render());
   ant.addEventListener("click", () => toggleAntenna());
