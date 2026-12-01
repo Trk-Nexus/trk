@@ -2097,6 +2097,13 @@ dialog.plDialog .plCard{max-height:min(86dvh,720px);overflow:auto}
   border:1px solid var(--ui-border);cursor:pointer;flex:none}
 .libFav.on{background:var(--ui-accent);color:var(--ui-on-accent);border-color:transparent}
 .libMenu{padding:4px 9px;font-size:.9375rem}
+/* 🗣 trk349：並べ替えの「上へ／下へ」。指で押せる大きさ（44px）を守り、
+   押せない端（一番上・一番下）は薄く出す＝「押しても何も起きない」より分かりやすい */
+.libMove{padding:4px 8px;font-size:1rem;line-height:1;border-radius:12px;flex:none;
+  background:var(--ui-field);color:var(--ui-text);border:1px solid var(--ui-border);cursor:pointer;
+  min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.libMove:hover:not(:disabled){background:var(--ui-button-hover)}
+.libMove:disabled{opacity:.38;cursor:default}
 
 /* 🔎 MMDの動作チェックの結果（折り返して読めるように） */
 #mmdPanel #mmdCheckOut{text-align:left;white-space:pre-wrap;word-break:break-word;font-size:.75rem;line-height:1.5;
