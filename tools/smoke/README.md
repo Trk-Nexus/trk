@@ -317,3 +317,25 @@ cd /tmp/browser && LD_LIBRARY_PATH=/tmp/al2023x/lib timeout 240 node menu.mjs
 見ること：開いた直後**透明から**始まる（0 < opacity < 1 の途中がある＝`@starting-style` が効いている）→ 出切ると opacity 1・変形なし → 品書きを押すと `isClosing` が付き**すぐには消えない** → 少し待つと消え、**焦点が body に落ちない** → `prefers-reduced-motion: reduce` では途中の濃さを作らない → エラー 0。期待は **6 OK / 0 NG**。スクリーンショットは `/home/user/smoke-menu-transition.png`。
 
 ⚠ 品書きを選ぶと**一覧そのものが作り直され**、押した ⋯ボタンは消えます（実測）。`js/favs.js` は「同じ読み上げ名の ⋯ボタン → 一覧の中の押せるもの」の順で焦点を探し直し、**body に落とさない**ようにしています。
+
+## 26. 配布物（全部入り／軽量）が、そのまま配って動くか（trk351）
+
+`tools/smoke/dist-smoke.mjs`。**ソースではなく、ZIP を展開した先**を配信して開きます（trk350 までの変更が本当に ZIP に入っているか）。
+
+```sh
+cd /home/user/trk
+node tools/pack-standalone.mjs --variant=full --name=trk-standalone-full-2026-12-01g --date=2026-12-01T12:00:00Z
+node tools/pack-standalone.mjs --variant=slim --name=trk-standalone-slim-2026-12-01g --date=2026-12-01T12:00:00Z
+cd dist && sha256sum trk-standalone-*-2026-12-01g.zip > SHA256SUMS-2026-12-01g.txt
+rm -rf /tmp/g && mkdir -p /tmp/g && for v in full slim; do unzip -q trk-standalone-$v-2026-12-01g.zip -d /tmp/g/$v; done
+# 別のプロセスで: python3 -m http.server 8781 --bind 0.0.0.0 --directory /tmp/g
+cp /home/user/trk/tools/smoke/dist-smoke.mjs /tmp/browser/dist.mjs
+cd /tmp/browser && LD_LIBRARY_PATH=/tmp/al2023x/lib SMOKE_BASE=http://127.0.0.1:8781 BUILD=trk350 VARIANT_DATE=2026-12-01g timeout 300 node dist.mjs
+```
+
+見ること（各 7 つ・2 版で **14 OK / 0 NG**）：起動して `trk-build` が期待どおり → ⭐ のメニューが開き、**外側を押すと遷移を待たずに消える**（trk350 が ZIP に入っている）→ プレイリスト以外では ↑／↓ を出さない（trk349）→ ことばを変えるとその場で切り替わる（⭐ の読み上げ名が ja→en で変わる）→ **MMD の欄が版どおり**（全部入り＝同梱モデルのボタン 1 つ／軽量＝入手先のリンク 1 つ・ボタンは出さない）→ ページのエラー 0 → 失敗した取得 0。
+
+⚠ つまずいた所（どちらも**見張り側の誤り**で、アプリは正しかった）：
+- `window.THREE` では版を見分けられません（3D を使うまで遅延で読むので**どちらも false**）。MMD の欄（`#mmdPresetRow`）の中身で見ます。
+- `.favDots` は DOM に 10 個ほど居ますが、**画面に出ているのは曲の行の 1 つだけ**。出ていない物を `page.click()` すると `Node is not clickable` で落ちるので、`evaluate` の中で `click()` します。
+- 古い Chromium のプロセスが残っていると 2 コアのこの環境では**別のスモークが固まります**。`pkill -9 -f 'tmp/chromiu[m]'` で掃除してから流してください。

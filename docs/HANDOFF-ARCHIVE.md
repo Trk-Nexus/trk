@@ -663,3 +663,283 @@
   - **書斎の同名フォルダー**：`studySharedFolderNameFor(handle)` が `isSameEntry` で見分け、別のフォルダーは `Manga (2)`。同じフォルダーの選び直しは同じ本・しおりのまま。
   - **後始末**：`STUDY_UTIL.sharedFoldersInUse(books)`＋`studySharedFoldersPrune()`（本を消したとき、リンク本が無いフォルダーの記録を外す）。
   - `sw.js` の cache を **`trk-v2026.10.27-trk210`** に。`tests/trk210-review.test.mjs`（6件）を追加し **650 pass / 0 fail**。⚠ 実機の許可ダイアログは未確認（§4 #43）。**trk210 はまだ配布ZIPに入っていない**（1.1.0 のZIPは trk208 のまま）。
+
+## §7 の続き（trk211〜trk246・📦 1.1.2〜1.1.8。trk351 の棚卸しで `docs/HANDOFF.md` §7 から移した）
+
+**移した理由**：HANDOFF 本体が 600KB・2000行を超え、いま効いている記録に届くまでが遠くなっていたため。
+見出しの形（`- **<絵文字> trkN：…**`）はそのままなので、読み方・さがし方は変わりません。
+**trk255 以降は本体（`docs/HANDOFF.md` §7）**に残しています（`release/README-standalone.txt` の一覧がその見出しから作られるため）。
+古い記録の数字（テスト件数・ブラウザ確認）は**当時のまま**で、いまの値ではありません。
+
+- **🔤 trk246：書体の組み合わせ14組（段階②）（2026-11-01）**：trk-Avatar-Library の 返事12・設計メモを受けた受け口。設計＝[`TYPOGRAPHY-TRK246-2026-11-01.md`](TYPOGRAPHY-TRK246-2026-11-01.md)。
+  - **目録の写し**：`js/typography.js` に14組（`display`／`heading`／`body`／`caption`／`numeral`／`accent`＋`scale`・`tracking`・`leading`）を同梱。**woff2 は同梱しない**（26.5 MB ある。実物は `.stpack` を持ち込む人だけが持つ）ので、無い端末は `var(--font)` へ自然に落ちる。外部取得はしない（オフライン優先）。
+  - **保存**：`settings.typography`（`core.settings` の中。書式は相手の §6 の案のまま `format`/`version`/`pairing`/`preset`/`base`/`scale`/`slots`）。**localStorage のキーは増やさない**ので `docs/MIGRATIONS.md` の行は不要。知らない組名・壊れた値は `sanitize()` が `null`（＝使わない）にし、**未知の項目はコピーしない**（先の版が足した項目をこの版が読んでも消えるだけ）。
+  - **当たり方**：CSS 変数2本（`--trk-typo-display`・`--trk-typo-body`）に集約し、`body.trk-typo-on` のときだけ `.brand h1`・`details.panel>summary`・`.panel h3`／`.hint`・`.brand p` に当たる。**何も選んでいない端末は規則が当たらない**（＝1ピクセルも変わらない）。`applySkin()` の `--font` を置いた後に `apply()` するので、スキンを切り替えて生き続ける。
+  - **見送り**：`ctx.font`（canvas 内20か所）＝実機で1か所ずつ確認したいので触らない／size・tracking・leading のスライダー（相手の `gallery/pairings.html` 試作を実機で見比べてから）／`pack.json` の `skin.typography`（書面合意待ち）／14組の名前の翻訳（目録の日本語をそのまま出す）。
+  - `tests/trk246-typography.test.mjs`（**16件**）。`npm run check` **1243 pass / 0 fail**、`check-repo` 0/0、`check:a11y` 8項目 0/0、`check-security` 64/0。`sw.js` の cache は **`trk-v2026.11.01-trk246@<スコープ>`**。**実機は未確認**（パック未導入端末でのフォールバック・スキン切替後の見え方）。
+
+- **🪟 trk245：密度を「窓の広さで自動」に・曲リストの高さを画面に合わせる（2026-11-01）**：trk244 の続き（利用者の指示 2 点）。設計＝[`DENSITY-WINDOW-TRK245-2026-11-01.md`](DENSITY-WINDOW-TRK245-2026-11-01.md)。
+  - **自動**：`uiDensity` に `auto` を追加して**既定にした**。面積（`幅×高さ/100万px²`）が 2.6 以上でゆったり／1.0 以上でふつう／0.45 以上でぎゅっと／未満でぎっしり。**幅が 900px 未満なら1段詰める**（縦長でも高さでは判断しない）。1920×1080・1440×900・1366×768 は ふつう＝**従来の見た目を変えない**。優先順位は ①75%・50% の「縮小＝詰める」→ ②`auto` なら窓 → ③選んだ段。
+  - **高さ**：`#libList` は 640px 固定だったが、**`#fxDock` のうしろに有った `#libList{height:320px}` が後から効いていた**（＝拡大率で縮んでもリストが伸びない）。これを消して `height:var(--trk-lib-h,640px)` にし、`fitStage()` が「設計高さ − 440px」を **320〜900px** に収めて `--trk-lib-h` を置くようにした（等倍 640px／125% 424px／75%・50% 900px）。
+  - **リサイズ**：`fitStage()` が密度のクラスも見直す（**保存しない・棚を作り直さない・`emit` も出さない**）。設定欄には「窓が 1440×900 なので、いまは「ふつう」にしています」を `role="status"` に出す。
+  - `tests/trk245-density-window.test.mjs`（**13件**）。`tests/trk244-density.test.mjs` の既定（`normal`→`auto`）と高さの期待値を同じ commit で更新。`npm run check` は **1227 pass / 0 fail**、`check-repo` 0/0、`check:a11y` 8項目 0/0、`check-security` 64/0。`sw.js` の cache は **`trk-v2026.11.01-trk245@<スコープ>`**。**実機は未確認**（しきい値は計算で決めた値）。
+  - **見送り**：縦長デスクトップで上下に余る余白（`#stage` の設計高さ自体を変える話＝盤面に触る）／しきい値の実測。
+
+- **🧱 trk244：表示の密度（2026-11-01）**：利用者さんの相談「**PC版では縮小化しても表示部分を減らして、全体の大きさを維持する**（Clementine 等の基本思想を設定として）」。trk222 の拡大率は 75%・50% で**文字まで小さく**なるので、縮小の目的（1画面に多く出す）に対して読みやすさを損ねていました。設計＝[`DENSITY-TRK244-2026-11-01.md`](DENSITY-TRK244-2026-11-01.md)。
+  - **足したもの**：密度の4段（`roomy`／`normal`／`compact`／`dense`）と、**縮小を「詰める」に使う**設定 `uiScaleCompact`（既定オン）。オンだと 75%・50% はステージを拡大縮小せず（`--trk-ui-zoom:1`）、密度だけ `compact`・`dense` にする＝**文字と全体の大きさは 100% のまま、見える行数だけ増える**。125% は従来どおり「文字を大きく」（密度は据え置き）。密度は拡大率と独立にも選べる（100% で `dense` など）。
+  - **作り方の約束**：JS は `body` へ `trk-density-<段>` を1つ出すだけ。余白・行間・棚の列数・曲リストのジャケの大きさは `css/style.css` の `--trk-dens-*` が決める（`normal` の値は trk243 までと同じ＝**既定の見た目を変えない**）。**`font-size` はどこでも変えない**（テストで縛る）。棚は作り直さない（スクロール位置とフォーカスを飛ばすため）。スマホ型は `.trk-mobile .libRow{min-height:52px}` の床を残し、詰めすぎない下限を当てる。
+  - **保存**：`uiDensity`（既定 `normal`）と `uiScaleCompact`（既定オン）の2つ。どちらも `core.settings` の中なので **localStorage のキーは増やさない**。`?reset=all` で既定へ戻る。旧版からの移行は不要（`docs/MIGRATIONS.md` に行を足さない）。
+  - **純粋関数**：`densityFromScale`・`uiScaleShrinks`・`uiDensityAuto`・`uiDensityValue`。`tests/trk244-density.test.mjs`（**20件**）。既存の `tests/trk223-*`（`.songCol` の gap が `calc(14px * var(--trk-dens-gap,1))` に）・`tests/trk226-*`（`DEFAULT_ON` に `uiScaleCompact` 追加）の期待値を同じ commit で更新。`npm run check` は **1214 pass / 0 fail**、`check-repo` 0/0、`check:a11y` 8項目 0/0。`sw.js` の cache は **`trk-v2026.11.01-trk244@<スコープ>`**。**実機は未確認**（設計書 §6）。
+  - **決めなかったこと**：密度の自動切替（窓の大きさで変える）／再生バー・ゲーム画面への密度の適用／`emit("density")` を使う担当（まだ無い）／設定欄からの「窓の大きさに合わせて自動」の導線。
+
+- **🔍 trk243：設定のさがす（2026-11-01）**：⚙ 設定のパネルが **19 枚**（`index.html` の `details.panel` を数えた数）になり、**目当ての項目を目で探すしかない**状態でした。設計＝[`SETTINGS-FIND-TRK243-2026-11-01.md`](SETTINGS-FIND-TRK243-2026-11-01.md)。
+  - **足したもの**：`js/settings-find.js`。⚙ の上に **「🔍 設定をさがす」**。①**いま画面に出ている言葉**（`textContent`）で絞る＝辞書のキーを別に持たないので、**文言を足しても検索が置いていかれない**（4 言語のどれでも当たる） ②空白（全角も）で区切った語は **AND** ③当たったパネルは**開いて**出す ④当たらなければ**その場だけ隠す**（空にすると**元の開閉**へ） ⑤`✕`・`Esc`・設定を開いたときに元へ ⑥件数と「見つかりませんでした」。
+  - **安全側**：**もともと隠れているものは検索でも出さない**（🍎 iPhone・開発用・条件付きのパネル）＝見えないものを「見つかりました」と言わない。**新しい保存キーは作らない**（検索語も残さない）。
+  - **純粋関数**：`setFindTerms`・`setFindHit`・`setFindPlan`。`tests/trk243-settings-find.test.mjs`（**22件**）。`npm run check` は **1194 pass / 0 fail**、`check-repo` 0/0。`sw.js` の cache は **`trk-v2026.11.01-trk243@<スコープ>`**。**実機は未確認**（設計書 §6）。
+  - **決めなかったこと**：設定の外からの導線／検索語の保存／絞ったときの並べ替え。
+
+- **🔄 trk242：新しい版の知らせ（2026-11-01）**：`sw.js` は登録していたが、**新しい版が入ったことを画面で知らせる仕組みが無かった**（`grep updatefound` 0 件）。しかも `sw.js` は install で `skipWaiting()` するので、新しい版はもう動いているのに画面は前の版のまま＝開き直すまで気づけない状態でした。設計＝[`UPDATE-NOTICE-TRK242-2026-11-01.md`](UPDATE-NOTICE-TRK242-2026-11-01.md)。
+  - **足したもの**：`js/sw-update.js`。①**画面の下の小さな帯**（窓ではない・`role="status"`）「いま更新する」＝開き直す／「あとで」＝この画面のあいだだけ黙る ②**初回のインストールでは出さない**（`controller` が無い） ③**遊んでいる途中は出さず、タイトルへ戻ったら出す**（`swDeferNotice`） ④起動時・画面に戻ったとき・**30 分に 1 回まで** `registration.update()` ⑤設定の **「🔄 アプリの更新」**（どの端末でも・iOS 以外でも確かめられる）。
+  - **移したもの**：Service Worker の登録を `js/main.js` から `js/sw-update.js` へ（登録と見張りを同じ場所に）。オプション（`scope:"./"`・`updateViaCache:"none"`・`file:` では登録しない）は変えていません。
+  - **決めなかったこと**：版の番号を帯に出す／「あとで」を翌日まで覚える（保存キーが増える）／自動で開き直す。**新しい保存キーは作っていません**（`localStorage` などをこのファイルは触らない＝検査で確認）。
+  - `tests/trk242-update-notice.test.mjs`（**23件**）。`npm run check` は **1172 pass / 0 fail**、`check-repo` 0/0。`sw.js` の cache は **`trk-v2026.11.01-trk242@<スコープ>`**。**実機は未確認**（§6 の確認項目は設計書）。
+
+- **🧺 trk241：スキンの棚を作り直す — 消さずに、見えるものだけ（2026-11-01）**：返事10 の②（「お気に入り機能や、現在デフォルトに入っているものを個別に出し入れ出来るように」「**削除ではなく、一時的にスキン毎に非表示**」）を受けて。設計＝[`SKIN-SHELF-TRK241-2026-11-01.md`](SKIN-SHELF-TRK241-2026-11-01.md)。
+  - **前版（trk229）との違い**：⭐／🚫 は既にあったので、**見つけ方と戻し方**を作り直しました。①カードの左上に **☆／🚫** を重ねた（カード本体＝当てる、小さなボタン＝出し入れ） ②チップに**数**、棚の下に **「🚫 隠しているスキンが N 種あります（スキンは消えていません）＋戻す」** ③整理の一覧に **さがす・絞り込み（すべて／⭐だけ／🚫だけ／まだ使っていない）・件数** ④**「🚫 使っていないものを隠す（N）」／「👁 隠したものを全部戻す（N）」**（押す前に件数・0 なら押せない）。
+  - **安全側の決まり**：**スキンは消さない**（`applySkin` は `skinHidden` を見ない＝隠しても当てられる）／**いま使っているスキンは隠しても棚に残す**（「効かない」と誤解させない・整理では `・使用中`）／**棚が空になる操作は断る**（`skinCanHide`）／**新しい保存キーは作らない**（整理の検索語と絞り込みは保存しない）。
+  - **純粋関数**：`skinCanHide`・`skinManageRows`・`skinBulkPlan`（＋`skinShelfEntries` に `current`）。`tests/trk241-skin-shelf-hide.test.mjs`（**28件**）。`npm run check` は **1149 pass / 0 fail**、`check-repo` 0/0。`sw.js` の cache は **`trk-v2026.11.01-trk241@<スコープ>`**（trk242 で trk242 へ上がりました）。**実機は未確認**（§6 の確認項目は設計書）。
+  - **決めなかったこと**：隠したものを検索からも外す／棚の既定を「⭐ と使用中だけ」にする／並び順のドラッグ。理由は設計書 §7。
+
+- **🧭 trk240：役割の書面と、受け入れの道具の「契約」（2026-11-01）**：倉庫（trk-Avatar-Library）の返事8 で、**相手の CI が `tools/check-set.mjs` をそのまま呼ぶ**ことになったため。書面＝[`ROLES-TRK240-2026-11-01.md`](ROLES-TRK240-2026-11-01.md)、返事の控え＝[`LETTER-TRK240-REPLY-2026-11-01.md`](LETTER-TRK240-REPLY-2026-11-01.md)。
+  - **分担を文字にした**：書体の製作・追加・ライセンス、スキンの製作、目録、セット `.stlib`（2 分割・目録の絞り込み）、`gallery/` の 3 枚は**ミュージアム（倉庫）側**。目録の読み取り・検証、入れる・使う・消す・容量・タグ・🔤 索引、Service Worker・オフライン・インストール・画面・プレイヤー・書斎・ゲームは**trk 側**。
+  - **3 原則**：①中身は作らない（こちらは書体もスキンも作らない／倉庫はアプリのコードを直さない） ②形は共有（目録の項目・L16・セット・`setPending`） ③相手の領域の決定は相手（セットの分割・目録の絞り方・`gallery` の文言は倉庫／アプリの画面・i18n・保存の形はこちら）。
+  - **道具の契約を固定**（`docs/ROLES-TRK240-2026-11-01.md` §4-1）：①呼び方 `node tools/check-set.mjs <セット> [--hash] [--have=<目録>] [--json]` ②終了コード `0`／`1`／`2` ③`--json` の意味（1 行の JSON・`tool`／`version`／`ok`／`problems`／`packs[]`／`missing[]`／`pending`） ④`--have` の形。**増やすときは先に知らせ、減らす・意味を変えるときは先に相談**。
+  - **足したもの**：`tools/check-set.mjs` に `--json`（`version: 2`）。人が読む文は trk239 と同じ形のまま。`pending.count`／`pending.bytes`／`pending.skip` を機械がそのまま突き合わせられる。
+  - **これからの PWA の続き（書面 §5）**：**trk241＝新しい版の知らせ**（`sw.js` の登録はあるが、新しい版を知らせる画面は無い＝`grep` で確認済み）／**trk242＝配布の最終判断**（`PWA.md` Phase 4：初回の案内・バックアップ導線・告知）／実機の残り／保留（独自ドメイン・ストア・金額）は相談。
+  - `tests/trk240-roles.test.mjs`（**9件**）。道具を実際に走らせて **0／1／2 の 3 つの終了コード**と `--json` の数字を確かめる。`npm run check` は **1121 pass / 0 fail**、`check-repo` 0/0、`check-a11y` 8/8、`check-security` 64/64。**アプリの殻（`index.html`・`js/`）は変えていないので `sw.js` の cache は `trk-v2026.11.01-trk239@<スコープ>` のまま**。
+
+- **📦 trk239：r6 の 2 分割に備える — 確認は「これから入る分」だけ（2026-11-01）**：倉庫の返事6（2 分割＝はじめてセット＋書体セット・はじめての 5 本は書体セットにも入る・セットの目録はそのセットのぶんだけに絞る）を受けて。手順書＝[`SET-SPLIT-TRK239-2026-11-01.md`](SET-SPLIT-TRK239-2026-11-01.md)、返事の控え＝[`LETTER-TRK239-REPLY-2026-11-01.md`](LETTER-TRK239-REPLY-2026-11-01.md)。
+  - **直したこと**：trk235 の `applySet` は確認に `plan.packs` の全部（＝目録の全部）を出していました。2 つ目に書体セット（29 本・60 MB）を選ぶと、実際に入るのは 24 本なのに「29 パック（60 MB）」と出て、**大きさが水増し**されていました。
+  - **いま**：`setPending(plan, installed)`（純粋関数・公開）で `pending`／`skip`／`bytes` を数え、確認は**これから入る分の数と大きさ**だけ。飛ばす分があるときは `catalogSetConfirmSkip`（4 言語）で「すでに入っていて版も同じ {skip}パックは飛ばします」と添えます。**版が違えば飛ばしません**（更新を取り逃がさない）。
+  - **変えないこと**：1 本ずつの sha256・上限（1 GiB／500 MB／目録 8 MB／5,000 ファイル）・入れる前に確認 1 回・**自動では適用しない**。
+  - **受け入れの道具**：`tools/check-set.mjs`。アプリのコード（`js/zip-io.js`＋`js/pack-catalog.js`）をそのまま読み込み、`openSet`／`planSet`／`setEntryCheck`／`setPending` で「アプリが何と表示するか」を先に出す（`--hash` で実バイトの sha256、`--have=<目録.json>` で 2 つ目の「飛ばす分」）。終了コード 0／1／2。
+  - **合成した r6 の形で確認**：はじめて（絞った目録 4 本）＝4 本・見つからない 0。続けて書体（7 本）＝**これから入る 4 本（7.8 KB）・飛ばす 3 本**。同じセット 2 回＝pending 0。
+  - `tests/trk239-set-skip.test.mjs`（**11件**）。`npm run check` は **1112 pass / 0 fail**、`check-repo` 0/0、`check-a11y` 8/8、`check-security` 64/64。`sw.js` の cache は **`trk-v2026.11.01-trk239@<スコープ>`**（`tests/trk234-pack-storage.test.mjs` の版の期待値も更新）。
+  - **未確認**：r6 の実物（まだ届いていない）と、実機での 2 つ続けての通し。
+
+- **🔤 trk236〜trk238：書体の「ひとこと・タグ」を読み、絞り、索引する（2026-11-01）**：倉庫（trk-Avatar-Library）の [`実機OKと起動時の索引-開発案-2026-11-01.md`](https://drive.google.com/drive/folders/1PMcWuefY4AufGLfTiMfN8vsI8sk7yKEo) への返事として、3 段をまとめて実装しました。手順書＝[`FONT-META-INDEX-TRK236-238-2026-11-01.md`](FONT-META-INDEX-TRK236-238-2026-11-01.md)、返事の控え＝[`LETTER-TRK238-REPLY-2026-11-01.md`](LETTER-TRK238-REPLY-2026-11-01.md)。
+  - **trk236（読む）**：目録の `fonts[].note`（ひとこと・60 字）・`cmap`（対応字数）・`bytes`（書体 1 本の大きさ）・`weight`（100〜900）を検証して持ち、📚 目録から入れる → 各パックの「🔎 中身」に **太さ／対応字数／大きさ／タグ／ひとこと** を 1 行で出します（ある項目だけ）。**古い目録（項目なし）もそのまま読めます**。
+  - **trk237（絞る）**：目録の `fonts[].tags`（8 個・各 16 字）を数え、一覧の上に**件数つきのタグのボタン**を出します（多い順・同数は `localeCompare("ja")`）。選ぶと一覧が絞られ、概要に「「{タグ}」で {n} 件」。**「すべて」で解除**。
+  - **trk238（索引）**：設定 → 📦 カスタムパック の上に **🔤 入れている書体**。`packDB.all()` の `manifest.fonts` を 1 回なめるだけで作り（**Blob＝書体の本体は読みません・保存もしません**）、家族名・太さ・パック名・ひとこと・タグ・対応字数・大きさ・ライセンス・**使う** を並べます。絞り込み（日本語の部分一致＋空白 AND）・並べ替え（書体名／パック名／大きさ）・タグのボタン。「使う」は**その書体の入っているパックを当てる**（`activatePack`）。
+  - **決めたこと（倉庫の 5 つの注意への答え）**：①**起動時ではなく、索引を開いたときに**作り直す（保存しない＝消したパックの行が残らない） ②行そのものは**入っている側が正**、`note`／`tags`／`license` が無いときだけ目録で補う ③キーは **`family|weight`**（目録全体で重複なし・`PACK_FONT_MAX = 8` はそのまま） ④`weight` の既定は **400** ⑤目録を控える方式とは併用しない。
+  - `tests/trk236-238-font-meta-index.test.mjs`（**25件**）。`npm run check` は **1101 pass / 0 fail**、`check-repo` 0/0、`check-a11y` 8/8、`check-security` 64/64。`sw.js` の cache は **`trk-v2026.11.01-trk238@<スコープ>`**（`tests/trk234-pack-storage.test.mjs` の版の期待値も更新）。
+  - **実物の目録で確認**（倉庫 main `848343c` の `catalog/index.json`）：16 パック・**落とした 0**、22 書体すべてに `note`／`cmap`／`tags`／`bytes`／`weight`、タグは **16 語**（`見出し` 10・`ポップ` 6・`明朝` 6・`丸ゴ` 5・`手書き` 5・`かわいい` 4 …）。
+  - **未確認**：実ブラウザ・実端末での見え方（🔎 中身の 1 行・タグのボタンの広さ・🔤 索引の 22 行と「使う」の切り替わり）。
+  - **次の段**：セット **r6**（はじめてセット＋書体セットの 2 分割）の受領と、追加 14 種の受け入れ（L16）。
+
+- **📦 trk235：セット（`.stlib` / `.zip`）を選ぶだけでまとめて入れる（2026-11-01）**：倉庫の返事（Q1〜Q5 は全ていまの形で可・L13〜L16 実装済み・セット **r4**）を受けて、アプリ側の受け皿を作りました。手順書＝[`CATALOG-SET-TRK235-2026-11-01.md`](CATALOG-SET-TRK235-2026-11-01.md)、返事の控え＝[`LETTER-TRK235-REPLY-2026-11-01.md`](LETTER-TRK235-REPLY-2026-11-01.md)。
+  - **入口**：📚 目録から入れる に「📦 セット（.stlib / .zip）を選ぶ」を 1 つ。`accept=".stlib,.zip,application/zip,application/octet-stream"`。拡張子は信じず、**先頭 4 バイトが `PK` か**で ZIP と判定します（`.stlib` の関連付けが無い端末のため）。
+  - **読む**：目録は `catalog/index.json`。**1 段だけ包まれた** `<フォルダ>/catalog/index.json` も許します（展開したフォルダを再圧縮した `.zip` 対策）。2 つ以上あれば「どれか分からない」で止めます。
+  - **入れる**：読むのは**目録の `packs[].file` と同じパス**（`packs/` と `font-packs/` を区別しない）。1 本ずつ CRC を確かめて取り出し、**中の実バイトで sha256 を照合**してから `installPackFile` へ。大きさは展開後サイズと `bytes` を比べます。
+  - **上限**：セット 1 GiB・1 本 500 MB・目録 8 MB・5,000 ファイル（倉庫と合意した値）。超えたら開く前／1 本ごとに止めます。
+  - **`set.json` は任意**：あれば `name`／`release` を表示にだけ使い、無い・壊れていても目録だけで動きます。入れる前に「セット名・入れる数・合計・見つからない数」を出し、**確認 1 回**。入れたあとも**自動では「使う」にしません**（選ぶのは人）。
+  - **ドロップ**：`.stlib`（と中に目録が入った `.zip`）は目録側が受け取ります。**目録が無い `.zip` は今までどおりパック**として入ります（`tryImportSet` が false を返して譲る）。
+  - **実物の r4 で確認**（画面を除く）：倉庫 main `3c491b5` から `build-set.mjs` で組み直して **Release と同一のバイト**（30,832,151 B・sha256 `0d943e76…`）を用意し、開く＝16 パック・30,698,033 B・見つからない 0、**16 本すべて sha256 一致**、1 本差し替え＝15 一致／1 不一致、目録にない `.stpack` は入れない、目録を壊す＝`catalogBad` で止まる。
+  - `tests/trk235-catalog-set.test.mjs`（**23件**）。`npm run check` は **1076 pass / 0 fail**、`check-repo` 0/0、`check-a11y` 8/8、`check-security` 64/64。`sw.js` の cache は **`trk-v2026.11.01-trk235@<スコープ>`**（`tests/trk234-pack-storage.test.mjs` の版の期待値も更新）。
+  - **実機で確認済み（2026-11-01）**：利用者の端末で **r5（30,832,734 B）を選び、16 パックとも投入**できました（[`CATALOG-SET-TRK235-2026-11-01.md`](CATALOG-SET-TRK235-2026-11-01.md) §6-2）。
+  - **未確認**：入れた書体が実際に当たるか・太さ（400／700）の切り替わり・ライセンス全文・16 行の一覧の見え方、30 MB のセットを開くまでの待ち時間、ドロップからの流れ、`gallery/fonts.html` の操作。
+  - **次の段**：trk236＝目録の `note`／`cmap`／`tags`／`bytes` を 🔎 中身に出す／trk237＝雰囲気タグで絞る（どちらも実装済み＝上の trk236〜trk238）。
+
+- **💾 trk234：容量の見える化と「まとめて消す」（2026-11-01）**：書体パック 14 種のように 1 本が MB 級になると、「いま何 MB か」「どれが重いか」「まとめて消すには」が要ります。開発案は [`LIBRARY-UX-PLAN-2026-11-01.md`](LIBRARY-UX-PLAN-2026-11-01.md) §5（F6）。
+  - **見える化**：設定 → 📦 カスタムパックの一覧の上に「💾 保存 {n}個・合計 {size}（上限 {cap}）」「上限の {pct}%」とバー、「端末の空き 約{free}」「大きいもの: 名前 2.9 MB / …」（重い順 3 件）、「使っていないもの {n}個・{size}」。目録の一覧の概要にも「目録の合計 {size}」。
+  - **まとめて消す**：各パックの左にチェック。**全部選ぶ／使っていないものを選ぶ／選択を解除／選んだ {n}個を消す（{size}）**。確認は **1 回**（件数と合計。使っているパックが混ざっていれば「先に外します」と出し分け）。目録の一覧にも「🧹 この目録のぶんを消す（{n}個・{size}）」。
+  - **❓謎設定「🧨 パックを全部消す」**：確認 2 回（1 回目＝件数と合計、2 回目＝**DELETE と入力**）。曲リストに足した曲は消しません。
+  - **約束**：曲リストへの合図（`packsChanged`）は**まとめて 1 回だけ**。消す直前に `packDeletePlan` で「実際にまだ入っているもの」へ選び直す。数字は `packSizeText`／`packUsageInfo`／`packDeletePlan`（DOM を触らない純粋関数）に集約し、画面と目録の一覧が同じ関数を通る。外部へは取りに行かない（端末の空きは `navigator.storage.estimate()` だけ）。
+  - `tests/trk234-pack-storage.test.mjs`（**25件**）。`npm run check` は **1053 pass / 0 fail**、`check-repo` 0/0。`sw.js` の cache は **`trk-v2026.11.01-trk234@<スコープ>`**。詳細は [`PACK-STORAGE-TRK234-2026-11-01.md`](PACK-STORAGE-TRK234-2026-11-01.md)。
+  - **未確認**：実ブラウザ・実端末でのバーの伸び方、チェックの押し心地、`confirm`／`prompt` の文面、14 種を入れたときの実使用量。
+  - **次の段**：trk235＝`.stlib`（目録＋パックを1ファイルに。倉庫の `tools/build-set.mjs` と対なので着手前に相談）。
+
+- **🔤 trk233：書体のライセンス全文を、入れて・読んで・出す（2026-11-01）**：倉庫が trk232 のお願い **L7**（`fonts[].licenseFile`）に応えてくれたので、アプリ側で受け取りました。あわせて、倉庫に置ける**書体パック 14 種**を作りました（[`FONT-PACKS-TRK233-2026-11-01.md`](FONT-PACKS-TRK233-2026-11-01.md)）。
+  - **受け取る**：`pack.json` の `fonts[].licenseFile`（パック内の `.txt`／`.md`・倉庫の `verify-pack` と同じ規則）を検証して保ちます。形の合わないものは**その項目だけ**落とし、書体そのものは残します。
+  - **保存する**：全文も他のファイルと同じく保存（1ファイル 256KB まで・`PACK_LIMIT.license`）。`manifestPaths` は**同じファイルを2回数えない**ようにしました（書体2つが同じ `fonts/OFL.txt` を指すのが普通のため）。
+  - **出す**：パック一覧の「🔤 同梱の書体」の中に **「📄 ライセンス全文を読む」**。押したときだけ読む（一覧を重くしない）、16em の枠の中でスクロール、閉じるボタンで戻ります。全文が入っていない古い版のパックでは「入れ直すと入ります」と案内します。
+  - **目録**：`packs[].fonts[].licenseFile` を落とさず、🔎 中身に「ライセンス全文: fonts/OFL.txt」と出します。
+  - **書体パック 14 種**（`docs/FONT-PACKS-TRK233-2026-11-01.md`）：OFL-1.1 の日本語書体（Zen Kaku Gothic New・M PLUS Rounded 1c・Klee One・Yusei Magic・Hachi Maru Pop・DotGothic16・Shippori Mincho・Zen Old Mincho・Dela Gothic One・Rampart One・RocknRoll One・Potta One・Kaisei Decol・Mochiy Pop One）を、**1書体（または2ウェイト）＝1パック**に。全部に `font` 宣言・`licenseFile`・見た目（5色）つき。合計 **27,765,040 B（26.5 MB）**。倉庫の `build-pack`／`verify-pack` に **14/14 合格**、アプリの `sanitizeManifest` でも 14/14 通ることを確認。
+  - **置き場所**：アプリ本体には入れず（26.5 MB のため）、Drive と倉庫で配ります。組み立て方は `tools/build-pack.mjs`（フォルダが正・決定的）で、`.stpack` もこちらで作りました。
+  - `tests/trk233-font-license.test.mjs`（**11件**）。`npm run check` は **1028 pass / 0 fail**。`sw.js` の cache は **`trk-v2026.11.01-trk233@<スコープ>`**。
+  - **未確認**：実ブラウザ・実端末での「全文の表示」と「14 種を入れたときの見え方」。この環境にブラウザがありません。
+  - **次の段**：trk234＝容量の表示・まとめて消す／trk235＝`.stlib`（目録＋パックを1ファイルに）。
+
+- **🔤 trk232：書体パックが本当に効くようにする（2026-11-01）**：倉庫の主役（書体）が、目録に「書体2」と出るだけで**実際には何も変わっていなかった**のを直しました。利用者の「開発案を整える」の第2弾です（[`LIBRARY-UX-PLAN-2026-11-01.md`](LIBRARY-UX-PLAN-2026-11-01.md) §4・F7／F8）。
+  - **受け取る側**：`pack.json` の `fonts[]`（`family`・`file`・`license`・`weight`・`style`）を検証して保つ。`file` は **woff2／woff**・`family` は英数字と空白 `. _ -` の 40 文字（倉庫の `verify-pack` と同じ規則）・`license` は必須・8書体まで・1書体 16MB まで・同じ family＋weight＋style は1つに。書体も**他のファイルと同じように保存**します（それまでは `manifestPaths` に載らず、2.8MB を落としても 0 バイトしか残りませんでした）。
+  - **使うとき**：`registerPackFonts` が `FontFace` で読み込み、`document.fonts` に足して、`core.applySkin` が `--font` の**先頭**に置きます（本文も、書体を指定しない見出しも同じ書体に）。**パックのスキンを使っているとき**だけ効き、**スキンを持たない書体パック**なら、どのスキンにも効きます。
+  - **外すとき・消すとき**：`clearPackFonts` が `document.fonts.delete` で外し、`objectURL` も `revokeObjectURL`（外したあとに `--font` を作り直すので、消した書体が残りません）。起動時の復元（`activePack`）でも登録し直します。
+  - **読めなかったとき**：読めた書体だけ使い、「書体を n件 読み込めませんでした。パックの見た目はそのまま使えます。」と出します（黙って効かない、を避ける）。書体APIが無い環境（古いブラウザ）でも落ちません。
+  - **見える化**：パック一覧に「書体 n」バッジと、**同梱の書体とライセンス**の欄。`packHint` にも書体を追記。
+  - **更新あり（F8）**：`sanitizeManifest` が `release`（`1.2.3` の形）を保ち、`listInstalledPacks` が返します。目録の `packs[].version` と違えば、目録の一覧に**「更新あり（1.0.0 → 1.1.0）」**と「新しい .stpack を選ぶ」を出し、概要に「🔔 更新あり n件」。入れ直すと消えます。
+  - **確かめたこと（この環境で）**：倉庫の実物 `font-packs/maru-go.stpack` を `sanitizeManifest` に通すと **書体2件（TrkZenMaru 400／700）・release 1.0.0** になり、`manifestPaths` が **2本（1,436,276＋1,492,576＝2.79MB）** を指すこと。`tests/trk232-pack-fonts.test.mjs`（**23件**）。`npm run check` は **1017 pass / 0 fail**。`sw.js` の cache は **`trk-v2026.11.01-trk232@<スコープ>`**。
+  - **未確認**：実ブラウザでの書体の見え方（この環境にブラウザが無い）。書体のライセンス全文（`OFL.txt`）はパックの中に残り、アプリは**宣言（`OFL-1.1`）と family だけ**を表示・保存します。
+  - **次の段**：trk233＝容量の表示・まとめて消す／trk234＝`.stlib`（目録＋パックを1ファイルに）。
+
+- **📥 trk231：倉庫まわりを「入れやすい・確かめやすい・消しやすい」に（2026-11-01）**：利用者の「導入しやすい形・確かめやすい形・導入や消去の簡略化を検討して開発案を」への対応。**開発案は [`LIBRARY-UX-PLAN-2026-11-01.md`](LIBRARY-UX-PLAN-2026-11-01.md)**（摩擦の実測 F1〜F8／方針／trk231〜234 の段取り／倉庫側へのお願い L1〜L6／採らない案／受け入れ条件）。
+  - **📥 まとめて入れる**：目録（`index.json`）＋ `.stpack` を**一度に選ぶ**か**まとめてドロップ**すると、ファイル名の末尾で突き合わせて1件ずつ照合し、まとめて入れます。すでに入っているものは入れ直しません。終わりに「入れた n件／入れられなかった n件／目録にない n件」。
+  - **導入済み・使用中・大きさ違い**のバッジと「（入っている n件）」。同じかどうかは**名前＋作者**（前後空白・大小文字を無視）＝`samePackAs`。
+  - **その場で「使う・消す」**（`activatePack`／`deletePackById` を `window.Trk.custom` に公開）。**消すときは、使っていれば先に外す**（`packPrev` を残さない）。パック一覧の削除も同じ関数へ寄せた（挙動は同じ）。
+  - **🔎 中身**：ファイル名・大きさ・sha256 の全部・書体（family／ライセンス／ファイル）を、**入れる前に**見られます。
+  - ドロップの取り合いを避けるため、`custom.js` は1ファイルの `.stpack` のときだけ先に受け取り、2ファイル以上か `.json` を含むときは目録の側へ渡します。
+  - `tests/trk231-catalog-bundle.test.mjs`（**12件**）。`npm run check` は **994 pass / 0 fail**。`sw.js` の cache は **`trk-v2026.10.31-trk231@<スコープ>`**。
+  - **次の段（提案）**：trk232＝書体パックを `FontFace` で使う＋`release` の保持／trk233＝まとめて消す・容量の表示／trk234＝`.stlib`（目録＋パックを1ファイルに）。
+
+- **📚 trk230：倉庫の目録から入れる（2026-10-31）**：利用者の「書体を容量を気にせず配れる環境は倉庫側で整える。こちらは受け入れられる環境を」への対応。
+  - 設定 → 📦 カスタムパック → **📚 目録から入れる**。倉庫の `catalog/index.json` を選ぶ（画面へのドロップも可）と、パックの一覧（名前・作者・大きさ・書体数・ライセンス・sha256 の先頭8桁）が出ます。
+  - 行ごとの「この .stpack を選ぶ」で、**大きさ → sha256 の順に照合**してから、既存のインストーラ（`installPackFile`）で入れます。合わなければ入れません（`crypto.subtle` が無い環境だけ「照合せずに入れる」と表示）。
+  - **外部へ取りに行きません**（`fetch` を使わない・テストで機械的に検査）。目録は保存しません（開き直すと空）。
+  - 目録の形は version 1（`format`／`version`／`packs[]`）。`version: 2` 以上は断る・危険なパス（`..`・絶対パス・`.stpack` 以外）はその1件だけ落とす・上限 500 件。
+  - 書体パック（`pack.json` の `fonts[]`）を**受け入れる側の作業は次の段**（§5 に手順）。倉庫側は先に用意できる。
+  - `tests/trk230-catalog-import.test.mjs`（**15件**）。`npm run check` は **982 pass / 0 fail**。`sw.js` の cache は **`trk-v2026.10.31-trk230@<スコープ>`**。
+  - あわせて `tests/trk221-player-bar.test.mjs` の cache 名の検査を、版番号を埋めない形（`trk-\d{3}`）に直した。
+
+- **🧺 trk229：スキンの棚の整理（2026-10-31）**：trk228 の報告への返信。「今の状態では見た目のスキン数を整理する機能は確か作っていなかった」。
+  - **さがす**：`#skinSearch`。名前・説明・**カテゴリ語**・id を、4言語ぶんまとめて小文字で照合します（例：「明朝」「mincho」「书卷」「명조」「dark」「type」）。空白で区切ると AND（「type dark」で書体の暗いものだけ）。
+  - **並べる**：おすすめ順（従来の並び）／名前順／よく使う順／最近使った順。名前順は表示言語の `localeCompare`。
+  - **⭐ お気に入り・🕒 最近使った・🚫 隠した**：チップで絞り込み。🚫 はふだんの棚から消え、`🚫 隠した` を見ているときだけ出ます（スキン自体は消えません）。
+  - **整理の一覧**（`#skinManage`）：全スキンの名前・⭐・🚫・使用回数・最終使用日を1か所で。⭐/🚫 はワンタップ。
+  - **記録**：`skinUse`（回数）と `skinLast`（日時）は、スキンを当てたときだけ数えます（起動時の復元＝`persist=false` では数えない）。**すべて端末の中だけ**。
+  - **件数**：絞り込んだときだけ「（表示／全体）」。
+  - 新しい保存キーは prefs の中に4つ（`skinFav`・`skinHidden`・`skinUse`・`skinLast`）と、`skinShelfCat` に `type`、`skinShelfOnly`・`skinSort`。**既存キーの意味は変えていません**（`skinShelfCat` は選択肢が増えるだけ、移行不要）。
+  - 判定と並べ替えは純粋関数（`skinMatchesQuery`・`skinShelfEntries`）にして、`tests/trk229-skin-shelf-organize.test.mjs`（**18件**）が同じ関数を動かして検査します。`npm run check` は **967 pass / 0 fail**。`sw.js` の cache は **`trk-v2026.10.31-trk229@<スコープ>`**。
+  - **未確認**：実機での見え方（検索欄の入力・整理の一覧の高さ・スマホ型での2段くずれ）。手順は [`SKIN-SHELF-TRK229-2026-10-31.md`](SKIN-SHELF-TRK229-2026-10-31.md) §6。
+
+- **🔤 trk228：書体（フォント）スキン 9 種（2026-10-31）**：trk227 の報告への返信。「ネッスン・ドルマのフォントの変化が人気なので、他のフォント違いのスキンも欲しい。久々なので多めでよい／贅沢に調べてよい」。
+  - **調べたこと**：2025〜2026 の日本語サイト（coliss・321web・inte-action・ffont・Canva）の「無料フォント」記事を読み、定番の系統（Noto／源ノ、Zen Maru・M PLUS Rounded、Shippori Mincho・Zen Old Mincho、Yusei Magic・Klee One、Dela Gothic One、BIZ UD）を確認。**すべて OFL で無料・商用可**。ただしこのアプリは CDN・外部API を使わない方針なので、**Google Fonts を実行時に読む形は採らない**。
+  - **同梱の重さ（実測）**：`@fontsource` の woff2 は 1 書体 **0.9〜1.5 MB**。かな＋英数に絞ると 28 KB だが漢字が全部欠け、漢字を全部入れると約 1.4 MB で元とほぼ同じ。→ **今回は同梱せず、端末にある書体を名前で指定**（追加 0 バイト・オフラインで動く）。
+  - **足した 9 種**：`typeMincho`（明朝の本）・`typeNewspaper`（新聞の活字）・`typeMarugo`（丸ゴのお茶目）・`typePop`（ポップ看板）・`typeKyokasho`（教科書の字）・`typeTypewriter`（タイプライター）・`typeKaisho`（楷書の便箋）・`typeOldstyle`（活字の古典）・`typeGothicHeavy`（極太ゴシック）。`cat` は新しい **`type`（書体）**。
+  - **書体が無い端末でも差が出るように**：`type` に `weight`・`lh`・`title`・`titleWeight`・`titleSpace`・`titleTransform`・`mark` を持たせ、`applySkin` が CSS 変数（`--font-title`／`--font-title-weight`／`--font-title-space`／`--font-title-transform`／`--font-weight`／`--font-lh`）に流します。**`type` を持たない既存 44 種は `inherit` に戻るので、見た目は trk227 と同じ**。
+  - **棚**：`SKIN_CATS` の `basic` の次に `type`。カードの中だけに書体を効かせる `--sk-font`／`--sk-title` と、**見本の文字 `あア漢 Aa 12`**（和文と欧文を並べて、和文書体でも欧文書体でも違いが見える）。`catType` は 4 言語（ja 書体／en Type／zh 字体／ko 서체）。
+  - テストは `tests/type-skins.test.mjs`（**9件**）。9 種の登録・カテゴリ・見本の文字・**外部URL／`@font-face` を含まないこと**・値の形・`catType` 4 言語・棚カードへの受け渡し・`applySkin` の変数・既存 44 種に `type` が付かないこと。`npm run check` は **949 pass / 0 fail**（日本・米国西海岸の両方）。`sw.js` の cache は **`trk-v2026.10.31-trk228@<スコープ>`**。`tools/check-repo.mjs` のスキン数は 44 → 53。
+  - **未確認**：実ブラウザ・実機での見え方（端末ごとに、どの書体で表示されるか・見出しの字間と大文字化・行間 1.85 で設定画面が崩れないか・棚カードの見本の収まり）。手順は [`FONT-SKINS-TRK228-2026-10-31.md`](FONT-SKINS-TRK228-2026-10-31.md) §7。**同梱するかどうかは利用者の返事待ち**（§5 に手順）。
+
+- **❓ trk227：リピートの段と、シャッフルの範囲を選べるように（2026-10-31）**：trk226 の報告への返信。「シャッフルではなく **リピート** に好みがある（既定の『なし → 1曲 → 全曲 → なし』はそのままでよい）」「『なし → 1曲 → なし』の体験ができるように、❓謎設定『リピートボタンを単曲リピートのみにする』を作り、既定オフに」「プレイリスト内のシャッフルも選べるように」。
+  - **`playerBarRepeatOneOnly`（既定オフ）**：オンにすると、バーの 🔁 は **なし ⇄ 1曲** の2段だけ（全曲を出さない）。**メディアプレイヤーの画面のリピートの選択肢も「なし／1曲」**に作り直します。保存に「全曲」が残っているときは、オンにした瞬間に「なし」へ寄せて保存します。
+  - **`playerBarShuffleInList`（既定オフ）**：オンにすると、シャッフル中の ⏮⏭ が**ライブラリに表示している一覧（`libView`＝TV の ◀▶ と曲送りが進む順番）**の中から選ばれます。一覧が空なら全曲。オフ（既定）は、これまでどおり全曲から。
+  - 純粋関数：`repeatChoices(oneOnly)`・`nextRepeat(value, oneOnly)`・`shufflePool()` を `Trk.playerBar`／`Trk.library` から読めます。`library.nextSong`／`prevSong` も `shufflePool()` を使う形に整理（**新しい一覧は作りません**）。
+  - 配線：`js/ui-prefs.js`（2つの欄。単曲のみにしたときの「全曲→なし」と `core.emit("mediaOptions")`）、`index.html`（`#playerBarRepeatOneOnly`・`#playerBarShuffleInList`）、`js/core.js`（既定とリセット）、`js/i18n.js`（4言語 × 4キー）。
+  - テストは `tests/trk227-repeat-shuffle-options.test.mjs`（**17件**）。段の並び・`repeatMode()` の寄せ方・偽 DOM で 🔁 を3回押す実測・シャッフルで選ばれる曲の集合・再生画面の選択肢の作り直し。`npm run check` は **940 pass / 0 fail**（日本・米国西海岸の両方）。`sw.js` の cache は **`trk-v2026.10.31-trk227@<スコープ>`**。
+  - **未確認**：実ブラウザ・実機での見え方（選択肢の作り直し・❓謎設定の欄の並び）。手順は [`PLAYER-BAR-TRK227-2026-10-31.md`](PLAYER-BAR-TRK227-2026-10-31.md) §5。
+
+- **🎵 trk226：下の再生バーを「プレイヤー」にする（2026-10-31）**：PC でバーを触ったときの相談（画像2枚）。「メディアプレイヤーの中と同じように、バーを触ってシークしたい」「ただし、触れない今のままがいい人も一定割合いる」「プレイリスト内シャッフルと単曲リピートを切り替えたい（シャッフルしたあと、特定の曲だけを1曲繰り返す使い方のため）」「画像2のような横長の操作パネルを別窓に出せないか（アイデア。PC 版のみで良い）」。
+  - **触れてシーク**：`seekEnabled(ctx)` で「謎設定がオフ・読み込み済み・長さが分かる・画面がライブラリ／プレイ中／一時停止」のときだけ触れるようにし、**ライブラリの試聴中でも動く**ようにしました（これまではプレイ中だけ）。ライブラリでは映像の `currentTime` を直接、プレイ中は `Trk.play.seekTo()`（ゲームの進行に任せる＝これまでと同じ道）。
+  - **❓謎設定「バーに触れても位置を移動しない」**（`settings.playerBarSeekLock`、**既定オフ**）：trk226 で足した**唯一の新しい保存キー**。オンのときは線が `disabled` になり `.is-locked`（カーソルも `default`）、触ると理由を案内します。
+  - **🎲 シャッフル・🔁 リピート**：値は**再生画面と同じ** `core.settings.mediaShuffle`／`mediaRepeat` を1つだけ使い、変えたら `core.emit("mediaOptions")` で互いに反映（新しいキーは増やしていません）。リピートは **なし → 1曲 → 全曲 → なし**（1曲のときは 🔂）。シャッフル中の ⏮⏭ は `shufflePick(allSongs(), currentKey)`＝**いまの曲を除いた中から**選びます（1曲ならその曲）。試聴の曲の終わりは、リピート1曲なら**頭から**（`previewRestartFor`）。
+  - **⧉ 別窓の操作パネル**（`js/player-panel.js`・新規）：実装前に Document Picture-in-Picture の対応を調べ（**Chrome／Edge 116+、Firefox 151+、Safari・モバイルは未対応**、https とユーザー操作が要る、位置はサイトから指定できない）、**Document PiP を第一・`window.open` の小窓を予備**にしました。**PC型のときだけ ⧉ を出します**（スマホ型では出さない）。**DOM は移さず**、`Trk.playerBar.snapshot()` を見て 250ms ごとに絵を描き直す**鏡方式**（曲名・時間・⏮▶⏭・🎲🔁・音量・✕）。スキンの `--ui-*` を写します。窓の `pagehide`・本体の `pagehide`・スマホ型への切り替えで片付けます。
+  - テストは `tests/trk226-player-bar-player.test.mjs`（**27件**）。純粋関数の戻り値・偽 DOM の実測（`currentTime` が 50 になる／謎設定オンで動かない／小窓が二重に開かない）・組み立てた中身の値（11部品・描き直しの文字と `aria-pressed`）・CSS を規則として当てた値で見ています。`npm run check` は **923 pass / 0 fail**（日本・米国西海岸の両方）。`sw.js` の cache は **`trk-v2026.10.31-trk226@<スコープ>`**。
+  - **未確認**：実ブラウザ・実機での見え方（Document PiP の窓・スキン色の追従・線をドラッグした感触・狭い幅での 🎲🔁⧉ の収まり）。手順は [`PLAYER-BAR-TRK226-2026-10-31.md`](PLAYER-BAR-TRK226-2026-10-31.md) §6。
+
+- **🎵 trk225：下の再生バーの置き場所と「隠さない」設定（2026-10-31）**：PC の実機（スマホ型で使用）からの相談。「バーが下部ナビに押し上げられて画面の途中に浮いて見える」「再生時間を出したままにしたいが ✕ で消してしまいそう」。
+  - **置き場所**（`settings.playerBarPos`、既定 **`bottom`**）：`bottom`＝画面のいちばん下（下部ナビはバーの高さぶん上へ）／`above`＝下部ナビの上（trk221〜trk224 までと同じ）。PC型は下部ナビが無いので、どちらを選んでも同じ（いちばん下）。**ナビを動かすのは CSS**（`body.trk-playerbar-at-bottom .trk-mobile-nav { bottom: var(--trk-playerbar-h) }`）、**バーの下余白は JS**（`--trk-playerbar-offset`）と役割を分けました。バーが画面のいちばん下に来るぶん、`env(safe-area-inset-bottom)` はバー自身が空けます。
+  - **隠さない**（`settings.playerBarLock`、既定オフ）：オンにするとバーの ✕ を出さない（`display:grid` に負けないよう `[hidden]` を `!important` で消す）。設定の「表示しない」は本人の選択なので止めません（止めるのは ✕ だけ）。
+  - テストは `tests/trk225-player-bar-settings.test.mjs`（22件）。純粋関数の戻り値・偽 DOM の実測（`--trk-playerbar-offset` が `0px`／`66px`、body の印、✕ の表示）・**CSS を規則として当てた値**（ナビの `bottom`、`[hidden]` の `display:none`、カードの下余白がバー＋ナビより広い）で見ています。実機の手順は [`PLAYER-BAR-TRK225-2026-10-31.md`](PLAYER-BAR-TRK225-2026-10-31.md)。
+  - **未確認**：実ブラウザ・実機での見え方（とくに iPhone の safe-area と、拡大率 125% のときの段の高さ）。
+
+- **🕰 trk224：trk223 レビューの F1・F2（2026-10-31）**：手渡しの `trk223-F1-fix-2026-10-31.zip` で届いた2件。詳しくは [`REVIEW-FIX-TRK224-2026-10-31.md`](REVIEW-FIX-TRK224-2026-10-31.md)。
+  - **F1（タイムゾーン依存）**：`js/zip-io.js` の `zipDosDateTime()` がローカル時刻の getter を使っていたため、配布ZIPのエントリ時刻が組んだ人の TZ で変わり、`tests/release-layout.test.mjs` が UTC 以外で落ちていた（CI は UTC なので緑に見えていた）。**UTC の getter** に変更。`mtime` を渡すのは配布ZIPの組み立てだけ（バックアップ・`.stpack` は 1980-01-01 固定）なので、利用者の書き出しには影響しません。副作用として、**配布ZIPを日本で展開すると時刻が9時間前（UTC）で表示されます**（中身と動作には影響なし）。Extended Timestamp でローカル表示にする案は、レイアウト変更とテストの手間に見合わないため今回は採りませんでした。
+  - **F2（文書の古いハッシュ）**：ZIPに入る文書に自分のZIPの `sha256` を書くと、固めた瞬間に古くなります（実際に1回目と2回目で食い違った）。**ハッシュは外側の `README-まず読む-*.txt` にだけ書く**運用にし、`tests/trk223-review.test.mjs` で「配布ZIPの名前と同じ行に64桁のハッシュを書かない」ことを検査します。
+  - `sw.js` の cache は **`trk-v2026.10.31-trk224@<スコープ>`**（アプリ本体が変わったため）。`TZ=Asia/Tokyo npm run check` も **874 pass / 0 fail**、`node tools/check-repo.mjs` 0 failure / 0 warning。CI（`.github/workflows/check.yml`）に **`TZ=Asia/Tokyo` のテスト**を足しました。**実機は未確認**（§4-64 の手順のまま）。
+
+- **🧭 trk223：trk222 レビュー（2026-10-31）への対応**：指摘の12項目を「検討して実装」。詳しくは [`REVIEW-RESPONSE-2026-10-31.md`](REVIEW-RESPONSE-2026-10-31.md)。
+  - **① スマホ型のエフェクトのタブ**：`#tvDock`（▶ TV）を隠す条件を「エフェクトのタブでも、ライブラリに出す設定でもないとき」に絞り、`.songCol` は `flex` のまま（`gap:14px` が消えない）。
+  - **② 再生バーとカードの重なり**：倍率の基準を 1080 固定から **ステージの設計の高さ（`offsetHeight`）** に変え、カードの上限は `calc(1020px - …)` をやめて `.screen` の内容の高さに。`uiscale` を購読し、`resize` でも測り直します。
+  - **③ 手渡し用ZIP**：`tools/pack-standalone.mjs`（新規）が **`git ls-files`（追跡ファイル）** から集め、`vendor-lock.json` 全件と `index.html` の参照を照合してから固めます。`dist/` を除外する事故（2026-10-31 のZIPに MMD の vendor が入らなかった）の再発防止です。
+  - **④ キャッシュの持ち主**：名前にスコープの印（`@trk`／`@trk`／`@root`）を付け、activate は自分のものだけ削除。共有の受け口（`js/share-inbox.js`）も同じ印。
+  - **⑤ 設定の保存**：`saveUserPrefs()` は保存済みの生の値に重ねる（知らないキーを消さない）。工場出荷の2経路だけ `{fresh:true}`。❓謎設定がオフのときは保存値を使わず、その場の選択だけ。
+  - **⑥〜⑫**：`#view`・`#fx` と MMD/VRM の拡大率のずれ、ようこそを閉じたあとの再生バー、先読みの `no-cache` と 3 秒の時間切れ、`verified.json`・`preset.json` の先読み、Pages の公開物から開発用を除外、`display_override` の先頭を `standalone`、テストを数値・規則で見る形（`tests/trk223-review.test.mjs` 25件）。
+  - **手渡し用ZIP**：`node tools/pack-standalone.mjs`（`git ls-files`＋`vendor-lock.json` 全100件の照合）で作り、`unzip -t` 破損なし（vendor 101エントリ＝`three-mmd-loader@0.8.4/dist/` の91件を含む）。**ファイル数・サイズ・`sha256` は、このリポジトリの文書には書きません**（ZIPに入る文書なので、固めた瞬間に古くなる＝trk224 の F2）。値は Drive の `README-まず読む-*.txt` にあります。
+  - **配布の扱い**：公開URLの配布物は差し替えていません。確認用のZIPを Drive の手渡しフォルダに置き（`trk-standalone-2026-10-31-trk223.zip`・`trk-handover-2026-10-31-trk223.zip`・`README-まず読む-2026-10-31-trk223.txt`）、前回の trk222 のZIPは名前の先頭に「【旧】」を付けています。
+  - `sw.js` の cache は **`trk-v2026.10.31-trk224@<スコープ>`**（trk224 で F1 を直したときに上げました）。**実ブラウザ・実機は未確認**（§4-64）。実機の手順は [`REVIEW-REQUEST-TRK223-2026-10-31.md`](REVIEW-REQUEST-TRK223-2026-10-31.md)。
+
+- **🔍 trk222：拡大率・アイコンの大きさ・2択の画面切り替え・エフェクト欄のタブ分け（2026-10-31）**：実際に触っての要望5点。
+  - **拡大率**（`settings.uiScale`＝50／75／100／125%、既定100%）：`fitStage()` がステージの設計サイズを `1/拡大率` に縮めて `min(iw/W, ih/H) × 拡大率` で描くので、文字とボタンが同じ比率で大きくなり、**画面からはみ出さない**。ゲーム中は100%（盤面を欠けさせない）、スマホ型は再生バーだけ `zoom` で拡大。
+  - **アイコンの大きさは100%で固定**（`fixedIconSize`・既定オン）：アイコンだけ `1/拡大率` に割り戻す（`--trk-icon-zoom`）。
+  - **右上の切り替えを2択に**：📱／🖥 は押すたび PC型 ↔ スマホ型。❓謎設定「画面の形は、常に選んだものを使う」（`uiModeLock`・既定オン）をオフにすると、その場だけ切り替えて保存しない（`sessionMode`）。
+  - **スマホ型のエフェクト欄をエフェクトのタブへ**（🎛／▶ TV／くわし×2／TRKアンプ／TRKエフェクト／TRK MIDI MIX）。`fxInLibrary`（既定オフ）でライブラリのタブにも出せる。**DOM は動かさず**、`body[data-trk-view]` と `body.trk-fx-in-library` の印＋CSS で見せ分け（`tv-dock.js`・`fx-dock.js` の MutationObserver と取り合わない）。
+  - 設定の配線は **`js/ui-prefs.js`（新規）**。保存は `core.settings` のみで**新しい保存キーなし**（`?reset=all` で既定へ）。`sw.js` の cache は **`trk-v2026.10.31-trk222`**、`tests/trk222-ui-zoom.test.mjs`（13件）で **835 pass**。実ブラウザ・実機は未確認（§4-61）。
+
+- **▶📱 trk221：PC でもスマホ型の UX＋下の再生バー（2026-10-31）**：`settings.uiMode`（`auto`／`desktop`／`mobile`）で、PC でもスマホ型・大きいタブレットでも PC型を選べる。下部ナビ・1画面1役割は trk220 のものを使い回す。
+  - **下の再生バー**（`js/player-bar.js`＋`css/player-bar.css`）：ジャケット・曲名／歌手・⏮▶⏭・上端のシーク線・経過と長さ・音量・⛶・✕。参考は Clementine／VLC の下部プレイヤー。色はスキンの CSS 変数だけ。
+  - **独自の再生状態を持たない**：▶ は曲名バナーの本物のボタン、曲送りは `nextSong`／`prevSong`、シークは `Trk.play.seekTo`、再生画面は `TrkMediaPlayer.open`。ゲーム中・再生画面・書斎・ほかの窓では引っ込み、下部ナビの上に載り 🛟 とトーストの位置も逃がす。
+  - `tests/trk221-ui-mode.test.mjs`（11件）・`tests/trk221-player-bar.test.mjs`（17件）。実機は未確認（§4-62）。
+
+- **📲 trk220：iPhone のホーム画面から使う standalone PWA の仕上げ（2026-10-30）**：スマホ用の画面シェル（下部ナビ・1画面1役割・取込の折りたたみ・設定の欄の記憶・縦向きの案内）、iOS の meta と manifest、`js/ios-pwa.js`、`sw.js` の install 事前キャッシュ、CI（`.github/workflows/check.yml`）。詳細は [`PWA.md`](PWA.md)。`tests/trk220-*.test.mjs`（47件）。実機は未確認（§4-63）。
+
+- **📦 1.1.8：trk219 を配る版（2026-10-29）**：**アプリ本体は trk219**（出力デバイスを切り替えても再生を止めない）。1.1.7 の配布ZIPの `trk-files/` を土台に、**コード4ファイル**（`index.html`・`js/audio-keep.js`＝新規・`js/fx.js`・`sw.js`）と**配布版のガイド2本**（`docs/guide/sound.md`・`docs/guide/en.md`）を差し替え、`README-1.1.7.md` を `README-1.1.8.md` に改名して今回の内容を追記、`README.md`・`README-SLIM.md`・`release/README.txt` を 1.1.8 に（`README-SLIM.md` のファイル数も 225 に）。
+  - ZIP は **`2026-10-29 14:00`（UTC）** で組み立て＝**227エントリ・3,933,293 bytes**・`unzip -t` 破損なし・全エントリ同時刻・**`sha256 8075ce5bc3a15af65273455b5f29ed9be9657283ecf9b61dedda9d80274be9c2`**。`--check` OK・ローカル配信 200・差分は 1.1.7 に当てると配布物と完全一致。
+  - **1.1.0〜1.1.7 のZIPと Drive の `trk-1.1.0`〜`trk-1.1.7` はそのまま**（同じ名前で作り直さない）。
+
+- **🔈 trk219：出力デバイスを切り替えても再生を止めない（2026-10-29）**：実機で「Windows のサウンドで出力先を切り替えると止まる」との指摘への対応。**`js/audio-keep.js`（新規）**が `#video` の `play()`／`pause()` を包んで「アプリが頼んだ停止」を記録し、**頼まれていない `pause`**（出力デバイスの切り替えでブラウザーが止めた場合など）を見つけたら **250ms 後に続きから鳴らし直す**。`readyState >= 3` なのに `currentTime` が 2.6 秒進まない「詰まり」も `play()` のやり直しで解く。**画面が隠れているとき・終端では再開しない**、**60秒に6回まで**、**3回続けて失敗したら30秒休む**。`js/fx.js` に **`TrkFX.context()`／`TrkFX.wake(force)`**（`wakeAudioHard`）を足し、`AudioContext` の `resume()` と、デバイスの切り替え時の**出口（`G.out`）のつなぎ直し**を行う。`mediaDevices` の `devicechange` と `AudioContext` の `statechange` も見る。設定は増やしていない。文言（`docs/guide/sound.md`・`docs/guide/en.md`）に1節ずつ、`sw.js` の cache は **`trk-v2026.10.29-trk219`**、`tests/trk219-audio-output-keep.test.mjs`（17件）で **746 pass**。**実機での確認は未了**（§4-59）。
+
+- **📦 1.1.7：trk218 を配る版（2026-10-29）**：**アプリ本体は trk218**（🐔 trk のリストを曲画面に出さない・👁／🗑／📋）。1.1.6 の配布ZIPの `trk-files/` を土台に、**コード4ファイル**（`css/style.css`・`js/core.js`・`js/library.js`・`sw.js`）を差し替え、`README-1.1.6.md` を `README-1.1.7.md` に改名して今回の内容を追記、`README.md`・`README-SLIM.md`・`release/README.txt` を 1.1.7 に（`release-manifest.json` は `--version` から作られる）。
+  - ZIP は **`2026-10-29 13:00`（UTC）** で組み立て＝**226エントリ・3,926,426 bytes**・`unzip -t` 破損なし・全エントリ同時刻・**`sha256 482a27adb35eda2f63abca08c2684e583460b441c0ac7a31658d7e35380c184a`**。`--check` OK・ローカル配信 200・差分は 1.1.6 に `patch -p1 --dry-run` で通る。
+  - **1.1.0〜1.1.6 のZIPと Drive の `trk-1.1.0`〜`trk-1.1.6` はそのまま**（同じ名前で作り直さない）。
+
+- **🐔 trk218：trk のリストを初期は曲画面に出さない／🗑・👁・📋（2026-10-29）**：実機でピッカーを触った利用者の「並ぶと圧迫する」という声への対応。**曲画面の「プレイリストに入れる」には trk のリスト（`trk-…`）を初期状態では出さない**（`settings.trkListed`＝出すIDの一覧・初期 `[]`。隠した件数は `plInListsHidden` で 👁 の場所を案内）。⚙ → 🐔 の一覧に **👁／🗑**（`trkListSetShown`・**リストは消さない**・隠れている 👁 は `.plTrkHidden` で淡く・`aria-pressed`）と **📋**（`trkCopyAsUser`＝`pl…` の通常プレイリスト・`cat:""` で自動更新と切る・24文字以内の「（コピー）」・同じ棚・中身とガイドを引き継ぐ・上限200本）を足した。ボタンは **`trk-…` のリストだけ**に出す。**既に編集していた人には起動時に1回だけ** `trkFixedNotice` で固定の旨を伝える（`trkFixedNoticeOnce`・`resetAllPrefs`／設定Import対応・MIGRATIONS に登録）。`plDelete` は `trkListed` からも ID を消す。文言は4言語、`sw.js` の cache は **`trk-v2026.10.29-trk218`**、`tests/trk218-trk-list-visibility.test.mjs`（14件）で **729 pass**。
+
+- **📦 1.1.6：trk217 を配る版（2026-10-29）**：**アプリ本体は trk217**（🐔 trk's playlist のリスト選択）。1.1.5 の配布ZIPの `trk-files/` を土台に、**コード3ファイル**（`index.html`・`sw.js`・`js/library.js`）を差し替え、`README-1.1.5.md` を `README-1.1.6.md` に改名して今回の内容を追記、`README.md`・`README-SLIM.md`・`release/README.txt` を 1.1.6 に。
+  - ZIP は **`2026-10-29 12:00`（UTC）** で組み立て＝**226エントリ・3,922,091 bytes**・`unzip -t` 破損なし・**`sha256 7f856d9f4f9d1a507047fcfd223de966e904a711a1f87c2f66aeed87bc47f5f9`**。ダウンロード欄に残っていた「1.1.4の配布物」「`trk-1.1.4.zip`」も 1.1.6 に直した。
+  - **1.1.0〜1.1.5 のZIPと Drive の `trk-1.1.0`〜`trk-1.1.5` はそのまま**（同じ名前で作り直さない）。
+
+- **🐔 trk217：trk's playlist を trk-apk の新基準へ（2026-10-29・1.1.6 で配布）**：起動時の一括作成をやめ（`create:false`＝既存の更新と移行だけ）、設定の 🐔 に**リスト選択**（`trkPick*`）を足した。消したリストはピッカーから1本ずつ戻し（♻ は出さない）、表示チェックは表示だけ。棚は `TRK_SHELVES` に集約し、追加したリストに要る棚だけを作る。`tests/trk217-playlist-catalog.test.mjs`（11件）で **715 pass**。精査は [`PLAYLIST-CATALOG-REVIEW.md`](PLAYLIST-CATALOG-REVIEW.md)。
+
+- **📦 1.1.5：trk215・trk216 を配る版（2026-10-29）**：**アプリ本体は trk216**（お気に入りの4フォルダ＋譜面生成の既定を Bタイプへ）。1.1.4 の配布ZIPの `trk-files/` を土台に、**コード11ファイル**＋`README-1.1.5.md`（改名）・`README.md`・`README-SLIM.md`・`docs/guide/files.md` を差し替え、`release/README.txt` の版と README 名も 1.1.5 へ。
+  - ZIP は **`2026-10-29 10:00`（UTC）** で組み立て＝**226エントリ・3,916,257 bytes**・`unzip -t` 破損なし・全エントリ同時刻・**`sha256 0b12ae8c35062910aa5c66e2c027c7a85670bd5204e5ee9abc6a2fbd4c8f8599`**。
+  - `--check` **OK**（`checkDocLinks` 0件）・落とし直してバイト一致。Drive は **`trk-1.1.5`**（`1j9mIFWIW5m7ZQSwXiy2OaqviT7JiXghw`）に **ZIP＋SHA256SUMS＋今回の diff 2本＋説明**（APK が 1.0.4 ベースで並行開発中のため）。
+  - **1.1.0〜1.1.4 のZIPと Drive の `trk-1.1.0`〜`trk-1.1.4` はそのまま**（同じ名前で作り直さない）。
+
+- **🎼 trk216：譜面生成方式の既定を Bタイプ（方式4）にする（2026-10-29・1.1.5 で配布）**：利用者の感触で B のほうが良い、という判断。
+  - `settings.chartGen` の既定を **`"4"`** に（`core.js`）。**`settings.chartGenChosen`** を足し、`#chartGen` を選んだら true にして**その選択を尊重**する。印が無い人の保存値（既定が A だったころの `"3"`）は B へ移る。工場出荷は B＋印なし。
+  - ラベルとヒント（4言語）を「**B＝標準・既定／A＝従来**」に入れ替え。`js/chart-gen.js`・`js/media.js` の説明も更新。
+  - `sw.js` の cache は **`trk-v2026.10.29-trk216`**、`tests/trk216-chartgen-default.test.mjs`（7件）で **704 pass**。
+
+- **⭐ trk215：お気に入りの4フォルダを、どれも使えるようにする（2026-10-29・1.1.5 で配布）**：1.1.4 の実機レビューで「⭐1軍 以外が正常に動かない」と確認された4点を直した。
+  - **保存する場所が無かった**：2軍〜元お気に入り・📌ピン・🔒凍結・選んでいたフォルダを `settings.favs` に保存する（`save()` が `snapshot()` を書いて `saveUserPrefs()`）。1軍は今までどおり `tvFav`／`fxFav`／`songFav`。**`tidy()` は1軍の配列を差し替えない**（`rewrite()` で中身だけ入れ替える＝`syncMain` に戻されない）。
+  - **凍結は最初からオンにしない**（`locks` の既定を `["frozen"]` → `[]`）。🧊フリーズへ、そのまま入れられる。
+  - **⭐タブは、どのフォルダかに1曲でも入っていれば出す**（`libFavTab`）。⭐ を見ているなら0曲でも出す＝**フォルダを選んだだけでタブごと消えない**。チップで4フォルダを行き来でき、0曲のときは `libFavEmpty` で案内する。
+  - **凍結の解除は3秒長押し**（🔒 と、凍結中の 🧊 のチップ）。押している間は3秒ぶんのバーが出る。❓謎設定「🧊 フリーズ（凍結）の解除をワンタップにする」（`favQuickUnfreeze`・**既定オフ**）で1タップにもできる。
+  - 曲の行の ☆ は**いま開いているフォルダ**へ入れる（📤を見ているときは1軍へ）。行に 📌／🧊 の印、チップに 📌 の数。
+  - `sw.js` の cache は **`trk-v2026.10.27-trk215`**、`tests/trk215-favs.test.mjs`（17件）で **697 pass**。
+
+- **📦 1.1.4：trk214 を配る版（2026-10-27）**：**アプリ本体は trk214**（ドラッグ中に外へ出てもずらせる・ピンチのあと残った1本指で動かせる）＋**配布版の文書を現在の形に**（「1.0.4 ポータブルZIP」等の表記・入っていない `README-1.0.x.md` への参照を削除）。1.1.3 の配布ZIPの `trk-files/` を土台に、**アプリのコードは2ファイル**（`js/video-max.js`・`sw.js`）だけ差し替え、ガイド2本に1文ずつ足し、文書9本を直した。**ZIPの形は 1.1.3 と同じ**。
+  - ZIP は **`2026-10-27 22:00`（UTC）** で組み立て＝**226エントリ・3,910,309 bytes**・`unzip -t` 破損なし・全エントリ同時刻・`sha256 b8050bc55fa499472079be2ebea3ea190bdd5d1bd408780c4804506a638501b2`。
+  - `prepare-release --check` **OK**（`checkDocLinks` **0件**＝1.1.3 の8件を解消）・配信は 200×6・再検証は `21:00` で **200**／`22:00` で **304**。
+  - **1.1.0〜1.1.3 のZIPと Drive の `trk-1.1.0`〜`trk-1.1.3` はそのまま**。
+
+- **🔍 trk214：全画面ズームの仕上げと、配布物の文書のリンク切れ検査（2026-10-27・1.1.4 で配布）**：**配布の妨げにならない軽微2点**を直した。(1) ドラッグ中は `stage.setPointerCapture` でポインターを掴み、**映像の外（ウィンドウの外）へ出てもずらしが続く**（押しただけの長押しシークは従来どおり外で止まる）。(2) **ピンチのあとに1本指を離しても、残った指でそのまま動かせる**（`endZoomGesture` が「2本→1本」で `dragState` を作り直す。100% では切り替えない）。
+  - 配布版だけの文書に残っていた**古い版の表記とリンク切れ**（「1.0.4 ポータブルZIP」・`README-1.0.4.md`／`README-1.0.8.md`／`README-1.1.1.md` への参照）を機械で見つけられるように `tools/prepare-release.mjs` に **`checkDocLinks()`** を足し、`--check` と組み立ての両方で走らせた。1.1.3 のZIPでは **8件**（§2・§9）。
+  - `sw.js` の cache は **`trk-v2026.10.27-trk214`**。`npm run check` は **680 pass**（+7：`tests/trk212-video-zoom.test.mjs` の trk214 4件・`tests/release-layout.test.mjs` の3件）。**1.1.3 のZIPは trk213 のまま**（配り直さない。次の 1.1.4 が trk214）。
+
+- **📦 1.1.3：trk213 を配る版（2026-10-27）**：**アプリ本体は trk213**（trk212＝全画面のズーム、trk213＝開始位置ボタンの初期オフ）。1.1.2 の配布ZIPの `trk-files/` を土台に、変わった **9ファイル**（`index.html`・`css/style.css`・`js/core.js`・`js/i18n.js`・`js/library.js`・`js/main.js`・`js/spectrum.js`・`js/video-max.js`・`sw.js`）だけを差し替え、配布版ガイドの `docs/guide/start.md`・`docs/guide/en.md` には trk212・trk213 の段落だけを足した。`README-1.1.2.md` → **`README-1.1.3.md`**（`README.md` も同内容）・`README-SLIM.md`・`release/README.txt` の版を 1.1.3 にそろえた。**ZIPの形は 1.1.2 と同じ**（`index.html`＋`README.txt`＋`trk-files/`）。
+  - ZIP は **`2026-10-27 21:00`（UTC）** で組み立て（1.1.2 の `20:00` より新しい）＝**226エントリ・3,908,257 bytes**・`unzip -t` 破損なし・全エントリ同時刻・`sha256 7f4c04a964d681ad450eaf90749e4fb624e465fd7e84bbbcb2da50037f1df3f5`。
+  - `prepare-release --check` **OK**・ローカル配信で `/`・`trk-files/index.html`・`js/spectrum.js`・`sw.js`・`release-manifest.json` が 200・再検証は `20:00` で **200**／`21:00` で **304**。
+  - **1.1.0・1.1.1・1.1.2 のZIPと Drive の `trk-1.1.0`／`trk-1.1.1`／`trk-1.1.2` はそのまま**（同じ名前で作り直さない）。1.1.3 は別ZIP・別フォルダー（`trk-1.1.3`）。
+
+- **⏱ trk213：「ここをプレビュー開始位置にする」を初期は出さない（2026-10-27・1.1.3 で配布）**：使わない人が誤って触り、曲ごとのプレビュー開始位置が変わるリスクを減らす。
+  - 設定 `core.settings.previewStartShow`（**初期オフ**）を追加。`resetVideoPrefs()` で `false` に戻す。
+  - 📊 スペクトラムの設定（⚙ 設定の「📊 スペクトラム（音の見える化）」とラックの「くわしい設定」）に **「⏱ 「ここをプレビュー開始位置にする」を表示」** のチェックを追加（`specPreviewSet`・説明つき・4言語）。
+  - `js/library.js` の `previewSetShown()`／`syncPreviewSetBtn()` が1か所で決め、`renderBanner()`・`updateSpBuilder()` とチェックの変更が通る。**オフにしたら開いている開始位置のバーも閉じる**。
+  - 曲ごとの `previewStart` は消さない。「⏮ 常に最初から再生する」は 🎵 サウンドとメディアプレーヤーから今までどおり。
+  - `sw.js` の cache は **`trk-v2026.10.27-trk213`**、`tests/trk213-preview-set-toggle.test.mjs`（6件）で **673 pass**。
+
+- **🖥 trk212：全画面の動画をホイールで拡大・縮小（2026-10-27・1.1.3 で配布）**：「全画面中の拡大・縮小が意図どおりに動かない」との指摘を受け、**全画面の中だけ**に効くズームを作り直した。
+  - **ホイール上＝拡大／下＝縮小**、**ポインターの位置を中心**、**1回 2%／5%（既定）／10%**（⚙ 設定 → 🎨 見た目）。**100%＝従来の全体表示**で、上限は 500%。
+  - **拡大中はドラッグでつまんで移動**（6px から）。**100% では効かせない**（左右の長押しシークと衝突させない）。**2本指のピンチ**も同じ。押すと 100% に戻る **🔍 {n}%** ボタンを上部に足した。
+  - 純関数（`zoomStepPercent`／`containSize`／`panLimit`・`clampPan`／`accumulateWheel`／`zoomAround`／`zoomFrame`）と `paint()` の `drawImage` 矩形、FI の `setTransform` を同じ矩形にそろえた。**パック画像は対象外**。
+  - 全画面を開くたび・曲が替わるたびに 100%。`panX`／`panY` は画面に対する割合で保持。文言は4言語、`sw.js` の cache は **`trk-v2026.10.27-trk212`**、`tests/trk212-video-zoom.test.mjs`（11件）で **667 pass**。
+
+- **📦 1.1.2：trk211 を配る版（2026-10-27）**：**アプリ本体は trk211**（1.1.1 のレビューで見つかった 🔓 の文面＝下の項目）。1.1.1 の配布ZIPの `trk-files/` を土台に、変わった **2ファイル**（`js/library.js`・`sw.js`）だけを差し替え、`README-1.1.1.md` → **`README-1.1.2.md`**（`README.md` も同内容）・`README-SLIM.md`・`release/README.txt` の版を 1.1.2 にそろえた。**ZIPの形は 1.1.1 と同じ**（`index.html`＋`README.txt`＋`trk-files/`）。
+  - ZIP は **`2026-10-27 20:00`（UTC）** で組み立て（1.1.1 の `19:00` より新しい）＝**226エントリ・3,899,166 bytes**・`unzip -t` 破損なし・全エントリ同時刻・`sha256 837086d22d73f6fdea0952dc4293d27871aa3acfb33bd0fa79c5e4781906556c`。
+  - `prepare-release --check` **OK**・ローカル配信で `/` 200・再検証は `19:00` で **200**／`20:00` で **304**。
+  - **1.1.0・1.1.1 のZIPと Drive の `trk-1.1.0`／`trk-1.1.1` はそのまま**（同じ名前で作り直さない）。1.1.2 は別ZIP・別フォルダー（`trk-1.1.2`）で配る。
+
+- **🔍 trk211：1.1.1 レビューの軽微（🔓 の文面・2026-10-27）**：レビューは「直さなくても配布には支障なし」としたが、🔓 の文面が実際に聞くフォルダーと食い違うのは案内として不親切なので直した。
+  - **原因**：`folderAutoKickShared` の拒否の枝が、`sharedPendingName` を更新せずに `showReconnect()`／`syncShareUI()` を呼んでいた（🔓 には前にセットした名前が残る）。
+  - **直し方**：`sharedPendingNameFrom(list)` を追加し、🔓 に出す名前を**次に聞く1本**（`prompt` の先頭・全部拒否なら先頭）に決め直す。`readSharedFolders`・`restoreSharedFolders`・`folderAutoKickShared`（拒否の後と読んだ後）・🔓 ボタン（拒否の後と成功後）の経路を通した。
+  - `sw.js` の cache を **`trk-v2026.10.27-trk211`** に。`tests/trk211-review.test.mjs`（6件）を追加し **656 pass**。trk208 のサンプルに新しい関数を足し、trk210 の cache 検査は「trk210 以降」に緩めた（版が進むたびに直さないため）。
