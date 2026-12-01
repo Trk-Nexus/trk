@@ -209,3 +209,17 @@ cd /tmp/browser && LD_LIBRARY_PATH=/tmp/al2023x/lib timeout 200 node color-schem
 
 ⚠ Puppeteer の `emulateMediaFeatures` は `forced-colors` を知りません（`Unsupported media feature`）。**CDP の `Emulation.setEmulatedMedia`** で当ててください。
 ⚠ `color-scheme` は**継承**するので、子要素の `getComputedStyle(el).colorScheme` は空文字です。「上書きが 0 件か」で見ます。
+
+## 18. 数字の桁が揃っているか（trk343・M5-b）
+
+`tools/smoke/tabular-numbers-smoke.mjs`。タブの曲数・曲の行のベスト・記録の 1 行・見出しの件数で、数字の幅が動かないかを見ます。
+
+```sh
+cp /home/user/trk/tools/smoke/tabular-numbers-smoke.mjs /tmp/browser/tabular-numbers.mjs
+cd /tmp/browser && LD_LIBRARY_PATH=/tmp/al2023x/lib timeout 200 node tabular-numbers.mjs
+```
+
+見ること：同じ桁数なら**字が変わっても幅が同じ**（1/7・3/5・0/9）→ 桁が増えれば幅も増える（1 < 10 < 100）→ **計算値が `tabular-nums`**（4 か所）→ エラー 0。期待は **8 OK / 0 NG**、errors 0。スクリーンショットは `/home/user/smoke-tabular-numbers.png`。
+
+⚠ **この環境の代替フォントは数字が元から同じ幅**なので、幅の実測だけでは差が出ません（`tabular` を外しても同じ幅になる）。計算値と併せて見てください。
+⚠ `.libTab .libTabN` のような**子孫の選択子**は、親（`.libTab`）の中に置かないと当たりません。
