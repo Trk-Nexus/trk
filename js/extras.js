@@ -156,7 +156,7 @@ function drawGhost() {
   const g = core.skin().game, x = vertical ? 760 : 70, y = 226;
   core.ctx.save();
   core.ctx.font = `800 18px ${core.fontFamily()}`; core.ctx.textAlign = "left"; core.ctx.textBaseline = "middle";
-  const t = `👻 ${diff >= 0 ? "+" : "−"}${Math.abs(diff).toLocaleString()}`;
+  const t = `👻 ${diff >= 0 ? "+" : "−"}${core.fmtNumber(Math.abs(diff))}`;   /* 🌏 trk344：いまのことばの桁区切り */
   core.ctx.lineWidth = 4; core.ctx.strokeStyle = "rgba(0,0,0,.6)"; core.ctx.strokeText(t, x, y);
   core.ctx.fillStyle = diff >= 0 ? g.perfect : g.miss; core.ctx.fillText(t, x, y);
   core.ctx.restore();

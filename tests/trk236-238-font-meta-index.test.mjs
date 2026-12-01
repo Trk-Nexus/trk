@@ -31,8 +31,13 @@ function loadModule() {
     document: { readyState: "complete", getElementById: () => null, createElement: () => ({ style:{}, append(){}, addEventListener(){} }) },
     addEventListener: () => {}, confirm: () => true, CSS: { escape: s => s }, tr: k => k, Blob, Uint8Array, Date,
   };
+  /* 🌏 trk344：並べ替えは `window.Trk.core.cmpText`（いまのことばで）を使う。
+     この検査は目録モジュールだけを動かすので、ことばの指定は「今までと同じ `ja`」の小さな代役を渡す。 */
   sandbox.window = sandbox;
   vm.createContext(sandbox);
+  /* 🌏 trk344：並べ替えは `window.Trk.core.cmpText`（いまのことばで）を使う。目録モジュールだけを動かすので、
+     ことばは「今までと同じ `ja`」の小さな代役を、文脈を作った**あと**に渡す（window＝sandbox の後）。 */
+  sandbox.Trk = { core: { cmpText: (a, b) => String(a).localeCompare(String(b), "ja", { numeric: true }) } };
   vm.runInContext(src, sandbox, { filename: "js/pack-catalog.js" });
   return sandbox.window.Trk.packCatalog;
 }

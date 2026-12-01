@@ -442,7 +442,7 @@ function packUsageInfo(recs, cap, top) {
   const limit = Number.isFinite(cap) && cap > 0 ? cap : 0;
   const pct = limit ? Math.min(100, Math.round((total / limit) * 100)) : 0;
   const want = Number.isFinite(top) ? Math.max(0, Math.floor(top)) : 3;
-  const heaviest = items.slice().sort((a, b) => b.bytes - a.bytes || a.name.localeCompare(b.name)).slice(0, want);
+  const heaviest = items.slice().sort((a, b) => b.bytes - a.bytes || core.cmpText(a.name, b.name)).slice(0, want);   /* 🌏 trk344 */
   return { count: list.length, total, cap: limit, capped: limit > 0, pct, unused: { count: unusedCount, bytes: unusedBytes }, heaviest };
 }
 /* まとめて消すときに、実際に消せるものだけを選び直す（画面の選択が古くても安全に）。

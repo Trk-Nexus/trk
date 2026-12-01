@@ -41,7 +41,10 @@ function between(src, startMarker, endMarker) {
 const calcSource = between(custom,
   "function packRecordBytes(record) {",
   "/* ---------- 💾 trk234：ここまで計算（この下は画面） ---------- */");
-const ctx = vm.createContext({ console, Number, Math, Object, Array, Set, Map, String, Boolean, JSON });
+/* 🌏 trk344：並べ替えは `core.cmpText`（いまのことばで）を使うので、切り出した計算には
+   その 1 つだけを渡す。vm の中の文字列は別 realm なので、素の `localeCompare` を使う小さな代役にする。 */
+const core = { cmpText: (a, b) => String(a == null ? "" : a).localeCompare(String(b == null ? "" : b), "ja", { numeric: true }) };
+const ctx = vm.createContext({ console, Number, Math, Object, Array, Set, Map, String, Boolean, JSON, core });
 vm.runInContext(`${calcSource}
   globalThis.packSizeText = packSizeText;
   globalThis.packRecordSize = packRecordSize;

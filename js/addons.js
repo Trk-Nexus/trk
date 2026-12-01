@@ -472,7 +472,8 @@ function installWithConsent(text, filename, allowRawCode = false) {
 }
 function stamp(ms) {
   if (!ms) return "-";
-  try { return new Date(ms).toLocaleDateString(); } catch (_) { return "-"; }
+  /* 🌏 trk344：日付も、いまのことばで（`ja` の画面で英語の日付になっていた） */
+  try { return new Date(ms).toLocaleDateString(core.localeOf()); } catch (_) { return "-"; }
 }
 function installText(text, filename, fingerprint, allowRawCode = false) {
   const filename2 = String(filename || "(text)");

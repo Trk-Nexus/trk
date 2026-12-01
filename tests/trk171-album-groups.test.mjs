@@ -31,6 +31,9 @@ function cmpSandbox() {
     window: {},
     songTagsOf: it => (it && it._tags) || null,
     songDisplayMeta: it => (it && it._meta) || { title:"", artist:"", album:"" },
+    /* 🌏 trk344：並べ替えは `core.cmpText`（いまのことばで）を使う。この検査は並べ方の**規則**を見るので、
+       ことばは今までと同じ `ja` の小さな代役を渡す（数字を数として見る指定も同じ）。 */
+    core: { cmpText: (a, b) => String(a == null ? "" : a).localeCompare(String(b == null ? "" : b), "ja", { numeric: true }) },
     Number, Math, String, console,
   };
   vm.createContext(sandbox);
