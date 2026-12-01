@@ -7,14 +7,15 @@
    ソース（軽量）で見るときは SMOKE_VARIANT=slim SMOKE_BASE=http://127.0.0.1:8770（index.html 直下）。
    runner（run-all.mjs）からは、どちらの環境変数も自動で渡ります。
 
-   見るのは 6 つ（軽量版 5・全部入り 1）：
+   見るのは 8 つ（軽量版 6・全部入り 2）：
      ① 案内は**リスト**（ol/li・3 項目）で、`<br>` の羅列ではない
      ② 1 項目目が「**この版では動きません**」（モデルを入手しても、この版では動かない）
      ③ 入手先リンクに `title` と `aria-describedby`（焦点が当たると手順まで読む）
      ④ リンクは Tab で届き、**押す前に**読み上げの説明が付いている（role/名前つき）
      ⑤ ページのエラー 0
      ⑥ 全部入りでは、この案内は**出ない**（同梱モデルのボタンだけ）
-   期待は 6 OK / 0 NG。
+     ⑦ 段との付き合い方：軽量版は**スタンダードで出て簡素な段では隠れる**／全部入りは今までどおり（trk355）
+   期待は 8 OK / 0 NG。
 */
 import puppeteer from "puppeteer-core";
 import chromium from "@sparticuz/chromium";
@@ -119,10 +120,43 @@ for (const [name, url] of Object.entries(URLS)) {
     });
     ok("④ リンクに焦点が当たり、そのとき手順（3 項目）が結ばれている",
       focus.shown === true && focus.focused === true && focus.stepsLen === 3, JSON.stringify(focus));
+    /* ⑦ 段との付き合い方（trk355）：軽量版は**スタンダードで出て、いちばん簡素な段では隠れる**。
+       ここを間違えると「理由の案内に届かない」か「死んだ 3D の設定が全部出る」のどちらかになる。 */
+    const levels = await page.evaluate(async () => {
+      const out = {};
+      const panel = document.getElementById("mmdPanel");
+      for (const lv of ["simple", "standard", "pro"]) {
+        const btn = [...document.querySelectorAll("[data-set-level-btn]")].find(b => b.dataset.setLevelBtn === lv);
+        if (btn) btn.click();
+        await new Promise(r => setTimeout(r, 350));
+        out[lv] = getComputedStyle(panel).display;
+      }
+      return out;
+    });
+    ok("⑦ 軽量版：スタンダードで出て、いちばん簡素な段では隠れる（段 2 に下げてある）",
+      levels.standard === "block" && levels.pro === "block" && levels.simple === "none",
+      JSON.stringify(levels));
   } else {
     ok("⑥ 全部入りでは、この案内は出ない（同梱モデルのボタンだけ）",
       state.listTag === null && state.btnText !== null && (state.linkText === null),
       JSON.stringify({ list: state.listTag, btn: state.btnText, link: state.linkText }));
+    /* ⑦ 全部入りは今までどおり（スタンダードでは隠れ、プロで出る）＝軽量版の都合で段を動かしていない */
+    const levelsFull = await page.evaluate(async () => {
+      const out = {};
+      const panel = document.getElementById("mmdPanel");
+      try { window.Trk.core.openSettings(); } catch (_) {}
+      await new Promise(r => setTimeout(r, 300));
+      for (const lv of ["simple", "standard", "pro"]) {
+        const btn = [...document.querySelectorAll("[data-set-level-btn]")].find(b => b.dataset.setLevelBtn === lv);
+        if (btn) btn.click();
+        await new Promise(r => setTimeout(r, 350));
+        out[lv] = getComputedStyle(panel).display;
+      }
+      return out;
+    });
+    ok("⑦ 全部入り：段は今までどおり（スタンダードで隠れ、プロで出る）",
+      levelsFull.standard === "none" && levelsFull.simple === "none" && levelsFull.pro === "block",
+      JSON.stringify(levelsFull));
   }
   ok(`⑤ ${name}: ページのエラー 0`, errors.length === 0, errors.join(" | "));
   try { browser.process()?.kill("SIGKILL"); } catch (_) {}

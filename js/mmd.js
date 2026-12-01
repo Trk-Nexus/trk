@@ -1203,10 +1203,8 @@ async function findPresets() {
   /* 🩷 trk354：この版に 3D の部品が入っていないなら、**画面に印を出す**（⚙ の段の判断がこれを見る）。
      印が無いと、軽量版では 🩷 MMD の欄ごと段で隠れてしまい、「なぜ 3D が無いか」を説明する所が消える。 */
   const noEngineHere = guides.some(g => g.man && g.man.engine === false);
+  /* 印は 1 つだけ（`js/settings-level.js` がこれを見て、軽量版の 🩷 MMD を段 2 に下げる） */
   try { document.documentElement.dataset.trkNoEngine = noEngineHere ? "1" : "0"; } catch (_) {}
-  /* 🩷 trk354：欄そのものにも印を付ける（CSS が「段で隠さない」を 1 本の規則で上書きするため）。
-     印が無いと、軽量版では 🩷 MMD の欄ごと段（3）で隠れて、「なぜ動かないか」を書いた案内に届かない。 */
-  try { const pnl = core.$("mmdPanel"); if (pnl) { if (noEngineHere) pnl.dataset.noEngine = "1"; else delete pnl.dataset.noEngine; } } catch (_) {}
   renderPresetRow();
 }
 function renderPresetRow() {
