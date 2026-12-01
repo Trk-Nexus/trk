@@ -102,6 +102,40 @@ node -e 'import("html-validate").then(async ({HtmlValidate})=>{const r=await new
 - 実ブラウザでは **axe DevTools**・**Lighthouse**・**<https://validator.w3.org/nu/>** を一度（本番 URL でも可）。この環境からは到達できませんでした
 - 点検は**隠れている画面も開けて**行う（axe は隠れた要素を飛ばすため）。設定画面なら `#settingsScreen.hidden = false` ＋ 中の `<details>` を `open = true`
 
+## 6. 初期読み込みを測りたいとき（手順・trk358）
+
+`npm run check` には入れません（Chromium が要るため）。**数える所が 2 つある**のがこの道具の勘どころで、
+①は「リポジトリの `index.html` がそのまま読む物」を**ディスクから**、②〜⑤は「実際に起動したとき」を**ブラウザから**数えます。
+
+```sh
+# 1) 画面を出す（別端末で）
+cd /home/user/trk && python3 -m http.server 8770 --bind 0.0.0.0
+
+# 2) 測る（--repo= は index.html のある所）
+cd /tmp/browser && LD_LIBRARY_PATH=/tmp/al2023x/lib \
+  node /home/user/trk/tools/measure-boot.mjs --repo=/home/user/trk \
+       --url=http://127.0.0.1:8770/index.html --runs=3 --json=/tmp/boot.json
+```
+
+| 節 | 何を数えるか | どこから |
+|---|---|---|
+| ① 殻の重さ | `index.html` が読む CSS/JS の raw と gzip（重い順 15 件） | ディスク |
+| ② 実際の通信 | 要求本数・種別ごとのバイト（キャッシュを止めた初回） | ブラウザ |
+| ③ 人が待つ時間 | FCP / DOMContentLoaded / load / JS ヒープ | ブラウザ |
+| ④ 起動の内訳 | 1 本ごとの実行時間（`PerformanceResourceTiming.duration`） | ブラウザ |
+| ⑤ 重い順 | 転送量の多い順（`Content-Length`） | ブラウザ |
+
+- `--runs=` は**同じ条件で何回かけて中央値を取るか**（既定 1）。ばらつきが大きいので **3 以上**を推奨
+- サイズは `Content-Length` から取ります（`decodedBodySize` はキャッシュを止めると 0 になるため）
+- **この環境の数字は「2 コア・ヘッドレス・localhost」のもの**です。実機（iPhone）の体感とは別物なので、
+  「実機で確かめた」とは書きません（`HANDOFF.md` §8 の約束）
+
+**2026-12-01（trk358）の記録**：殻 **91 ファイル・4.82 MB（gzip 1.54 MB）**＋`index.html` 178 KB、
+初回 **91 本・4.93 MB**、**FCP 848〜972 ms・DCL 1.6〜1.9 s・load 1.7〜1.9 s・JS ヒープ 17 MB**。
+`<script>` に全部 `defer` を付ける案は、測ったら **FCP 816 ms でほぼ誤差**だったので採りませんでした
+（`sw.js` の先読みと `DOMContentLoaded` の並びを触る割に効かない）。次に効きそうな順は
+[`BACKLOG-2026-11-02.md`](BACKLOG-2026-11-02.md) の **M5** に書いてあります。
+
 ---
 
-最終更新: 2026-12-01（**axe-core 4.14.1 を実ブラウザで再実行**・violations は `region` のみ＝§3 の判断どおり。色のコントラスト 2 件を直した。スキンは 53 種）
+最終更新: 2026-12-01（**trk358 で初期読み込みの計測手順 §6 を追加**。axe-core 4.14.1 の実ブラウザ再実行は trk356・violations は `region` のみ＝§3 の判断どおり。スキンは 53 種）
