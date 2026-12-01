@@ -66,7 +66,7 @@
 | **trk347** ✅ | M6-c 破壊的な確認② | B-2 の残り・B-3 | `study-room.js`・`tv-dock.js`・`synth-mode.js`・`addons.js`（12 か所） | 中 | 同上＋**打たせた文字が合わなければ消さない**（合言葉は trk346 で `promptDialog` に移し済み） | `tests/trk347-*` **28 件**＋smoke 10 OK |
 | **trk348** ✅ | M6-d 残りの小窓（危なくない `confirm`／`prompt`） | B-2 の残り | `title-font.js`（2）・`share-inbox.js`・`main.js`・`fx.js`・`media-player-mode.js`（2）・`backup.js`・`pack-catalog.js`（2）＝10 か所 | 中 | 同じ約束（`await`／`confirmThen`・危ない側だけ赤）・**画面の file から素の窓は 0**（例外は `core.js` の脱出口 3 か所） | `tests/trk348-*` **40 件**＋smoke 8 OK |
 | **trk349** ✅ | M7-a 並べ替え | C-1 | `js/library.js`（`plMoveSong` と行の ↑／↓）・`css/style.css`・言葉 2 個 ×4 言語 | 中 | キーボードだけで並べ替えられる・読み上げ名が変わる・端は押せない・ドラッグは残す | `tests/trk349-*` **16 件**＋smoke 7 OK（同梱曲が 1 本なので行は 1 つ） |
-| **trk350** | M7-b メニュー | C-2 | `js/favs.js`・`css/style.css` | 低 | 出るとき・消えるときに滑らか・`reduced-motion` では動かない | `tests/trk350-*` 6 件＋smoke |
+| **trk350** ✅ | M7-b メニュー | C-2 | `js/favs.js`・`css/style.css` | 低 | 出るとき・消えるときに滑らか・`reduced-motion` では動かない・**焦点は body に落とさない** | `tests/trk350-*` **14 件**＋smoke 6 OK |
 | **trk351** | まとめ | 配布の作り直し（`-2026-12-01g`）と HANDOFF の棚卸し | `dist/`・HANDOFF | 低 | 2 配布の smoke が 0 NG | — |
 
 **進め方**：1 版＝1 PR。版ごとに「**変えた範囲と理由**」「**変えていないこと**」「**ブラウザで見たこと**」を HANDOFF §7 に残す（trk338〜trk341 と同じ形）。

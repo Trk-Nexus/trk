@@ -304,3 +304,16 @@ cd /tmp/browser && LD_LIBRARY_PATH=/tmp/al2023x/lib timeout 240 node reorder.mjs
 見ること：プレイリストのタブを開くと曲の行に ↑／↓（**ボタン・44px 以上**）→ 一番上の ↑ は押せない → 読み上げ名に「曲名（1/3）」→ **キーボードの Enter だけ**で 1 つ下へ動く → **同じ曲の同じ向きのボタンへ焦点が戻る** → 「すべての曲」のタブには出ない → エラー 0。期待は **7 OK / 0 NG**。スクリーンショットは `/home/user/smoke-keyboard-reorder.png`。
 
 ⚠ このビルドの同梱曲は 1 本だけなので、**行は 1 つ（ボタン 2 つ）**しか描かれません。2 行以上のときの「一番下の ↓ は押せない」は `tests/trk349-keyboard-reorder.test.mjs` の `plMoveSong` と行の作りで見ています（smoke は 1 行の実測）。
+
+## 25. ⭐ のメニューが滑らかに出入りするか（trk350・M7-b）
+
+`tools/smoke/menu-transition-smoke.mjs`。
+
+```sh
+cp /home/user/trk/tools/smoke/menu-transition-smoke.mjs /tmp/browser/menu.mjs
+cd /tmp/browser && LD_LIBRARY_PATH=/tmp/al2023x/lib timeout 240 node menu.mjs
+```
+
+見ること：開いた直後**透明から**始まる（0 < opacity < 1 の途中がある＝`@starting-style` が効いている）→ 出切ると opacity 1・変形なし → 品書きを押すと `isClosing` が付き**すぐには消えない** → 少し待つと消え、**焦点が body に落ちない** → `prefers-reduced-motion: reduce` では途中の濃さを作らない → エラー 0。期待は **6 OK / 0 NG**。スクリーンショットは `/home/user/smoke-menu-transition.png`。
+
+⚠ 品書きを選ぶと**一覧そのものが作り直され**、押した ⋯ボタンは消えます（実測）。`js/favs.js` は「同じ読み上げ名の ⋯ボタン → 一覧の中の押せるもの」の順で焦点を探し直し、**body に落とさない**ようにしています。

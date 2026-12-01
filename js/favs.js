@@ -427,15 +427,66 @@ function exportText(kind) {
 }
 
 /* ---------- ⭐ のメニュー（ドック・曲リスト・設定から、同じものを使う） ---------- */
-let menuEl = null;
-function closeMenu() {
-  if (!menuEl) return;
+let menuEl = null, menuReturnFocus = null, menuReturnName = "", menuCloseTimer = 0;
+/* 🗣 trk350（M7-b）：メニューの出入りを滑らかに（`@starting-style` ＋ `transition-behavior: allow-discrete`）。
+   ・出るとき（`isClosing`）は**すぐには消さない**＝CSS の遷移が見えるようにする。
+     消すのは遷移が終わったあと（`vise` の `transitionend`）。CSS が効かない環境・`prefers-reduced-motion` でも
+     取り残さないよう、**時計でも必ず消す**（二重の安全）。
+   ・焦点は、**閉じ切ってから**押した所へ戻す（途中で戻すと、消えるメニューの上に焦点が残って読み上げが乱れる）。
+   ・`prefers-reduced-motion: reduce` のときは、今までどおり**すぐ消す**（動かさない）。 */
+function menuReduceMotion() {
+  try { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (_) { return false; }
+}
+/* 閉じたあと、押した所へ焦点を戻す。
+   ⚠ 品書きを選ぶと一覧を作り直すので、**押したボタンそのものは消えています**（実測：焦点が body に落ちた）。
+   そこで「同じ読み上げ名の ⋯ ボタン」を探し直し、見つからなければ一覧の箱へ。
+   どこにも戻せないときだけ body のままにします（焦点を奪って別の操作を始めない）。 */
+function restoreMenuFocus() {
+  const back = menuReturnFocus, name = menuReturnName;
+  menuReturnFocus = null; menuReturnName = "";
+  if (!back) return;
+  let target = back;
+  if (back.isConnected === false) {
+    let again = null;
+    if (name) { try { again = [...document.querySelectorAll('[aria-haspopup="menu"]')].find(n => n.getAttribute("aria-label") === name) || null; } catch (_) {} }
+    /* 一覧の箱は #libList の**中身**（inert ではない外側の要素）へ。無ければ行そのものへ。
+       ⚠ #libList 自体は描き直しで `inert` になることがあるので、その中へは戻さない（実測で焦点が body に落ちた）。 */
+    if (!again) { try { again = document.querySelector("#libList button, #libList [tabindex]") || null; } catch (_) {} }
+    if (!again) { try { again = document.querySelector(".favList button") || null; } catch (_) {} }
+    if (!again) return;
+    target = again;
+  }
+  try {
+    if (target.isConnected !== false && typeof target.focus === "function") target.focus({ preventScroll:true });
+  } catch (_) {}
+}
+function finishMenuClose() {
+  if (!menuEl || !menuEl.classList.contains("isClosing")) return;
+  clearTimeout(menuCloseTimer); menuCloseTimer = 0;
   try { menuEl.remove(); } catch (_) {}
   menuEl = null;
+  restoreMenuFocus();
+}
+function closeMenu(opt) {
+  if (!menuEl) return;
+  const instant = !!(opt && opt.instant) || menuReduceMotion();
   document.removeEventListener("pointerdown", onDocDown, true);
   document.removeEventListener("keydown", onDocKey, true);
+  if (instant) {
+    try { menuEl.remove(); } catch (_) {}
+    menuEl = null;
+    restoreMenuFocus();
+    return;
+  }
+  menuEl.classList.add("isClosing");
+  const el = menuEl;
+  el.addEventListener("transitionend", e => { if (e.target === el) finishMenuClose(); }, { once:true });
+  /* 時計の保険（transitionend が来ない環境・タブが裏に回ったとき） */
+  clearTimeout(menuCloseTimer);
+  menuCloseTimer = setTimeout(finishMenuClose, 260);
 }
-function onDocDown(e) { if (menuEl && !menuEl.contains(e.target)) closeMenu(); }
+/* ⚠ 外側を押したときは**すぐ**消す（次に押した所の操作を、消えかけのメニューが邪魔しないように） */
+function onDocDown(e) { if (menuEl && !menuEl.contains(e.target)) closeMenu({ instant:true }); }
 function onDocKey(e) { if (e.key === "Escape") closeMenu(); }
 function menu(anchor, kind, id) {
   closeMenu();
@@ -443,11 +494,13 @@ function menu(anchor, kind, id) {
   const isPin = pinned(kind, id);
   const box = fEl("div", "favMenu");
   box.setAttribute("role", "menu");
+  box.dataset.trkMenu = "fav";   /* 🗣 trk350：出入りの遷移（CSS）と見張りの目印 */
   const head = fEl("div", "favMenuHead", nameOf(kind, id) + (isPin ? " 📌" : ""));
   box.append(head);
   const mk = (label2, fn, cls) => {
     const b = fEl("button", "favMenuItem" + (cls ? " " + cls : ""), label2);
     b.type = "button";
+    /* 品書きを選んだら閉じる（出るときの滑らかさは closeMenu が持ちます）。焦点は閉じ切ってから戻ります */
     b.addEventListener("click", () => { closeMenu(); const r = fn(); if (r && r.ok === false) rmsg(r); });
     box.append(b);
   };
@@ -462,6 +515,9 @@ function menu(anchor, kind, id) {
     mk(isPin ? ftr("favUnpin") : ftr("favPin"), () => { const r = togglePin(kind, id); if (r.ok) { toast(ftr(r.pinned ? "favPinnedOn" : "favPinnedOff")); refresh(); } return r; });
   }
   document.body.append(box);
+  /* 🗣 trk350：閉じたあと、押した所へ焦点を戻せるように覚えておく（キーボードの人は特に） */
+  menuReturnFocus = anchor && anchor.focus ? anchor : null;
+  menuReturnName = anchor && anchor.getAttribute ? (anchor.getAttribute("aria-label") || "") : "";
   /* 押したボタンの近くに出す（画面の外へはみ出さないように） */
   try {
     const r = anchor && anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : { left:20, top:20, bottom:40, width:0 };
