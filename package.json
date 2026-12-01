@@ -7,6 +7,10 @@
   "license": "GPL-3.0-or-later",
   "scripts": {
     "release": "node tools/prepare-release.mjs",
+    "pack": "node tools/pack-standalone.mjs",
+    "pack:check": "node tools/pack-standalone.mjs --check-only --variant=full && node tools/pack-standalone.mjs --check-only --variant=slim",
+    "pack:full": "node tools/pack-standalone.mjs --variant=full",
+    "pack:slim": "node tools/pack-standalone.mjs --variant=slim",
     "check": "node tools/check-repo.mjs && node tools/check-security.mjs && node tools/check-a11y.mjs && node tools/check-vendor.mjs && node tools/check-mmd-motion-data.mjs && node tools/check-study-room.mjs && node tools/check-lite.mjs && node tools/check-skin-contrast.mjs && node tools/run-tests.mjs",
     "test": "node tools/run-tests.mjs",
     "check:lite": "node tools/check-lite.mjs",
