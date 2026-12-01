@@ -2013,7 +2013,19 @@ dialog.plDialog .plCard{max-height:min(86dvh,720px);overflow:auto}
   background:transparent;color:var(--ui-text);border:1px dashed var(--ui-border);opacity:.9}
 .favMenu{position:fixed;z-index:60;min-width:210px;max-width:min(320px,90vw);padding:6px;border-radius:14px;
   background:var(--ui-panel,rgba(20,20,24,.97));color:var(--ui-text);border:1px solid var(--ui-border);
-  box-shadow:0 12px 30px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:2px}
+  box-shadow:0 12px 30px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:2px;
+  /* 🗣 trk350（M7-b）：⭐ のメニューの出入り。trk276（📚 の棚）・trk286（ターミナル）と**同じ形**。
+     `@starting-style` で「出る前の姿」を決め、`allow-discrete` で `display` の切り替えも跨ぐ。
+     古いブラウザは遷移が付かず、そのまま出る／消えるだけ（崩れません）。 */
+  transform:translateY(0) scale(1);opacity:1;
+  transition:opacity .16s ease-out,transform .16s ease-out;
+  transform-origin:top center}
+@starting-style{.favMenu[data-trk-menu]{opacity:0;transform:translateY(-4px) scale(.98)}}
+/* 消えるとき（js/favs.js が `isClosing` を付けて、遷移が終わってから DOM から外します） */
+.favMenu.isClosing{opacity:0;transform:translateY(-4px) scale(.98);pointer-events:none}
+/* 動かさない設定のときは、今までどおり「瞬間に開く・瞬間に消える」 */
+@media (prefers-reduced-motion:reduce){.favMenu,.favMenu.isClosing{transition:none}
+  @starting-style{.favMenu[data-trk-menu]{opacity:1;transform:none}}}
 .favMenuHead{font-size:.75rem;opacity:.75;padding:6px 8px 8px;border-bottom:1px solid var(--ui-border);margin-bottom:4px;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .favMenuItem{text-align:left;padding:9px 10px;font-size:.875rem;border-radius:9px;background:transparent;color:inherit;

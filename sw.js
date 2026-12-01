@@ -101,7 +101,7 @@
    居ない差し戻し ID まで書いていた）と M3（フェードの途中で巻き戻すと音量が下がったまま）を直し、
    推奨の 1 行（iOS ではフェードが効かない・更新直後に崩れたら開き直す）を足しました。
    tools/import-skin-catalog.mjs・js/media-player-mode.js・js/i18n.js が変わったので、名前を上げます。 */
-const CACHE = "trk-v2026.12.01-trk349";
+const CACHE = "trk-v2026.12.01-trk350";
 const CACHE_PREFIX = "trk-";
 /* 🧭 trk252（2026-11-02）：CacheStorage に**実在させる名前**には `trkPWA-` を先頭に付けるようにしました。
    同じオリジンに別の trk!（上流 `/trk/` など）が在ると、相手が「`trk-` 始まりは全部消す」旧式の掃除を
