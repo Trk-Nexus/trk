@@ -21,6 +21,14 @@ const URL = process.env.SMOKE_URL || "http://127.0.0.1:8770/index.html";
 const exe = await chromium.executablePath();
 const log = [];
 let ng = 0;
+/* 🔒 trk353：`browser.close()` が**返ってこない**ことがある（この環境で実測：2 回目の close が 300 秒待っても戻らず、
+   単体で流すと 33 秒かかって戻る）。待ち続けると次の確認が永久に始まらないので、**5 秒で見切りをつけて殺す**。
+   画面はもう閉じているので、殺しても確かめた内容は変わらない。 */
+async function closeQuietly(browser) {
+  const closing = browser.close().catch(() => {});
+  await Promise.race([closing, new Promise(res => setTimeout(res, 5000))]);
+  try { browser.process()?.kill("SIGKILL"); } catch (_) {}
+}
 const ok = (name, pass, extra = "") => { if (!pass) ng++; log.push(`${pass ? "OK" : "NG"} ${name}${extra ? "  " + extra : ""}`); };
 
 async function open(prefs, viewport = { width: 1280, height: 900 }) {
@@ -149,7 +157,7 @@ const boxState = page => page.evaluate(() => {
     JSON.stringify({ role: off.role, tabindex: off.boxTabindex, tabindexes: off.tabindexes }));
 
   ok("①〜⑥ ページのエラーなし", errors.length === 0, errors.join(" | "));
-  await browser.close();
+  await closeQuietly(browser);
 }
 
 /* ---------- ⑦：320px（ツールバーの設定を入れたまま） ---------- */
@@ -168,7 +176,7 @@ const boxState = page => page.evaluate(() => {
   ok("⑦ 320px でも道具箱ははみ出さない（4 つとも出る）",
     narrow.left >= 0 && narrow.right <= narrow.docWidth && !narrow.overflow && narrow.buttons === 4, JSON.stringify(narrow));
   ok("⑦ ページのエラーなし", errors.length === 0, errors.join(" | "));
-  await browser.close();
+  await closeQuietly(browser);
 }
 
 console.log(log.join("\n"));

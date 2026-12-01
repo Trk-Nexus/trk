@@ -16,11 +16,16 @@ const handoff = read("docs/HANDOFF.md");
 const rowsOf = text => [...text.matchAll(/^\| (\d+) \| .*\|$/gm)].map(m => Number(m[1]));
 
 describe("trk352 実機の 1 枚", () => {
-  test("版と cache が sw.js・index.html と一致する", () => {
+  /* ⚠ この 1 枚は trk352 時点の**配付物**。版が進んでも中身（試す項目）は変わらないので、
+     「いまの版」と一致することは求めない（求めると毎回赤くなる）。代わりに **古びていないこと** だけ見る：
+     版が trk352 以降で、cache の形が正しい。 */
+  test("版と cache の形が正しい（古びていない）", () => {
     const build = (read("index.html").match(/name="trk-build" content="([^"]+)"/) || [])[1];
     const cache = (sw.match(/const CACHE = "([^"]+)"/) || [])[1];
-    assert.ok(doc.includes(`trk-build=${build}`), "trk-build が一致");
-    assert.ok(doc.includes(cache), "cache 名が一致");
+    assert.match(doc, /trk-build=trk\d{3}/, "trk-build の形が書いてある");
+    assert.match(doc, /trk-v\d{4}\.\d{2}\.\d{2}-trk\d{3}/, "cache 名の形が書いてある");
+    assert.ok(Number(build.replace(/\D/g, "")) >= 352, `版が trk352 以降（いま ${build}）`);
+    assert.match(cache, /^trk-v\d{4}\.\d{2}\.\d{2}-trk\d+$/, "sw.js の cache も同じ形");
     assert.match(doc, /# 実機の記入式 1 枚 — trk330〜trk35\d/);
   });
 
