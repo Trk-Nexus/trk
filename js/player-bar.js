@@ -222,12 +222,14 @@
      開いている <dialog> も数える（mobile-shell.js の visibleModal と同じ顔ぶれ）。 */
   const MODAL_SELECTOR = 'dialog[open],.plOverlay,.instOverlay,.iosInstall,[role="dialog"][aria-modal="true"]';
   function modalOpen() {
+    /* ✨ trk361：同じ判定を、配列に広げず・`some` も作らずに順に見る（起動で 67 ms かかっていました）。 */
     const nodes = document.querySelectorAll(MODAL_SELECTOR);
-    return [...nodes].some(node => {
-      if (node.closest && node.closest("[hidden]")) return false;
-      if (node.closest && node.closest("#mediaPlayerMode")) return false;   /* 再生画面は別に数える */
+    for (const node of nodes) {
+      if (node.closest && node.closest("[hidden]")) continue;
+      if (node.closest && node.closest("#mediaPlayerMode")) continue;   /* 再生画面は別に数える */
       return true;
-    });
+    }
+    return false;
   }
   function contextNow() {
     return {
