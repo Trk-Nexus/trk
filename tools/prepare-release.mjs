@@ -136,9 +136,9 @@ export function checkDocLinks(dir) {
   const outside = rel => !rel || rel === ".." || rel.startsWith("../");
   const exists = rel => outside(rel) || fs.existsSync(path.join(root, rel));
   const basenames = new Set(files.map(f => path.posix.basename(f)));
-  /* 🧩 trk335：軽量配布の案内（00-この版に入っていないもの.txt）は、アプリの外（trk-files/ の直下）に
+  /* 🧩 trk335：軽量配布の案内（00-NOT-INCLUDED.txt）は、アプリの外（trk-files/ の直下）に
      置きます。README.txt がその名前を書いていても「入っていない」と誤判定しないよう、名前だけ許します。 */
-  basenames.add("00-この版に入っていないもの.txt");
+  basenames.add("00-NOT-INCLUDED.txt");
   for (const rel of files) {
     if (!DOC_EXT.has(path.extname(rel).toLowerCase())) continue;
     const text = fs.readFileSync(path.join(root, rel), "utf8");

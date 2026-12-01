@@ -127,7 +127,8 @@ export const VARIANT_NOTICES = {
      ・trk-files/ の直下に置く 00-この版に入っていないもの.txt（開いたあとでも読める）
     ⚠ 配らないフォルダの中（assets/mmd/lat-miku/README.md など）には置かない。
       そのフォルダごと配らないので、案内も一緒に消える（trk335 で踏んだ落とし穴）。 */
-export const NOTICE_FILE = "00-この版に入っていないもの.txt";
+/* 名前は ASCII にする（古い解凍ツールで名前が化けないように）。中身は 4 言語で書く。 */
+export const NOTICE_FILE = "00-NOT-INCLUDED.txt";
 export function missingDataNotices(variant) {
   if (variant !== "slim") return [];
   return ["mmd", "demoAudio"].map(kind => ({ kind, ...VARIANT_NOTICES[kind] }));
@@ -309,6 +310,7 @@ export function noticeText(variant) {
   const head = variantHeading(variant);
   const out = [];
   out.push("trk! — この版に入っていないもの / Not included in this build");
+  out.push("（このファイル: trk-files/" + NOTICE_FILE + "）");
   out.push("=".repeat(60));
   out.push("");
   out.push(`${head.ja} ／ ${head.en}`);
