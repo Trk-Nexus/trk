@@ -120,9 +120,10 @@ describe("trk346 置き換えの残りは、まだ触っていない画面だけ
       assert.doesNotMatch(bare(src), /[^.\w]confirm\(/, `${name} に confirm( が残っている`);
   });
 
-  test("trk347 で置き換える画面（study-room・tv-dock・synth-mode・addons）は、この版では触らない", () => {
+  /* 🗣 trk347 で study-room・tv-dock・synth-mode・addons も置き換え済み（素の confirm は 0 か所） */
+  test("trk347 の 4 画面も置き換え済み（素の confirm( は 0 か所）", () => {
     for (const f of ["js/study-room.js", "js/tv-dock.js", "js/synth-mode.js", "js/addons.js"])
-      assert.match(bare(read(f)), /[^.\w]confirm\(/, `${f} は trk347 の担当`);
+      assert.doesNotMatch(bare(read(f)), /[^.\w]confirm\(/, `${f} に confirm( が残っている`);
   });
 
   test("deleted の確認は危ない側の言い方（「消す」）にしてある", () => {

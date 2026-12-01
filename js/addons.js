@@ -83,6 +83,7 @@ Object.assign(TEXT.ja, {
   addonInstall:"📄 アドオンを入れる", addonSample:"⬇ サンプルを保存", addonDocs:"📖 つくり方（docs/ADDONS.md）",
   addonReload:"↻ 反映して再読み込み", addonNone:"まだアドオンはありません。",
   addonOn:"オン", addonOff:"オフ", addonDelete:"削除", addonFromFile:"index.html から読み込み",
+    addonDeleteTitle:"アドオンを消す", addonDeleteConfirm:"「{name}」を消します。元に戻せません。",
   addonInstalled:"アドオン「{name}」を入れました。", addonRemoved:"アドオン「{name}」を外しました（↻ 反映して再読み込み）。",
   addonToggledOn:"アドオン「{name}」をオンにしました（↻ 反映して再読み込み）。",
   addonToggledOff:"アドオン「{name}」をオフにしました（↻ 反映して再読み込み）。",
@@ -108,6 +109,7 @@ Object.assign(TEXT.en, {
   addonInstall:"📄 Install an add-on", addonSample:"⬇ Save the sample", addonDocs:"📖 How to make one (docs/ADDONS.md)",
   addonReload:"↻ Apply and reload", addonNone:"No add-ons yet.",
   addonOn:"On", addonOff:"Off", addonDelete:"Remove", addonFromFile:"loaded from index.html",
+    addonDeleteTitle:"Remove addon", addonDeleteConfirm:"Remove “{name}”? This cannot be undone.",
   addonInstalled:"Installed “{name}”.", addonRemoved:"Removed “{name}” (↻ Apply and reload).",
   addonToggledOn:"“{name}” is on (↻ Apply and reload).",
   addonToggledOff:"“{name}” is off (↻ Apply and reload).",
@@ -133,6 +135,7 @@ Object.assign(TEXT.zh, {
   addonInstall:"📄 安装插件", addonSample:"⬇ 保存示例", addonDocs:"📖 制作方法（docs/ADDONS.md）",
   addonReload:"↻ 应用并重新加载", addonNone:"还没有插件。",
   addonOn:"开", addonOff:"关", addonDelete:"删除", addonFromFile:"从 index.html 读取",
+    addonDeleteTitle:"移除附加组件", addonDeleteConfirm:"要移除“{name}”吗？无法恢复。",
   addonInstalled:"已安装插件「{name}」。", addonRemoved:"已移除插件「{name}」（↻ 应用并重新加载）。",
   addonToggledOn:"插件「{name}」已开启（↻ 应用并重新加载）。",
   addonToggledOff:"插件「{name}」已关闭（↻ 应用并重新加载）。",
@@ -158,6 +161,7 @@ Object.assign(TEXT.ko, {
   addonInstall:"📄 애드온 넣기", addonSample:"⬇ 샘플 저장", addonDocs:"📖 만드는 법 (docs/ADDONS.md)",
   addonReload:"↻ 반영하고 새로고침", addonNone:"아직 애드온이 없습니다.",
   addonOn:"켜기", addonOff:"끄기", addonDelete:"삭제", addonFromFile:"index.html에서 읽음",
+    addonDeleteTitle:"애드온 제거", addonDeleteConfirm:"“{name}”을(를) 제거할까요? 되돌릴 수 없습니다.",
   addonInstalled:"애드온 '{name}'을(를) 넣었습니다.", addonRemoved:"애드온 '{name}'을(를) 뺐습니다 (↻ 반영하고 새로고침).",
   addonToggledOn:"애드온 '{name}'을(를) 켰습니다 (↻ 반영하고 새로고침).",
   addonToggledOff:"애드온 '{name}'을(를) 껐습니다 (↻ 반영하고 새로고침).",
@@ -586,7 +590,12 @@ function row(entry) {
     const tg = core.el("button", "", tr(on ? "addonOff" : "addonOn")); tg.type = "button";
     tg.addEventListener("click", () => setEnabled(entry.id, !on));
     const del = core.el("button", "", tr("addonDelete")); del.type = "button";
-    del.addEventListener("click", () => { if (confirm("🧩 " + entry.name + " / " + tr("addonDelete") + "?")) removeAddon(entry.id); });
+    /* 🗣 trk347：`confirm()` を、このアプリの窓に（OS 任せの 1 行をやめ、見出しと本文に分ける） */
+    del.addEventListener("click", () => core.confirmThen({
+      mark:"addonDelete", danger:true, title:tr("addonDeleteTitle"),
+      body:tr("addonDeleteConfirm", { name:entry.name }),
+      yes:tr("confirmDeleteYes"), no:tr("askNo"),
+    }, () => removeAddon(entry.id)));
     acts.append(tg, del);
     box.append(acts);
   }

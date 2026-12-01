@@ -63,10 +63,11 @@
 | **trk344** ✅ | M5-c ことば | A-4 | `js/core.js`（`collator`／`fmtNumber`）・`js/library.js`（並べ替え）・`js/game.js`（記録の並び） | 中 | 4 言語で並びと日付が変わる。無い環境は今までどおり | `tests/trk344-*` 10 件＋smoke |
 | **trk345** ✅ | M6-a 土台 | B-1 | `js/core.js`（`confirmDialog`／`promptDialog`）・`css/style.css`（入力欄の 1 行だけ） | 中 | trk340 と同じ見た目・Esc は「やめる」・`Promise` が 1 回だけ解決 | `tests/trk345-*` 12 件＋smoke |
 | **trk346** ✅ | M6-b 破壊的な確認① | B-2（`custom.js`・`game.js`・`library.js`） | 3 ファイル | 中 | 移した所だけが変わる・**素の `confirm(` が 0 か所**（12 か所を移した） | `tests/trk346-*` **36 件**＋smoke 8 OK |
-| **trk347** | M6-c 破壊的な確認② | B-2 の残り・B-3 | `study-room.js`・`tv-dock.js`・`synth-mode.js`・`addons.js`・`custom.js`（合言葉） | 中 | 同上＋**打たせた文字が合わなければ消さない** | `tests/trk347-*` 12 件＋smoke |
-| **trk348** | M7-a 並べ替え | C-1 | `js/library.js`・`js/i18n.js`（4 言語）・`css/style.css` | 中 | キーボードだけで並べ替えられる・読み上げ名が変わる | `tests/trk348-*` 10 件＋smoke |
-| **trk349** | M7-b メニュー | C-2 | `js/favs.js`・`css/style.css` | 低 | 出るとき・消えるときに滑らか・`reduced-motion` では動かない | `tests/trk349-*` 6 件＋smoke |
-| **trk350** | まとめ | 配布の作り直し（`-2026-12-01g`）と HANDOFF の棚卸し | `dist/`・HANDOFF | 低 | 2 配布の smoke が 0 NG | — |
+| **trk347** ✅ | M6-c 破壊的な確認② | B-2 の残り・B-3 | `study-room.js`・`tv-dock.js`・`synth-mode.js`・`addons.js`（12 か所） | 中 | 同上＋**打たせた文字が合わなければ消さない**（合言葉は trk346 で `promptDialog` に移し済み） | `tests/trk347-*` **28 件**＋smoke 10 OK |
+| **trk348** | M6-d 残りの小窓（危なくない `confirm`／`prompt`） | B-2 の残り | `title-font.js`（2）・`share-inbox.js`・`main.js`・`fx.js`・`media-player-mode.js`（2）・`backup.js`・`pack-catalog.js`（2） | 中 | 同じ約束（`await`／`confirmThen`・危ない側だけ赤） | `tests/trk348-*` 12 件＋smoke |
+| **trk349** | M7-a 並べ替え | C-1 | `js/library.js`・`js/i18n.js`（4 言語）・`css/style.css` | 中 | キーボードだけで並べ替えられる・読み上げ名が変わる | `tests/trk349-*` 10 件＋smoke |
+| **trk350** | M7-b メニュー | C-2 | `js/favs.js`・`css/style.css` | 低 | 出るとき・消えるときに滑らか・`reduced-motion` では動かない | `tests/trk350-*` 6 件＋smoke |
+| **trk351** | まとめ | 配布の作り直し（`-2026-12-01g`）と HANDOFF の棚卸し | `dist/`・HANDOFF | 低 | 2 配布の smoke が 0 NG | — |
 
 **進め方**：1 版＝1 PR。版ごとに「**変えた範囲と理由**」「**変えていないこと**」「**ブラウザで見たこと**」を HANDOFF §7 に残す（trk338〜trk341 と同じ形）。
 危険度が中の版（trk344〜trk348）は、**先にこの文書の該当節へ「触る関数の一覧」を書き足してから**コードを触る。

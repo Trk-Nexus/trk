@@ -82,6 +82,12 @@ Object.assign(TEXT.ja, {
   studyBookImages:"画像アルバム", studyBookText:"テキスト", studyPageCount:"{n}枚", studyPagesStatus:"{current} / {total}",
   studyPageRange:"{first}–{last} / {total}", studyPageLabel:"ページ", studyTextProgress:"{n}%",
   studyRenamePrompt:"新しい名前", studyRenamed:"名前を変更しました。", studyDeleteConfirm:"「{title}」を本棚から削除しますか？",
+    studyImportTitle:"本を取り込む",
+    studyRenameTitle:"名前を変える",
+    studyDeleteTitle:"この本を削除",
+    studyCreateFolderTitle:"新しいフォルダー",
+    studyRenameFolderTitle:"フォルダー名を変える",
+    studyFolderCreate:"作る",
   studyDeleted:"本棚から削除しました。", studyReplace:"「{title}」は本棚にあります。置き換えますか？",
   studyImportProgress:"取り込み中… {n} / {total}", studyImportDone:"{n}件を本棚に追加しました。",
   studyNoImageFiles:"選択したフォルダに対応画像がありません。", studyNoTextFiles:"対応するテキストファイルがありません。",
@@ -230,6 +236,12 @@ Object.assign(TEXT.en, {
   studyPageCount:"{n} images", studyPagesStatus:"{current} / {total}", studyPageRange:"{first}–{last} / {total}", studyPageLabel:"Page",
   studyTextProgress:"{n}%", studyRenamePrompt:"New title", studyRenamed:"Renamed.",
   studyDeleteConfirm:"Remove “{title}” from this shelf?", studyDeleted:"Removed from the shelf.", studyReplace:"“{title}” is already on the shelf. Replace it?",
+    studyImportTitle:"Import books",
+    studyRenameTitle:"Rename",
+    studyDeleteTitle:"Delete this book",
+    studyCreateFolderTitle:"New folder",
+    studyRenameFolderTitle:"Rename folder",
+    studyFolderCreate:"Create",
   studyImportProgress:"Importing… {n} / {total}", studyImportDone:"Added {n} item(s) to the shelf.",
   studyNoImageFiles:"No supported images were found in that folder.", studyNoTextFiles:"No supported text files were found.",
   studyNoSearchResults:"No matching books found.", studyTextBatchLimit:"You can import up to 200 text files at once.", studyShelfLimit:"The shelf is limited to 500 books.",
@@ -371,6 +383,12 @@ Object.assign(TEXT.zh, {
   studyBookImages:"图片相册", studyBookText:"文本", studyPageCount:"{n} 张图片", studyPagesStatus:"{current} / {total}",
   studyPageRange:"{first}–{last} / {total}", studyPageLabel:"页", studyTextProgress:"{n}%", studyRenamePrompt:"新标题",
   studyRenamed:"已重命名。", studyDeleteConfirm:"要从书架删除“{title}”吗？", studyDeleted:"已从书架删除。", studyReplace:"书架中已有“{title}”。要替换吗？",
+    studyImportTitle:"导入书籍",
+    studyRenameTitle:"重命名",
+    studyDeleteTitle:"删除这本书",
+    studyCreateFolderTitle:"新建文件夹",
+    studyRenameFolderTitle:"重命名文件夹",
+    studyFolderCreate:"创建",
   studyImportProgress:"正在导入… {n} / {total}", studyImportDone:"已添加 {n} 项。", studyNoImageFiles:"该文件夹中没有受支持的图片。",
   studyNoTextFiles:"没有找到受支持的文本文件。", studyNoSearchResults:"没有匹配的书籍。", studyTextBatchLimit:"一次最多可导入 200 个文本文件。",
   studyShelfLimit:"书架最多保存 500 本书。", studyTooMany:"每个图片相册最多 {max} 张、总计 {mb} MB。",
@@ -507,6 +525,12 @@ Object.assign(TEXT.ko, {
   studyPageCount:"이미지 {n}장", studyPagesStatus:"{current} / {total}", studyPageRange:"{first}–{last} / {total}", studyPageLabel:"페이지",
   studyTextProgress:"{n}%", studyRenamePrompt:"새 제목", studyRenamed:"이름을 변경했습니다.",
   studyDeleteConfirm:"“{title}”을(를) 책장에서 삭제할까요?", studyDeleted:"책장에서 삭제했습니다.", studyReplace:"책장에 “{title}”이(가) 있습니다. 바꿀까요?",
+    studyImportTitle:"책 가져오기",
+    studyRenameTitle:"이름 바꾸기",
+    studyDeleteTitle:"이 책 삭제",
+    studyCreateFolderTitle:"새 폴더",
+    studyRenameFolderTitle:"폴더 이름 바꾸기",
+    studyFolderCreate:"만들기",
   studyImportProgress:"가져오는 중… {n} / {total}", studyImportDone:"{n}개 항목을 책장에 추가했습니다.",
   studyNoImageFiles:"폴더에서 지원되는 이미지를 찾지 못했습니다.", studyNoTextFiles:"지원되는 텍스트 파일을 찾지 못했습니다.",
   studyNoSearchResults:"일치하는 책이 없습니다.", studyTextBatchLimit:"한 번에 최대 200개의 텍스트 파일을 가져올 수 있습니다.",
@@ -1570,7 +1594,11 @@ async function studyImportImages(files) {
   const tasks = accepted.map(group => ({ group, id:STUDY_UTIL.stableId("image", group.sourcePath) }));
   const known = new Set(studyBooks.map(book => book.id));
   const replaceCount = tasks.filter(task => known.has(task.id)).length;
-  const replace = !replaceCount || confirm(tr("studyImportAsk", { count:replaceCount }));
+  /* 🗣 trk347：`confirm()` を、このアプリの窓に（同じ本を取り込む＝上書きの確認。消さないので danger にしない） */
+  const replace = !replaceCount || await core.confirmDialog({
+    mark:"studyImport", title:tr("studyImportTitle"),
+    body:tr("studyImportAsk", { count:replaceCount }), yes:tr("askYes"), no:tr("askNo"),
+  });
   const total = tasks.reduce((sum, task) => sum + task.group.files.length, 0);
   let position = 0, lastId = "";
   studyImportStart(total);
@@ -1808,7 +1836,11 @@ async function studyImportArchives(files) {
   if (!jobs.length && !listFailed) return;
   const known = new Set(studyBooks.map(book => book.id));
   const replaceCount = jobs.filter(job => known.has(job.id)).length;
-  const replace = !replaceCount || confirm(tr("studyImportAsk", { count:replaceCount }));
+  /* 🗣 trk347：`confirm()` を、このアプリの窓に（同じ本を取り込む＝上書きの確認。消さないので danger にしない） */
+  const replace = !replaceCount || await core.confirmDialog({
+    mark:"studyImport", title:tr("studyImportTitle"),
+    body:tr("studyImportAsk", { count:replaceCount }), yes:tr("askYes"), no:tr("askNo"),
+  });
   const total = jobs.reduce((sum, job) => sum + job.pages.length, 0);
   let position = 0, lastId = "";
   studyImportStart(total);
@@ -1868,7 +1900,11 @@ async function studyImportTexts(files) {
   const tasks = entries.map(entry => ({ entry, id:STUDY_UTIL.stableId("text", entry.path) }));
   const known = new Set(studyBooks.map(book => book.id));
   const replaceCount = tasks.filter(task => known.has(task.id)).length;
-  const replace = !replaceCount || confirm(tr("studyImportAsk", { count:replaceCount }));
+  /* 🗣 trk347：`confirm()` を、このアプリの窓に（同じ本を取り込む＝上書きの確認。消さないので danger にしない） */
+  const replace = !replaceCount || await core.confirmDialog({
+    mark:"studyImport", title:tr("studyImportTitle"),
+    body:tr("studyImportAsk", { count:replaceCount }), yes:tr("askYes"), no:tr("askNo"),
+  });
   let lastId = "";
   studyImportStart(entries.length);
   try {
@@ -2629,10 +2665,14 @@ async function studyRefreshCoverButtons() {
     clear.title = tr("studyCoverSource", { title:info.title || "?", n:info.pageIndex + 1 });
   }
 }
-function studyCreateFolder() {
+async function studyCreateFolder() {
   if (!studyDataReady) { studyReadyPromise.then(() => { if (studyDataReady) studyCreateFolder(); }); return; }
   if (studyShelfFolders.length >= STUDY_FOLDER_MAX) { studyNotify("studyFolderLimit"); return; }
-  const value = prompt(tr("studyCreateFolderPrompt"), "");
+  /* 🗣 trk347：`prompt()` を、このアプリの窓に（入力欄 1 つ・上限 120 は今までの切り詰めと同じ） */
+  const value = await core.promptDialog({
+    mark:"studyNewFolder", title:tr("studyCreateFolderTitle"), label:tr("studyCreateFolderPrompt"),
+    maxlength:120, ok:tr("studyFolderCreate"), cancel:tr("askNo"),
+  });
   if (value == null) return;
   const name = String(value).trim().slice(0, 120);
   if (!name) { studyNotify("studyFolderNameRequired"); return; }
@@ -2645,9 +2685,12 @@ function studyCreateFolder() {
   studyShelfViewFolder = ""; studyShelfShown = STUDY_SHELF_PAGE; core.$("studySearch").value = "";
   studyRefreshEditedTextFolderSelect(); studySaveShelfMeta(); studyRenderShelf(); studyNotify("studyFolderCreated");
 }
-function studyRenameFolder(folder) {
+async function studyRenameFolder(folder) {
   if (!folder) return;
-  const value = prompt(tr("studyRenameFolderPrompt"), folder.name);
+  const value = await core.promptDialog({
+    mark:"studyRenameFolder", title:tr("studyRenameFolderTitle"), label:tr("studyRenameFolderPrompt"),
+    initial:folder.name, maxlength:120, ok:tr("studyRename"), cancel:tr("askNo"),
+  });
   if (value == null) return;
   const name = String(value).trim().slice(0, 120);
   if (!name) { studyNotify("studyFolderNameRequired"); return; }
@@ -2675,7 +2718,10 @@ function studyDeleteFolder(folder) {
   studyRefreshEditedTextFolderSelect(); studySaveShelfMeta(); studyRenderShelf(); studyNotify("studyFolderDeleted");
 }
 async function studyRenameBook(book) {
-  const next = prompt(tr("studyRenamePrompt"), book.title);
+  const next = await core.promptDialog({
+    mark:"studyRenameBook", title:tr("studyRenameTitle"), label:tr("studyRenamePrompt"),
+    initial:book.title, maxlength:160, ok:tr("studyRename"), cancel:tr("askNo"),
+  });
   if (next == null) return;
   const title = String(next).trim().slice(0, 160);
   if (!title) return;
@@ -2685,7 +2731,10 @@ async function studyRenameBook(book) {
   catch (error) { studyFail(error); }
 }
 async function studyDeleteBook(book) {
-  if (!studyPrefs.skipDeleteConfirm && !confirm(tr("studyDeleteConfirm", { title:book.title }))) return;
+  if (!studyPrefs.skipDeleteConfirm && !await core.confirmDialog({
+    mark:"studyDeleteBook", danger:true, title:tr("studyDeleteTitle"),
+    body:tr("studyDeleteConfirm", { title:book.title }), yes:tr("confirmDeleteYes"), no:tr("askNo"),
+  })) return;
   try {
     if (studyCurrentBook && studyCurrentBook.id === book.id && !await studyBackToShelf()) return;
     await studyDBRun("books", "readwrite", store => store.delete(book.id));

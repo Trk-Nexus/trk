@@ -208,17 +208,15 @@ describe("trk345 promptDialog（1 行の入力）", () => {
 });
 
 describe("trk345 この版では、まだどの画面も置き換えていない（土台だけ）", () => {
-  /* 🗣 trk346：置き換えが進んだので、この見張りは「進み具合」を見る形に。
-     ・置き換え済みの画面は、素の confirm() が **0 か所**
-     ・まだの画面（trk347）は、**残っている**（黙って増減しないように数える） */
-  test("confirm( は 1 画面ずつ減っている（trk346 で custom／game／library を置き換え済み）", () => {
+  /* 🗣 trk346／trk347：置き換えが進んだので、この見張りは「進み具合」を見る形に。
+     **素の confirm( が残ってよいのは、まだ触っていない画面だけ**（数え上げて、黙って増えないように）。 */
+  test("confirm( は 1 画面ずつ減っている（置き換え済みの画面は 0 か所）", () => {
     /* 注：行内コメントの `confirm(` を拾わないよう、コメントを落としてから数える */
     const bare = f => read(f).replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
-    const done = ["js/custom.js", "js/game.js", "js/library.js"].filter(f => /[^.\w]confirm\(/.test(bare(f)));
-    assert.deepEqual(done, [], `置き換え済みの画面に confirm() が残っている: ${done.join(", ")}`);
-    const todo = ["js/study-room.js", "js/tv-dock.js", "js/synth-mode.js", "js/addons.js"];
-    const still = todo.filter(f => /[^.\w]confirm\(/.test(bare(f)));
-    assert.deepEqual(still, todo, "trk347 で置き換える分は、まだ残っている（この版では触らない）");
+    /* trk347 で 7 画面すべて置き換え済み＝素の confirm( は **0 か所** */
+    const done = ["js/custom.js", "js/game.js", "js/library.js", "js/study-room.js", "js/tv-dock.js", "js/synth-mode.js", "js/addons.js"]
+      .filter(f => /[^.\w]confirm\(/.test(bare(f)));
+    assert.deepEqual(done, [], `素の confirm() が残っている: ${done.join(", ")}`);
   });
 
   test("文言は 4 言語そろっている", () => {
