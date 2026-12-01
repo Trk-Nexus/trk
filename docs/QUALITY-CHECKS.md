@@ -37,15 +37,18 @@
 | 9 | **同じ行が2回書かれていた（コピペの残り）** | `js/core.js` 1か所＋`js/i18n-options.js` 4言語ぶん（重複キーは**後ろが勝つ**ので、片方だけ直すと気づかない）を削除 |
 | 10 | Promise の戻り値が読み捨てられていた | `new Promise(r => { setTimeout(r, 30); })` に |
 | 13 | **パックの容量計算が、索引の値を使えていなかった**（`IDBIndex.getAllKeys()` は**主キー**を返す。パックの主キーは文字列 `"p…"` なので、高速経路が毎回外れて Blob を含む全件を読んでいた。主キーが数値なら、主キーを size と取り違えて合計がずれた） | `openKeyCursor()` の `cursor.key`（索引の値）を1件ずつ読む（`js/core.js` の `idbStore`）。`tests/idb.test.mjs` が、文字列・数値の主キーで高速経路と合計を検査する。修正前のコードでは 3 件が落ちることを確認。実 Chromium でも仕様どおりの戻り値を確認 |
+| 14 | **`--ui-accent-ink` がどこにも定義されていなかった**（2026-12-01・axe `color-contrast` serious）。`color: var(--ui-accent-ink, var(--ui-accent))` が 14 か所あり、**アクセント色の上にアクセント色の文字**を置いていました（実測：⚙ の段のボタンで **1.08:1**） | `:root` に `--ui-accent-ink:#ffd9df` を定義（暗い面で 10.9〜15.5:1）。アクセント色の**上**に載るボタンは、明るい面の色ではなく**暗い面の色**（`#2a0b11`・4.86:1）にしました（白だと 3.49:1 で足りない） |
+| 15 | **下のナビの「いまいる所」だけ 4.35:1**（`button[data-destination="library"] > .trk-mobile-nav-label`・11px の太字） | `color: var(--ui-accent-ink, …)` に背景（`--ui-button-hover`）を重ねていたのをやめ、背景を外す＝下地のパネル色（`#0e1018` 相当）で 15.5:1 |
+
 
 ## 3. 直さない（直せない）と決めたもの
 
 | こと | 理由 |
 |---|---|
 | **見出しの順番が h1→h3**（`heading-order` moderate） | **2026-10-08 に解消**。曲リストの見出しを `h2` にし（`index.html`・`.libHead > h2.libTitle`）、見た目は従来の `h3` と同じ値を CSS で当てた。16スキン・PC／スマホ・英語の計 19 条件で、計算スタイルと位置が変わらないことを確認。許可リストは空（新しい飛びは FAIL） |
-| **`<main>` ランドマークが無い**（`landmark-one-main`） | 画面全体が `.screen` の入れ替え（選曲・設定・書斎…）で、`<main>` を1つに決めると**全画面の入れ替え構造そのもの**を触ることになる。単独画面のゲームでは実害が小さい。 |
+| **`<main>` ランドマークが無い**（`landmark-one-main`） | 画面全体が `.screen` の入れ替え（選曲・設定・書斎…）で、`<main>` を1つに決めると**全画面の入れ替え構造そのもの**を触ることになる。単独画面のゲームでは実害が小さい。 | ／ axe の `region`（2026-12-01 の実ブラウザでも 16 か所・設定を開くと 1032 か所）は**同じ原因**（`.screen` の入れ替え構造）なので、同じ判断で残しています。
 | **動画に字幕が無い**（`video-caption` critical） | 読み込むのは**利用者自身の動画**で、字幕トラックは端末内に存在しない。アプリ側で字幕を作ることはできない（該当なし扱い）。 |
-| **色のコントラスト**（`color-contrast`） | `tests/skin-contrast.test.mjs` が44内蔵スキンのボタン前景・hover・補助文字など、宣言されたHEX色ペアをWCAG比で静的に検査する。これは実DOMの色合成・opacity・擬似状態を計算せず、ユーザー提供の選曲画面「19/44」axe報告も実DOMでは再現していない。最後は**実ブラウザの axe DevTools / Lighthouse**で確認する。 |
+| **色のコントラスト**（`color-contrast`・2026-12-01 に再実行） | **2 件見つけて直しました**（下の §2 の 6・7）。いまは実ブラウザで **0 件**。残りは「宣言された HEX の組」だけで見る `tests/skin-contrast.test.mjs` が見張りますが、計算スタイル・opacity・実 hover・背景の合成は測らないので、**axe の代わりではありません**。 |
 | **JS が作るボタンの `type` が無い（97か所）** | いま `<form>` が1つも無いので実害ゼロ（あれば送信＝リロードになる）。**将来 `<form>` を足すときは要対応**。 |
 | **`hidden=""` の書き方**（html-validate 116件） | `el.hidden = true` の結果で、HTML として**正しい**。見た目の問題も無し。 |
 | **`hidden` の空白（U+3000）**（eslint 1件） | `js/custom.js` の説明文の**読みやすさのための全角スペース**。意図したもの。 |
@@ -69,6 +72,20 @@
 
 `npm run check` は**依存ゼロ**を保ちたいので、外部ツールはリポジトリの外に入れて使います。
 
+**いまは実ブラウザで当てる道具があります**（trk356）：`tools/axe-audit.mjs`。jsdom ではなく**本物の Chromium**で、
+起動したままの画面と ⚙ 設定（中の `<details>` を全部開いた状態）の両方に axe を当てます。
+
+```sh
+mkdir -p /tmp/axe && cd /tmp/axe && npm pack axe-core && tar xzf axe-core-*.tgz
+cp package/axe.min.js /tmp/browser/axe.min.js
+cd /tmp/browser && LD_LIBRARY_PATH=/tmp/al2023x/lib \
+  node /home/user/trk/tools/axe-audit.mjs --url=http://127.0.0.1:8770/index.html \
+       --allow=region --json=/tmp/axe.json
+```
+
+`--allow=` に書いた規則は「許容」として残します（§3 で**直さないと決めたもの**だけ）。
+`npm run check` には入れません（Chromium と axe が要るため）。
+
 ```sh
 mkdir -p /tmp/validate && cd /tmp/validate
 npm i html-validate axe-core jsdom fake-indexeddb css-tree eslint
@@ -87,4 +104,4 @@ node -e 'import("html-validate").then(async ({HtmlValidate})=>{const r=await new
 
 ---
 
-最終更新: 2026-10-31（trk228 の書体スキン9種を足して 53 スキンに。実DOM／axeでの再確認は未実施）
+最終更新: 2026-12-01（**axe-core 4.14.1 を実ブラウザで再実行**・violations は `region` のみ＝§3 の判断どおり。色のコントラスト 2 件を直した。スキンは 53 種）
