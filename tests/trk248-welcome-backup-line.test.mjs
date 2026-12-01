@@ -24,7 +24,9 @@ const welcomeBox = html.slice(html.indexOf('id="welcomeBox"'), html.indexOf('<di
 describe("初回案内の1行", () => {
   test("welcomeBackup が列表の中にある（新しい dialog を増やさない）", () => {
     assert.match(welcomeBox, /<li data-i18n="welcomeBackup"><\/li>/);
-    const list = welcomeBox.slice(welcomeBox.indexOf('<ul class="welcomeList">'), welcomeBox.indexOf("</ul>"));
+    /* 🗣 trk341：一覧に id が付いた（`<ul id="welcomeList" class="welcomeList">`）。
+       属性の書き順に寄らないよう、class の目印で切り出す（trk337 で要素の種類に寄せたのと同じ考え方）。 */
+    const list = welcomeBox.slice(welcomeBox.indexOf('class="welcomeList"'), welcomeBox.indexOf("</ul>"));
     assert.ok(list.indexOf("welcomeOffline") < list.indexOf("welcomeBackup"), "オフラインの話の直後に置く");
     assert.equal((html.match(/id="welcomeBox"/g) || []).length, 1, "初回案内は1枚のまま");
     /* trk337：素のモーダルは role="dialog" を**書かない**（モーダルが自分で持つ）。
