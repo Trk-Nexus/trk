@@ -136,6 +136,9 @@ export function checkDocLinks(dir) {
   const outside = rel => !rel || rel === ".." || rel.startsWith("../");
   const exists = rel => outside(rel) || fs.existsSync(path.join(root, rel));
   const basenames = new Set(files.map(f => path.posix.basename(f)));
+  /* 🧩 trk335：軽量配布の案内（00-この版に入っていないもの.txt）は、アプリの外（trk-files/ の直下）に
+     置きます。README.txt がその名前を書いていても「入っていない」と誤判定しないよう、名前だけ許します。 */
+  basenames.add("00-この版に入っていないもの.txt");
   for (const rel of files) {
     if (!DOC_EXT.has(path.extname(rel).toLowerCase())) continue;
     const text = fs.readFileSync(path.join(root, rel), "utf8");
@@ -164,8 +167,11 @@ export function checkDocLinks(dir) {
   return problems;
 }
 
-/** 組み上がったディレクトリが「決められた形」か検査する（人が作っても同じ検査を通す） */
-export function checkLayout(dir) {
+/** 組み上がったディレクトリが「決められた形」か検査する（人が作っても同じ検査を通す）
+    options.docLinks＝配布物の中の文書のリンクも見るか（既定 true）。
+    手渡し用ビルド（trk335）は CONTRIBUTING.md・HANDOFF.md を意図的に入れないので、
+    その呼び出しだけ false にします（文書のリンクは配布版の組み立てで見ます）。 */
+export function checkLayout(dir, options = {}) {
   const problems = [];
   if (!fs.existsSync(dir)) return { ok:false, problems:[`${dir} がありません`] };
   const top = fs.readdirSync(dir, { withFileTypes: true }).map(e => e.name).sort();
@@ -174,7 +180,8 @@ export function checkLayout(dir) {
   if (extra.length) problems.push(`ルートに余計なものがあります: ${extra.join(", ")}（見えてよいのは ${WRAPPER_ENTRIES.join(" / ")} だけ）`);
   const app = path.join(dir, APP_DIR);
   if (fs.existsSync(app)) {
-    for (const need of ["index.html", "sw.js", "release-manifest.json"]) {
+    const needed = options.requireManifest === false ? ["index.html", "sw.js"] : ["index.html", "sw.js", "release-manifest.json"];
+    for (const need of needed) {
       if (!fs.existsSync(path.join(app, need))) problems.push(`${APP_DIR}/${need} がありません`);
     }
     /* 1.0.7 までの配布用の起動案内（OS別の 00_START_HERE.html / 01_README_*.txt）はルートの README.txt に集約する。
@@ -190,7 +197,7 @@ export function checkLayout(dir) {
       } catch (error) { problems.push(`release-manifest.json を読めません: ${error.message}`); }
     }
   }
-  for (const p of checkDocLinks(dir)) problems.push(p);
+  if (options.docLinks !== false) for (const p of checkDocLinks(dir)) problems.push(p);
   const index = path.join(dir, WRAPPER_INDEX);
   if (fs.existsSync(index)) {
     const html = fs.readFileSync(index, "utf8");
