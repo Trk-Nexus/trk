@@ -386,9 +386,7 @@ select{padding:8px 10px;border-radius:10px;background:var(--ui-field);color:var(
 .libGroupN{flex:none;margin-left:auto;font-size:.6875rem;font-weight:750;color:var(--ui-muted)}
 .libGroupLoadingHint{margin:2px 0}
 /* 🔍 trk198：設定の絞り込み欄（設定カードの上・全幅） */
-.setSearch{display:flex;gap:8px;align-items:center;margin:0 0 10px}
-.setSearch input{flex:1;min-width:0;padding:9px 12px;border-radius:10px;background:var(--ui-field);color:var(--ui-text);border:1px solid var(--ui-border)}
-.setSearch .hint{margin:0;white-space:nowrap}
+/* 🔍 trk338：検索の欄は 1 つになった（.setFind に統合）。旧 .setSearch はここから無くしました */
 .libTag{font-style:normal;font-size:.6875rem;font-weight:800;padding:2px 7px;border-radius:999px;background:var(--ui-field);border:1px solid var(--ui-border)}
 /* 🎞 trk196：再生できない場合がある形式の印（一覧の行）。目立たせすぎず、色だけで伝える */
 .libTag.libWarnTag{background:rgba(255,183,77,.16);border-color:rgba(255,183,77,.5);color:#ffcf7a}
@@ -1999,15 +1997,21 @@ dialog.plDialog .plCard{max-height:min(86dvh,720px);overflow:auto}
   border:0;cursor:pointer}
 .favMenuItem:hover,.favMenuItem:focus-visible{background:rgba(127,127,127,.22)}
 .favMenuItem.on{background:var(--ui-accent);color:var(--ui-on-accent)}
-/* 🔍 trk243：設定のさがす（見出しの下・当たったパネルだけ残す） */
-.setFind{display:flex;align-items:flex-end;gap:8px;margin:10px 0 0}
-.setFind .skinFindBox{flex:1 1 auto;min-width:0}
+/* 🔍 trk243／trk338：設定のさがす（見出しの下・当たったパネルだけ残す）
+   trk338 で trk198 の欄と 1 つに。`<search>` は display:block のまま、中を 2 行に組む：
+     1 行目 … 見出し（🔍 設定をさがす）と ✕・件数
+     2 行目 … 入力欄（いっぱいに広げる） */
+.setFind{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:10px 0 0}
+.setFindLabel{flex:1 1 auto;min-width:0;font-size:.8125rem;font-weight:800;color:var(--ui-text)}
+.setFind .skinFindBox{flex:1 1 100%;min-width:0;display:block}
+.setFind .skinFindBox input{width:100%;padding:9px 12px;border-radius:10px;background:var(--ui-field);
+  color:var(--ui-text);border:1px solid var(--ui-border);font:inherit}
+.setFind .skinFindBox input:focus-visible{outline:3px solid var(--ui-accent);outline-offset:2px}
 .setFind .miniBtn{padding:7px 11px;border-radius:10px;border:1px solid var(--ui-border);
   background:var(--ui-field);color:var(--ui-text);font:inherit;font-size:.8125rem;font-weight:700;cursor:pointer;flex:none}
 .setFind .miniBtn[hidden],#setFindCount[hidden],#setFindNothing[hidden]{display:none}
 #setFindCount{flex:none;font-size:.75rem;color:var(--ui-muted);font-weight:700;white-space:nowrap}
 #setFindNothing{margin:8px 0 0}
-@media (max-width:760px){ .setFind{flex-wrap:wrap} .setFind .skinFindBox{flex:1 1 100%} }
 
 /* ⚖ trk279：設定の「段」（見せる量。値は変えません）
    1 simple／2 standard／3 pro／4 master。行の data-tier と、画面の data-set-level で決まります。

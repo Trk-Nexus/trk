@@ -24,7 +24,9 @@
   if (!core) return;
 
   const pane = document.getElementById("settingsScreen");
-  const input = document.getElementById("setFindInput");
+  /* 🔍 trk338：欄は 1 つ（`<search id="setFind">` の中）。trk198 の `#settingsSearch` と
+     trk243 の `#setFindInput` が同じ画面に 2 つ並んでいたのを、`settingsSearch` に寄せました。 */
+  const input = document.getElementById("settingsSearch");
   const clearBtn = document.getElementById("setFindClear");
   const countEl = document.getElementById("setFindCount");
   const nothingEl = document.getElementById("setFindNothing");
@@ -60,44 +62,93 @@
   }
 
   /* パネルの一覧から、出すもの・隠すものを決める。純粋関数。
-     panels = [{ id, text, hidden }]（hidden＝もともと隠れている＝🍎 iPhone・開発用・条件付き）
-     戻り値 = { active, show:[id], hide:[id], count }
-       active:false … 検索していない（すべて元のまま） */
+     panels = [{ id, title, text, hidden, children }]（title＝見出し（summary）の言葉）（hidden＝もともと隠れている＝🍎 iPhone・開発用・条件付き）
+       children … そのパネルの中の入れ子（{ id, text, hidden, children }）。trk338 で 2 段目を足した。
+     戻り値 = { active, show:[id], hide:[id], count, children:[{ id, show, hide, count }] }
+       active:false … 検索していない（すべて元のまま）
+     🔍 trk338：trk243 の「パネル単位」と trk198 の「行まで」を 1 つに。
+       ・もともと隠れているものは出さない（trk243 の規則。🍎 iPhone・開発用）
+       ・語は空白（全角も）で分けた AND（trk243）
+       ・当たったパネルは開いて見せる。その中の入れ子も語で絞る（当たらなければ隠す）。
+         見出し（summary）が当たっているときは、中身を全部見せる（探している物が欄そのもの）。
+       🔍 trk338：当たり判定に使う「見出し」は `title`（summary の言葉）。`text` は中身込みなので、
+       それで見ると **中身のどれかが当たれば見出しも当たったことになり**、行が絞れなくなる。 */
   function setFindPlan(panels, query) {
     const list = Array.isArray(panels) ? panels : [];
     const terms = setFindTerms(query);
     if (!terms.length) {
+      const keep = nodes => (Array.isArray(nodes) ? nodes : []).filter(n => !n.hidden).map(n => n.id);
       return {
         active: false,
-        show: list.filter(p => !p.hidden).map(p => p.id),
+        show: keep(list),
         hide: list.filter(p => p.hidden).map(p => p.id),
         count: 0,
+        children: list.map(p => ({ id: p.id, show: keep(p.children), hide: (p.children || []).filter(n => n.hidden).map(n => n.id), count: 0 })),
       };
     }
-    const show = [], hide = [];
+    const show = [], hide = [], children = [];
     for (const panel of list) {
       if (panel.hidden) { hide.push(panel.id); continue; }        /* もともと隠れているものは出さない */
-      if (setFindHit(panel.text, query)) show.push(panel.id); else hide.push(panel.id);
+      const hitSelf = setFindHit(panel.title != null ? panel.title : panel.text, query);
+      const kids = Array.isArray(panel.children) ? panel.children : [];
+      const kidShow = [], kidHide = [];
+      for (const kid of kids) {
+        if (kid.hidden) { kidHide.push(kid.id); continue; }       /* 中身も、もともと隠れているものは出さない */
+        if (hitSelf || setFindHit(kid.text, query)) kidShow.push(kid.id); else kidHide.push(kid.id);
+      }
+      children.push({ id: panel.id, show: kidShow, hide: kidHide, count: kidShow.length });
+      if (hitSelf || kidShow.length) show.push(panel.id); else hide.push(panel.id);
     }
-    return { active: true, show, hide, count: show.length };
+    return { active: true, show, hide, count: show.length, children };
   }
 
   /* ---------- 画面 ---------- */
-  let saved = null;            /* 絞る前の開閉と hidden（Map<要素, {open, hidden}>） */
+  /* 絞る前の hidden / open を、**パネルとその中の行**の両方で覚える（trk338 で行まで広げた）。
+     取りこぼすと、空に戻したときに隠れたままの行が残る。 */
+  let saved = null;            /* Map<要素, {open, hidden}> */
 
   function panels() { return [...pane.querySelectorAll("details.panel")]; }
+
+  /* パネルの見出し（summary）の言葉。行の絞り込みではなく「欄そのもの」に当たったかを見るため。 */
+  function titleOf(el) {
+    const summary = [...el.children].find(child => child.tagName === "SUMMARY");
+    return summary ? summary.textContent : el.textContent;
+  }
+
+  /* パネルの中の「行」＝中身の要素（summary 以外は何でも＝見出し・hint・ボタンの列・入れ子の details）。
+     入れ子の details は中身まで 1 段だけ辿ります（この画面は 2 段まで）。
+     ⚠ 要素そのものを絞るので、**p.hint のような「まとめの文」が当たっても、中身の行は隠しません**
+       （trk338 まで trk198 は `:scope > label` 等に限っていて、間に挟まる文は絞っていませんでした。
+         行の種類を数え上げると、新しい行を足したときに絞り漏れるので、要素で見ます）。 */
+  function rowsOf(panel) {
+    const out = [];
+    for (const child of panel.children) {
+      if (child.tagName === "SUMMARY") continue;
+      if (child.tagName === "P") continue;                       /* まとめの文は行ではない */
+      out.push(child);
+      if (child.tagName === "DETAILS") for (const sub of child.children) if (sub.tagName !== "SUMMARY") out.push(sub);
+    }
+    return out;
+  }
 
   function snapshot() {
     saved = new Map();
     panels().forEach((el, index) => {
       el.dataset.setFindId = String(index);
       saved.set(el, { open: el.open, hidden: el.hidden });
+      rowsOf(el).forEach((row, rowIndex) => {
+        row.dataset.setFindRow = String(rowIndex);
+        saved.set(row, { open: row.tagName === "DETAILS" ? row.open : undefined, hidden: row.hidden });
+      });
     });
   }
 
   function restore() {
     if (!saved) return;
-    for (const [el, state] of saved) { el.hidden = state.hidden; el.open = state.open; }
+    for (const [el, state] of saved) {
+      el.hidden = state.hidden;
+      if (state.open !== undefined) el.open = state.open;
+    }
     saved = null;
   }
 
@@ -119,14 +170,24 @@
       return;
     }
     if (!saved) snapshot();
-    const list = [...saved.entries()].map(([el, state]) => ({
-      id: el.dataset.setFindId, text: el.textContent, hidden: state.hidden,
+    const els = panels();
+    const list = els.map(el => ({
+      id: el.dataset.setFindId, title: titleOf(el), text: el.textContent, hidden: saved.get(el).hidden,
+      children: rowsOf(el).map(row => ({ id: row.dataset.setFindRow, text: row.textContent, hidden: saved.get(row).hidden })),
     }));
     const plan = setFindPlan(list, query);
     const hit = new Set(plan.show);
-    for (const [el] of saved) {
-      if (hit.has(el.dataset.setFindId)) { el.hidden = false; el.open = true; }   /* 当たったものは開いて見せる */
-      else el.hidden = true;
+    const byPanel = new Map(plan.children.map(child => [child.id, child]));
+    for (const el of els) {
+      const panelId = el.dataset.setFindId;
+      if (!hit.has(panelId)) { el.hidden = true; continue; }   /* 当たらなかった欄は隠す（消さない） */
+      el.hidden = false; el.open = true;                       /* 当たった欄は開いて見せる */
+      const childPlan = byPanel.get(panelId);
+      const kidHit = new Set(childPlan ? childPlan.show : []);
+      for (const row of rowsOf(el)) {
+        if (kidHit.has(row.dataset.setFindRow)) { row.hidden = false; if (row.tagName === "DETAILS") row.open = true; }
+        else row.hidden = true;
+      }
     }
     showMeta(plan);
   }
@@ -145,13 +206,16 @@
   /* ⌨ trk255：設定を開いているあいだ、`/` で「設定をさがす」へ飛ぶ。
      入力欄の中では何もしない（`/` を打ちたいときの邪魔をしない）。 */
   document.addEventListener("keydown", event => {
-    if (!pane || pane.hidden) return;
+    if (!pane || pane.hidden || pane.offsetParent === null) return;   /* 別の画面の上にいる（学習室・ビューア） */
     if (!slashAllowed(event)) return;
     event.preventDefault();
     try { input.focus(); input.select(); } catch (_) {}
   });
 
-  /* 設定を開くたび、まっさらから（前の検索語を残さない） */
+  /* 設定を開くたび、まっさらから（前の検索語を残さない）。
+     🔍 trk338：trk198 は `screen`（設定以外の画面へ移ったら戻す）で見ていましたが、統合後は
+     `settings`（開いた）と `settingsClose`（閉じた）で足ります。`screen` は学習室・ビューアなど
+     設定の**上に重ねる**画面へ移ったときにも飛ぶので、そこで絞り込みを捨てないようにしています。 */
   try { core.on("settings", () => { clear(); }); } catch (_) {}
   try { core.on("settingsClose", () => { clear(); }); } catch (_) {}
   /* 言葉を変えたら、出ている文言も変わる。当たっているものは、新しい言葉で引き直す */

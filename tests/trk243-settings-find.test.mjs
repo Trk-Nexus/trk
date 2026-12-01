@@ -134,8 +134,12 @@ describe("trk243 どのパネルを出すか", () => {
 
 describe("trk243 画面と約束", () => {
   test("設定の見出しの下に検索がある", () => {
-    assert.match(html, /id="setFind" class="setFind"/);
-    assert.match(html, /id="setFindInput" type="search" data-i18n-placeholder="setFindHint"/);
+    /* 🔍 trk338：`div#setFind` → `<search id="setFind">`。欄の id は統合して `settingsSearch` に。
+       見出しは可視にして aria-labelledby で結ぶ（guidance の `<search>`：role="search" は要らない）。 */
+    assert.match(html, /<search id="setFind" class="setFind" aria-labelledby="setFindLabel">/);
+    assert.match(html, /id="setFindLabel"[^>]*data-i18n="setFindLabel"/);
+    assert.match(html, /id="settingsSearch" type="search"[^>]*data-i18n-placeholder="setFindHint"/);
+    assert.doesNotMatch(html, /id="setFindInput"/, "2 つ目の欄は残さない");
     assert.match(html, /id="setFindClear"/);
     assert.match(html, /id="setFindNothing" hidden data-i18n="setFindNothing"/);
     assert.ok(html.includes('<script src="js/settings-find.js"></script>'));
@@ -147,13 +151,15 @@ describe("trk243 画面と約束", () => {
   });
 
   test("当たったパネルは開いて出し、当たらなければ hidden（消さない）", () => {
-    assert.match(src, /if \(hit\.has\(el\.dataset\.setFindId\)\) \{ el\.hidden = false; el\.open = true; \}/);
-    assert.match(src, /else el\.hidden = true;/);
+    /* trk338 で 2 段になった（パネル → 行）。当たった欄は開き、中の行も語で絞る。 */
+    assert.match(src, /if \(!hit\.has\(panelId\)\) \{ el\.hidden = true; continue; \}/);
+    assert.match(src, /el\.hidden = false; el\.open = true;/);
   });
 
-  test("空に戻すと、元の開閉へ戻す", () => {
+  test("空に戻すと、元の開閉へ戻す（行まで含めて）", () => {
     assert.match(src, /function restore\(\)/);
-    assert.match(src, /el\.hidden = state\.hidden; el\.open = state\.open;/);
+    assert.match(src, /el\.hidden = state\.hidden;\s+if \(state\.open !== undefined\) el\.open = state\.open;/);
+    assert.match(src, /rowsOf\(el\)\.forEach/, "行も覚える（trk338）");
   });
 
   test("もともと隠れているものを、検索で出すことはない", () => {

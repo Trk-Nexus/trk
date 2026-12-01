@@ -224,7 +224,8 @@
   }
 
   /* ---------- 🔍 で探しているあいだは、段を無視する ---------- */
-  const searchBoxes = [document.getElementById("setFindInput"), document.getElementById("settingsSearch")].filter(Boolean);
+  /* 🔍 trk338：検索の欄は 1 つになった（#settingsSearch）。絞っているあいだは段を無視する、は今までどおり */
+  const searchBoxes = [document.getElementById("settingsSearch")].filter(Boolean);
   function syncSearch() {
     const active = searchBoxes.some(box => String(box.value || "").trim());
     if (active === wholeView) return;
