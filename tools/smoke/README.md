@@ -379,3 +379,23 @@ node tools/pack-standalone.mjs --variant=full --skip-if-docs-only
 なぜ要るか：文書と見張りだけの回（trk352）で ZIP を作り直すと、**中身は前の版のまま `trk-build` だけ新しい番号**になり、「配った物がその版」と嘘をつきます。逆に `trk350` のような回は必ず `sw.js` と `index.html` が変わるので、作り忘れは起きません。
 
 ⚠ そのとき古い ZIP を新しい `BUILD` で見ると `dist-smoke` は**正直に NG** を出します。文書だけの回で通したいときは `SMOKE_ALLOW_OLDER=1`（**表示に「前の版 trkNNN も可」と出ます**。黙って緩めません）。
+
+## 29. 軽量版の「3D が無い」案内（trk354）
+
+`tools/smoke/lightweight-guide-smoke.mjs`。配布 ZIP を展開した先で、**軽量版の案内が読み上げでも手順として分かるか**を見ます。
+
+```sh
+cp /home/user/trk/tools/smoke/lightweight-guide-smoke.mjs /tmp/browser/lg.mjs
+cd /tmp/browser && LD_LIBRARY_PATH=/tmp/al2023x/lib \
+  SMOKE_DIST_BASE=http://127.0.0.1:8781 SMOKE_VARIANT=dist VARIANT_DATE=2026-12-01g timeout 200 node lg.mjs
+```
+
+見ること（**6 OK / 0 NG**）：①案内は `<ol>` の **3 項目**で、`<br>` の羅列ではない → ②1 項目目が「**この版には 3D の部品が入っていません**（入手しても動きません・全部入りで）」→ ③入手先リンクに `title`「外部サイト（別のタブで開きます）」と `aria-describedby` → ④⚙ を開いて欄を開くとリンクに焦点が当たり、そのとき**手順 3 項目が結ばれている** → ⑤エラー 0 → ⑥**全部入りでは案内が出ない**（同梱モデルのボタンだけ）。
+
+**見つけて直したこと**（どれも**アプリ側**の不具合）
+1. 軽量版の `preset.json` は `engine` を名乗っていなかったので、「この版では動きません」の行が**一度も出たことがなかった**（出る条件が満たされない）。`--variant=slim` の道具が `engine:false` を入れるようにしました。
+2. 🩷 MMD の欄は段 3 なので、**スタンダード（既定）では欄ごと隠れて**、理由を書いた案内にたどり着けませんでした。3D の無い版だけ `[data-no-engine="1"]` の印を付け、CSS 1 本で段の規則を上書き（`!important` は使わない）。**全部入りは今までどおり**（スタンダードでは隠れ、プロで出る）＝実測で確認。
+
+`run-all.mjs` からも流れます（`SMOKE_BASE`＝ソース、`SMOKE_DIST_BASE`＝配布 ZIP を**別々**に受け取る）。展開先が無いときは `SMOKE_SKIP_MISSING=1` でその回だけ飛ばせます。
+
+⚠ 案内は `<details id="mmdPanel">` の中です。**閉じている間はリンクに焦点を当てられません**（`focus()` が効かず `body` が残る）。人が見るときと同じく、⚙ → 欄を開いてから確かめます。

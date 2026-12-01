@@ -78,7 +78,7 @@ describe("trk351 §1.5「いまの状態」が古い数字を言っていない"
 
   test("見出しの日付とテスト件数がいまのもの", () => {
     assert.match(sec15, /## 1\.5 .*（2026-12-01）/, "日付が trk351 の日");
-    assert.match(sec15, /2501 pass \/ 0 fail/, "trk353 時点の件数");
+    assert.match(sec15, /2513 pass \/ 0 fail/, "trk354 時点の件数");
     assert.ok(!/1762 pass/.test(sec15), "trk289 時点の古い件数は残っていない");
   });
 
@@ -89,7 +89,7 @@ describe("trk351 §1.5「いまの状態」が古い数字を言っていない"
 
   test("Service Worker の行は sw.js の cache と同じ（trk351）", () => {
     const cache = (read("sw.js").match(/const CACHE = "([^"]+)"/) || [])[1];
-    assert.equal(cache, "trk-v2026.12.01-trk353");
+    assert.equal(cache, "trk-v2026.12.01-trk354");
     assert.ok(sec15.includes(cache), "§1.5 が同じ cache 名を名乗る");
   });
 });

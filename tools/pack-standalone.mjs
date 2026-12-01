@@ -186,7 +186,9 @@ export function placeVariantFile(rel, text, variant) {
   if (rel === "assets/mmd/lat-miku/preset.json") {
     try {
       const preset = JSON.parse(text);
-      return JSON.stringify({ ...preset, files: [], guide: [{ name: preset.label || "Lat式ミク", url: GUIDE_MMD_URL }] }, null, 2) + "\n";
+      /* trk354：`engine:false` を**データに言わせる**（js/mmd.js はこれを見て「この版では動きません」を出す）。
+         これが無いと、利用者はモデルを入手してから初めて「動かない」を知ることになる。 */
+      return JSON.stringify({ ...preset, files: [], engine: false, guide: [{ name: preset.label || "Lat式ミク", url: GUIDE_MMD_URL }] }, null, 2) + "\n";
     } catch (_) { return text; }
   }
   return text;
