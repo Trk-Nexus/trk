@@ -202,7 +202,8 @@ describe("trk255 U5 `/` で設定のさがすへ飛ぶ", () => {
   });
 
   test("設定のパネルを開いているときだけ・検索語は保存しない", () => {
-    assert.match(findSrc, /if \(!pane \|\| pane\.hidden\) return;/);
+    /* 🔍 trk338：設定が別の画面（学習室・ビューア）の下にいるあいだは横取りしない */
+    assert.match(findSrc, /if \(!pane \|\| pane\.hidden \|\| pane\.offsetParent === null\) return;/);
     assert.match(findSrc, /if \(!slashAllowed\(event\)\) return;/);
     assert.ok(!/localStorage|sessionStorage|indexedDB/.test(findSrc), "検索語を残さない");
     assert.match(findSrc, /slash: slashAllowed/);

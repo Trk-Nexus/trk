@@ -39,7 +39,7 @@
 <meta name="theme-color" content="#07080d">
 <!-- 🏷 trk255：いまの版。設定の「🔄 アプリの更新」だけに出す（帯には出さない）。
      sw.js の CACHE と同じ番号にそろえる（tools と tests が見張ります）。 -->
-<meta name="trk-build" content="trk337">
+<meta name="trk-build" content="trk338">
 <!-- 🍎 iOS のホーム画面アプリ（standalone）として開くための指定。
      iOS 26 以降は manifest が無くても standalone で開きますが、古い iOS のために残します。 -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -433,21 +433,21 @@
         <p id="setLevelStatus" class="hint status" role="status" aria-live="polite"></p>
       </div>
 
-      <!-- 🔍 trk243：設定のパネルが 19 枚になったので、言葉で絞れるようにしました（js/settings-find.js） -->
-      <div id="setFind" class="setFind">
-        <label class="skinFindBox"><span data-i18n="setFindLabel"></span>
-          <input id="setFindInput" type="search" data-i18n-placeholder="setFindHint" autocomplete="off"></label>
+      <!-- 🔍 trk338：設定の絞り込みは **1 つ**に（trk198 と trk243 が別々に足して、同じ画面に
+           同じ用途の欄が 2 つ並んでいました）。guidance（guides/html §1）のとおり `<search>` で囲み、
+           `role="search"` は書きません（素の `<search>` が持っています）。見出しは可視にして
+           `aria-labelledby` で結びます。id は `settingsSearch` を残します（モバイルの開閉記憶・
+           絞り込み中の段の判断・外の道具が見ているため）。`setFindInput` は廃止。 -->
+      <search id="setFind" class="setFind" aria-labelledby="setFindLabel">
+        <span id="setFindLabel" class="setFindLabel" data-i18n="setFindLabel"></span>
+        <label class="skinFindBox">
+          <input id="settingsSearch" type="search" autocomplete="off" spellcheck="false"
+                 data-i18n-placeholder="setFindHint" data-i18n-aria="setFindLabel">
+        </label>
         <button id="setFindClear" type="button" class="miniBtn" data-i18n-aria="setFindClear" hidden>✕</button>
         <span id="setFindCount" class="hint status" role="status" aria-live="polite" hidden></span>
-      </div>
+      </search>
       <p class="hint" id="setFindNothing" hidden data-i18n="setFindNothing"></p>
-
-      <!-- 🔍 trk198：設定を言葉で絞り込む（欄が104個まで増えたので、探さずに届くように） -->
-      <div class="setSearch">
-        <input id="settingsSearch" type="search" autocomplete="off" spellcheck="false"
-               data-i18n-placeholder="settingsSearchPlaceholder" data-i18n-aria="settingsSearchPlaceholder">
-        <span id="settingsSearchStatus" class="hint" role="status" aria-live="polite"></span>
-      </div>
 
       <!-- ⌨ trk267／trk284：ターミナル（trk CLI）。呪文で曲・スキン・音量・再生位置を直に操ります。
              段がウィザードのときだけ出ます。**設定のいちばん上**（画面・再生バーより上）に置きます。 -->

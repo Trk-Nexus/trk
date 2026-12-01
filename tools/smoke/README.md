@@ -144,3 +144,16 @@ cd /tmp/browser && LD_LIBRARY_PATH=/tmp/al2023x/lib timeout 200 node welcome-lan
 ## 13. ダイアログを閉じたあとの焦点（trk337）
 
 確認ダイアログ（`buildDialog`）と曲リストのダイアログ（`plDialog`）は、`close()` の**同じ処理**で `remove()` すると、ブラウザが開いた人へ焦点を戻す前に要素が消えて**焦点が body に落ちます**（Chromium 141 で実測）。消すのは次のタスクへ回しています。見張りは `tests/trk337-language-and-modals.test.mjs`（静的な目印）。ブラウザで見るときは、ダイアログを Esc・「はい」・「やめる」で閉じて、`document.activeElement` が**開く前に触っていたボタン**に戻ることを確かめてください。
+
+## 13. 設定の「さがす」は 1 本（trk338）
+
+`tools/smoke/settings-search-smoke.mjs`。trk198 と trk243 の 2 つの欄を `<search>` の中の 1 つに統合したのを、本物の Chromium で確かめます。
+
+```sh
+cp /home/user/trk/tools/smoke/settings-search-smoke.mjs /tmp/browser/settings-search.mjs
+cd /tmp/browser && LD_LIBRARY_PATH=/tmp/al2023x/lib timeout 200 node settings-search.mjs
+```
+
+見ること：`<search>` は 1 つ・`role="search"` は無い・可視の見出しと結ばれている → 打つと欄が絞られ（実測 24 → 6 欄）、当たった欄は開いて**中の行まで**絞られる → 0 件で「見つかりません」 → 空に戻すと**行まで含めて**元どおり → Esc と ✕（焦点は欄へ） → `/` で欄へ（段が「シンプル」でも、絞っているあいだは段を無視） → ことばを変えるとその場で引き直す → 開き直すと絞り込みは残っていない → 320px ではみ出さない。期待は **19 OK / 0 NG**、errors 0。スクリーンショットは `/home/user/smoke-settings-search.png` と `/home/user/smoke-settings-search-320.png`。
+
+⚠ Puppeteer の `keyboard.press("/")` は `code: "NumpadDivide"`（動画のキー）として届きます。本物の `/` を押すには **`press("Slash")`**。
