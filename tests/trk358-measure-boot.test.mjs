@@ -96,8 +96,10 @@ describe("trk358 は測っただけで、読み込み順を変えていない", 
 });
 
 describe("trk358 の版の印", () => {
-  test("trk-build と CACHE がいまの版（trk359）でそろっている", () => {
-    assert.match(html, /<meta name="trk-build" content="trk359">/);
-    assert.match(sw, /const CACHE = "trk-v2026\.12\.01-trk359"/);
+  test("trk-build と CACHE がいまの版でそろっている（trk359 以降ずっと）", () => {
+    const build = (html.match(/<meta name="trk-build" content="(trk\d+)">/) || [])[1];
+    const cache = (sw.match(/const CACHE = "trk-v[\d.]+-(trk\d+)"/) || [])[1];
+    assert.ok(Number(build.slice(3)) >= 359, `版は trk359 以降（いま ${build}）`);
+    assert.equal(cache, build, "trk-build と CACHE の版が同じ");
   });
 });

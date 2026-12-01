@@ -59,13 +59,13 @@ describe("trk351 HANDOFF §7 の棚卸し", () => {
     const sec = section7(handoff);
     assert.match(sec, /HANDOFF-ARCHIVE\.md/, "アーカイブへのリンクがある");
     assert.match(sec, /当時の状態のまま/, "数字が当時のものだと書いてある");
-    assert.match(sec, /trk255 以降はここに残します/, "残す範囲を書いてある");
+    assert.match(sec, /trk(255|258|291) 以降はここに残します/, "残す範囲を書いてある");
   });
 
-  test("README の一覧（trk255 以降）は §7 の見出しと一致したまま", async () => {
+  test("README の一覧（§7 にある版）は §7 の見出しと一致したまま", async () => {
     const { handoffVersions, versionLines, readmeBlock } = await import("../tools/readme-versions.mjs");
     assert.deepEqual(readmeBlock(readme), versionLines(handoffVersions(handoff)));
-    assert.ok(readmeBlock(readme).length >= 50, "一覧が痩せていない（trk255 以降が全部ある）");
+    assert.ok(readmeBlock(readme).length >= 50, "一覧が痩せていない（§7 の版が全部ある）");
   });
 });
 
@@ -78,7 +78,7 @@ describe("trk351 §1.5「いまの状態」が古い数字を言っていない"
 
   test("見出しの日付とテスト件数がいまのもの", () => {
     assert.match(sec15, /## 1\.5 .*（2026-12-01）/, "日付が trk351 の日");
-    assert.match(sec15, /2544 pass \/ 0 fail/, "trk359 時点の件数");
+    assert.match(sec15, /2551 pass \/ 0 fail/, "trk360 時点の件数");
     assert.ok(!/1762 pass/.test(sec15), "trk289 時点の古い件数は残っていない");
   });
 
@@ -89,7 +89,7 @@ describe("trk351 §1.5「いまの状態」が古い数字を言っていない"
 
   test("Service Worker の行は sw.js の cache と同じ（trk351）", () => {
     const cache = (read("sw.js").match(/const CACHE = "([^"]+)"/) || [])[1];
-    assert.equal(cache, "trk-v2026.12.01-trk359");
+    assert.equal(cache, "trk-v2026.12.01-trk360");
     assert.ok(sec15.includes(cache), "§1.5 が同じ cache 名を名乗る");
   });
 });

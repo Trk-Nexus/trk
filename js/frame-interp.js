@@ -380,6 +380,18 @@ function bindTex(unit, tex, loc) {
 function drawQuad() { gl.bindVertexArray(vao); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.bindVertexArray(null); }
 
 /* ============ 初期化 ============ */
+/* ✨ trk360：**作らずに試す**。「この端末で動くか」は空の canvas で webgl2 が取れるかだけを見る
+   （フレーム補完用の面・シェーダー 5 本は、モードを入れたとき／映像に付いたときに tryInit が作る）。
+   以前はここで本物の面を作っていたので、設定の欄を出しただけで 1 秒以上かかっていました。 */
+function probe() {
+  if (initTried) return ok2;
+  try {
+    const c = document.createElement("canvas");
+    const g = c.getContext("webgl2", { alpha: false, depth: false, stencil: false, antialias: false });
+    return !!(g && g.getParameter && g.getParameter(g.VERSION));
+  } catch (_) { return false; }
+}
+
 function tryInit() {
   if (initTried) return ok2;
   initTried = true;
@@ -704,7 +716,10 @@ function attach(key, canvas) {
   if (!canvas) return false;
   const existed = surfaces.has(key);
   surfaces.set(key, canvas);
-  if (!existed && mode() !== "off") {
+  /* ✨ trk360：面が付いた時点で、モードが off 以外なら本物を作って始める。
+     **モードが off でも作らない**（前は off のまま面が付くと、後で設定を変えても動きませんでした）。 */
+  if (!existed) {
+    if (mode() === "off") return true;
     if (!tryInit()) return false;
     startLoop();
   }
@@ -741,12 +756,15 @@ function setMode(m) {
   core.saveUserPrefs();
   if (next !== "off" && surfaces.size) {
     if (tryInit()) { W = H = 0; havePair = false; quality = 2; degraded = false; ensureSizes(); startLoop(); }
+    else { core.settings.frameInterp = "off"; core.saveUserPrefs(); }   /* 動かない端末では黙って off に戻す */
   }
+  /* ✨ trk360：まだ映像の面が無いとき（設定を先に変えた）は、何も作らない。
+     次に `attach()` が呼ばれた時点で本物を作って始めます。 */
   notify();
 }
 function stats() {
   return {
-    mode: mode(), supported: ok2 || tryInit(), blocked, srcFps, outFps,
+    mode: mode(), supported: ok2 || probe(), blocked, srcFps, outFps,
     w: W, h: H, degraded, ready: havePair, levels, attached: surfaces.size
   };
 }
@@ -754,7 +772,9 @@ function stats() {
 window.TrkFrameInterp = Object.freeze({
   version: 1,
   modes: MODES.slice(),
-  supported: () => !blocked && (ok2 || tryInit()),
+  /* 設定の欄を出すための問い合わせ。**本物の面は作らない**（空の canvas で webgl2 が取れるかだけ）。
+     本物の面とシェーダーは、モードを off 以外にしたとき／映像の面に付いたときに初めて作る。 */
+  supported: () => !blocked && (ok2 || probe()),
   mode,
   setMode,
   attach,
@@ -769,7 +789,14 @@ window.TrkFrameInterp = Object.freeze({
 /* 動画が変わったら作り直す */
 core.on("beforeLoad", () => { havePair = false; blocked = false; });
 core.on("mediaReady", () => { havePair = false; blocked = false; if (mode() !== "off" && surfaces.size) { W = H = 0; ensureSizes(); } });
-addEventListener("DOMContentLoaded", () => { tryInit(); rvfcOn = useRvfc(); });
+/* ✨ trk360：起動時に作らない（既定はオフ）。以前はここで `tryInit()` を呼んでいたため、
+   **設定を一度も開かない人にも** WebGL2 のコンテキスト作成とフラグメントシェーダー 5 本の
+   コンパイル（実測 約 1.2 秒・この機械）が DOMContentLoaded で走っていました。
+   いまは「初めて要るとき」だけ作ります＝**モードを off 以外にしたとき**と、**映像の面に付いたとき**。
+   ⚠ 設定の欄（`supported()`）では作りません。ここで試すと、映像をまだ開いていない画面で
+   GL の面を作る順番が変わり、メディアプレーヤーの中でだけ失敗することがありました
+   （設定の欄は「使えるか」ではなく「いま動いているか」を出す形に）。 */
+addEventListener("DOMContentLoaded", () => { rvfcOn = useRvfc(); });
 
 })();
 /* ✅ frame-interp.js 完了 */
