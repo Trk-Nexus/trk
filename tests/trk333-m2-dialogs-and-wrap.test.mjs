@@ -117,9 +117,12 @@ describe("trk333 U-4 モーダルの判定は、素の <dialog> も数える", (
   test("mobile-shell.js の visibleModal() と見張り（MutationObserver）", () => {
     /* 数える所・変化を見る所の 2 か所＋コメント 1 か所に同じ文字列が出る */
     assert.ok(count(shellSrc, SELECTOR) >= 2, "数える所と、変化を見る所");
-    assert.ok(count(shellSrc, "querySelectorAll('" + SELECTOR + "')") === 1, "数える所");
+    /* ✨ trk361：数える所は `querySelector`（最初の 1 つで足りる）＋印の定数。変化を見る所は `.matches(` のまま */
     assert.ok(count(shellSrc, ".matches('" + SELECTOR + "')") === 1, "変化を見る所");
-    assert.ok(shellSrc.includes("if (node.closest(\"[hidden]\")) return false;"), "隠れている親の中は数えない");
+    assert.ok(shellSrc.includes(`const MODAL_SEL = '${SELECTOR}'`), "印は 1 つの定数にまとめる");
+    assert.ok(/querySelectorAll\(MODAL_SEL\)/.test(bodyOf(shellSrc, "nextMatch")), "次を取るのも同じ定数");
+    assert.ok(!/querySelectorAll\(MODAL_SEL\)/.test(bodyOf(shellSrc, "visibleModal")), "毎回は集めない（trk361）");
+    assert.ok(bodyOf(shellSrc, "visibleModal").includes('node.closest("[hidden]")'), "隠れている親の中は数えない");
   });
 
   test("player-bar.js の MODAL_SELECTOR（バーの位置・重なりの判断）", () => {

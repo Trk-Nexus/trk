@@ -383,13 +383,18 @@ function drawQuad() { gl.bindVertexArray(vao); gl.drawArrays(gl.TRIANGLES, 0, 6)
 /* ✨ trk360：**作らずに試す**。「この端末で動くか」は空の canvas で webgl2 が取れるかだけを見る
    （フレーム補完用の面・シェーダー 5 本は、モードを入れたとき／映像に付いたときに tryInit が作る）。
    以前はここで本物の面を作っていたので、設定の欄を出しただけで 1 秒以上かかっていました。 */
+/* ✨ trk361：**1 回だけ**試して覚える。trk360 の形は呼ばれるたびに canvas を作っていたので、
+   起動の間に 3 回呼ばれて 130 ms かかっていました（受け取る側は 3 回とも同じ答えばかり見ます）。 */
+let probeOk = null;
 function probe() {
   if (initTried) return ok2;
+  if (probeOk !== null) return probeOk;
   try {
     const c = document.createElement("canvas");
     const g = c.getContext("webgl2", { alpha: false, depth: false, stencil: false, antialias: false });
-    return !!(g && g.getParameter && g.getParameter(g.VERSION));
-  } catch (_) { return false; }
+    probeOk = !!(g && g.getParameter && g.getParameter(g.VERSION));
+  } catch (_) { probeOk = false; }
+  return probeOk;
 }
 
 function tryInit() {

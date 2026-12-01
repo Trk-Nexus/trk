@@ -1207,15 +1207,33 @@ const specLive = () => core.settings.specOn && !isSafe() && !liteOff();
 function onSelectScreen() { return (typeof core.screen === "string" ? core.screen : "") === "select"; }
 function seeable(n) { return !!n && n.isConnected && n.clientWidth > 0 && n.clientHeight > 0 && !document.hidden; }
 function drawable(n) { return seeable(n) && (!GATES.has(n) || GATES.get(n)()); }
-function panelOn() { return panelCanvases.some(drawable); }
-function tvOn() {
+/* ✨ trk361：`drawable()` は `clientWidth/clientHeight` を読むので、**読むたびにレイアウトを取り直します**
+   （7000 要素の画面で 1 回 0.3〜0.5 ms）。前は毎フレーム 2 回（`filter` と `for` の中）呼んでいました。
+   見え方は画面の切替でしか変わらないので、**400 ms に 1 回だけ数え直す**形にしました。 */
+let visMap = new Map(), visAt = -1e9;
+function visibleSet(list, now) {
+  if (now - visAt > 400) {
+    visAt = now;
+    visMap = new Map();
+    for (const cv of list) visMap.set(cv, drawable(cv));
+  }
+  return visMap;
+}
+const visibleNow = (cv, now) => visibleSet(panelCanvases, now).get(cv) === true;
+function panelOn() { const now = performance.now(); return panelCanvases.some(cv => visibleNow(cv, now)); }
+/* ✨ trk361：`seeable()` は毎回レイアウトを読みます。TV の缶は 1 枚なので、これも 400 ms に 1 回で足ります。 */
+let tvVis = false, tvVisAt = -1e9;
+function tvOn(now = performance.now()) {
   if (!tvCanvas || !core.settings.specTv || core.settings.videoStyle === "off" || !onSelectScreen()) return false;
   const dock = document.getElementById("tvDock");
   if (dock && dock.classList.contains("off")) return false;
-  return seeable(tvCanvas);
+  if (now - tvVisAt > 400) { tvVisAt = now; tvVis = seeable(tvCanvas); }
+  return tvVis;
 }
 /* 表示したい場所があるか（アナライザーを作る判断にも使う） */
 function wantLive() { return specLive() && (panelOn() || (tvCanvas && core.settings.specTv && onSelectScreen())); }
+/* ✨ trk361：画面の切替（resize・スキン・欄を開く）では、待たずに数え直す */
+addEventListener("resize", () => { visAt = -1e9; tvVisAt = -1e9; }, { passive: true });
 function clearOne(cv) { const g = cv.getContext && cv.getContext("2d"); if (g) { try { g.clearRect(0, 0, cv.width, cv.height); } catch (_) {} } }
 
 /* 「曲を再生すると動きます」／「このブラウザでは音を見られません」の1行 */
@@ -1237,10 +1255,11 @@ function frame(t) {
   const now = t || performance.now();
   const idle = !an;
   const skip = idle && now - lastIdle < 250;
-  const all = on ? panelCanvases.filter(drawable) : [];      // オフのときは1枚も描かない
-  const tv = on && tvOn();
+  const vis = on ? visibleSet(panelCanvases, now) : null;     /* ✨ trk361：数え直しは 400 ms に 1 回 */
+  const all = on ? panelCanvases.filter(cv => vis.get(cv) === true) : [];   // オフのときは1枚も描かない
+  const tv = on && tvOn(now);
   for (const cv of panelCanvases) {
-    if (!on || !drawable(cv)) {
+    if (!on || vis.get(cv) !== true) {
       if (cv.isConnected && DIRTY.has(cv)) { clearOne(cv); DIRTY.delete(cv); }
       continue;
     }

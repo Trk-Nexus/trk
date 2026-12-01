@@ -1037,9 +1037,30 @@ unzip -t /home/user/work/rel114/dist/trk-1.1.4.zip && sha256sum /home/user/work/
 - **Drive（1.1.5）**：親 `10fUiT4Q1POdmpoZOF_2ecFCZFXeOeMIu` の下に **`trk-1.1.5` フォルダー**（`1j9mIFWIW5m7ZQSwXiy2OaqviT7JiXghw`）を作り、**`trk-1.1.5.zip`（`1TQMGHBdI0xMX2m9S1DfBLtYZX07EAiIG`・3,916,257 bytes・`sha256 0b12ae8c35062910aa5c66e2c027c7a85670bd5204e5ee9abc6a2fbd4c8f8599`・`built_at 2026-10-29T10:00:00Z`）**・**`SHA256SUMS-1.1.5.txt`（`1606Js3p3VzMsIp_WyeL3DAoBdHIFnnFd`）**・**`trk216-chartgen-default.diff`（`1iFMhE9l4oVWLfPV_u2yGQp40sekNVAVC`）**・**`trk-1.1.4-to-1.1.5-code.diff`（`19VcEV5YfCwDf2m_b4xF57aSCa0TfsIi0`）**・**`README-1.1.5-drive.txt`（`1I-9m7tKHZk-PXVl_P_K88Dlx06K32ZlRy`）** を置いた。落とし直してバイト一致・`sha256sum -c` OK。**diff を同梱した理由**：`trk-apk`（`TonbokiriRaikiriMuramasa-Taikoubou/trk-apk`）が 1.0.4 をベースに並行開発中で、今回の変更を手で当てるため（利用者の指定）。
 - **Drive（1.1.4）**：親 `10fUiT4Q1POdmpoZOF_2ecFCZFXeOeMIu` の下に **`trk-1.1.4` フォルダー**（`1GEciYn0igWmXUgXYJxnfO6lSaifIHQxe`）を作り、**`trk-1.1.4.zip`（`1Y46GP06hFj7go2NYxO895Z6kHoTX6IN7`・3,910,309 bytes・`sha256 b8050bc55fa499472079be2ebea3ea190bdd5d1bd408780c4804506a638501b2`・`built_at 2026-10-27T22:00:00Z`）** と **`SHA256SUMS-1.1.4.txt`（`1NfDZTvB4-d1wZ058UOgzgLsMGHSagId-`）** を置いた。Drive 側の `sha256Checksum` が手元の値と一致することを確認済み。**1.1.0〜1.1.3 のフォルダーとZIPはそのまま**。
 
-## §7 の続き 3（trk255〜trk290・2026-11-02〜12-01。trk360 の棚卸しで `docs/HANDOFF.md` §7 から移した）
+## §7 の続き 3（trk255〜trk260・2026-11-02〜12-01。trk360 の棚卸しで `docs/HANDOFF.md` §7 から移した）
 
 > 移した記録は**当時のまま**（テスト件数・ブラウザの確認・版の名も、その版の時点のもの）。いまの数字は `docs/HANDOFF.md` §1.5 を見ます。
+
+- **🚑 trk260：開いた直後が「枠だけ・文字なし・ボタンが効かない」を修正（2026-11-02）**：記録＝[`FIX-TRK260-BOOT-2026-11-02.md`](FIX-TRK260-BOOT-2026-11-02.md)。
+  - **原因**：`js/core.js` の先頭で `fitStage()` を呼んでいた。その中で使う `const LIB_LIST_MIN` は同じファイルの 1800 行台にあり、**TDZ の `ReferenceError`** で core.js の残り（`settings`・`applyLanguage`・画面の配線・`window.Trk.core`）が丸ごと止まっていた。後続も `Trk.core` 不在で次々に落ち、**CSS だけ効いた殻**が残った。trk245〜trk259 の配布物が該当。
+  - **直し方**：最初の `fitStage()` を**ファイルの最後**へ移した（中身・`--trk-lib-h` の値は不変）。
+  - **見張り**：`tests/trk260-boot.test.mjs`（5 件）。読み込み時の呼び出しが後ろの `const` を触っていないかを `js/**` 全体で走査し、`core.js` の `fitStage();` の位置も固定。壊し試験で 3 件 FAIL を確認。
+  - **確かめ方**：jsdom に index.html を文書順で読ませ、直す前は例外 34 件・文字が空・曲リスト 0・ようこそ非表示、直した後は例外 0 件・`言語 / Language`・曲リスト 1 件・ようこそ表示。
+  - `npm run check` **1355 pass / 0 fail**。cache は **`trk-v2026.11.02-trk260`**。
+
+- **🗓 trk259：レビュー（`trk-Nexus-review-trk258-2026-11-02`）の推奨 3 点を手当て（2026-11-02）**：必須は無し。設計メモ＝[`POLISH-TRK259-2026-11-02.md`](POLISH-TRK259-2026-11-02.md)。
+  - **R3 目録の版を端末の日付に**：`updatedAt`（UTC）を `slice(0,10)` していたので、日本では**朝 9 時前の更新が前日**に出た。`catalogDay()` を通して端末の `getFullYear/getMonth/getDate` で出す（日付だけの目録・読めない値は今までどおり）。
+  - **R4 セットの進捗の分母**：要約・確認は「これから入る分」なのに、途中だけ `n:plan.packs.length`（30）だった。`done++` を「飛ばす」の後に移し、分母も `pend.pending.length`（29）に。
+  - **R5 許可リストに根拠**：`tools/lib/button-names.mjs` に **[id, なぜ静的でないか, 根拠の式]** を置き、`check:a11y` が毎回 `js/` に照らす。文言の設定を消すと FAIL（実際に `studyOpenBtn.textContent` を消して FAIL を確認）。
+  - **手順書の期待値**を実測（**516 ファイル・追加 116／更新 45／同一 355／反転 62 ファイル・425 語／`git status` 161／上流 `npm run check` 1339/0**）に直し、「**数字は当てる直前の dry-run を正**」と明記。
+  - **`TRK_PWA_REF` は 40 桁**（`722409a04de3fd72526f19d87e78c25c97983226`）に統一。`actions/checkout` は短い SHA を枝名として探すため。
+  - `npm run check` **1350 pass / 0 fail**（+11）・a11y **9/0**（根拠つき）。cache は **`trk-v2026.11.02-trk259`**。
+
+- **🗓 trk258：r10 の受け皿（R3・R4・R5・2026-11-02）**：返事17（r10）で**目録の形が r9 と同じ**まま版だけ進んだので、取り違えと数字のずれを画面で分かるようにしました。設計メモ＝[`POLISH-TRK258-2026-11-02.md`](POLISH-TRK258-2026-11-02.md)。
+  - **R3 目録の版**：📚 目録から入れる の要約に **`目録の版 2026-11-02`**（`catalog/index.json` の `updatedAt`・UTC の日付）。読む側は今のままなので `check-set --json` の形は不変。
+  - **R4 セットの要約**：r10 を r9 の上に入れると**見本 1 本だけ飛ぶ**ため、要約を `setPending`（これから入る分）で数えるように（30→**29**・64.2→**60.2 MB**）。終わりの 1 行も**実際に入った分**の合計へ。
+  - **R5 ボタンの読み上げ名**：`check:a11y` に 9 件目の検査。名無しの 12 個のうち**画面のタップ鍵 2 つ**に `data-i18n-aria` を付け、残る 10 個は **id の許可リスト**（HTML から消えたら FAIL）。
+  - 辞書は **1122 キー ×4**（+4 キー）。`npm run check` **1339 pass / 0 fail**（177 suites）・a11y **9/0**。cache は **`trk-v2026.11.02-trk258`**。
 
 - **📋 trk257：r10 を受けての洗い出しと、実機・上流の手順書（2026-11-02）**：返事17（r10）を読んで、**こちらで整えられるもの**と**こちらでは進められないもの**を分けた台帳＝[`PLAN-TRK257-2026-11-02.md`](PLAN-TRK257-2026-11-02.md)。
   - **r10 の実測**：`first-set-2026-11-02-r10` **8,118,128 B**・`font-set-2026-11-02-r10` **64,197,328 B**（`.stlib` と `.zip` が同サイズ）／`catalog/index.json` **30 パック・48,061 B**／`catalog/typography.json` は **34,194 B・`4301ac04…` で r9 から不変**（`sync-typography-catalog --against=main --check` → **差：ありません**）／縮刷版 486,510 B・`74ca7054…`／定義の `files` は 13・37 で、ZIP は `set.json` と `README-はじめに.txt` が足されて **15・39**（先方の `build-set.mjs` の `files.length + 2`）。

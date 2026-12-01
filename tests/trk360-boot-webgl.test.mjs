@@ -70,9 +70,10 @@ describe("trk360 記録", () => {
     assert.match(sec, /既定が「?オフ/);
   });
 
-  test("版の印は trk360 でそろっている", () => {
+  test("版の印はそろっている（trk360 以降ずっと）", () => {
     const v = (sw.match(/const CACHE = "trk-v[\d.]+-(trk\d+)"/) || [])[1];
-    assert.equal(v, "trk360");
-    assert.ok(html.includes(`<meta name="trk-build" content="${v}">`));
+    const build = (html.match(/<meta name="trk-build" content="(trk\d+)">/) || [])[1];
+    assert.ok(Number(v.slice(3)) >= 360, `版は trk360 以降（いま ${v}）`);
+    assert.equal(build, v, "trk-build と CACHE の版が同じ");
   });
 });

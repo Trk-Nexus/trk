@@ -15,6 +15,10 @@
      cd /tmp/browser && LD_LIBRARY_PATH=/tmp/al2023x/lib \
        node /path/to/repo/tools/measure-boot.mjs --url=http://127.0.0.1:8770/index.html
      --runs=3 で中央値を取れます（既定 1）。--json=out.json で書き出し。
+     --cpu=4 で CPU を 4 倍遅く見る（trk361。既定は 1＝絞らない）。**安い端末の代わり**の物差しです。
+       ⚠ この機械の CPU は速いので、そのまま測ると「大きいファイルを分けても差が出ない」ことがあります
+         （trk361 で実測：library.js 347 KB のコンパイル 8 ms・i18n.js 269 KB で 8 ms）。
+         絞ると、**同じ差が何倍にも見える**ので、分ける値打ちがあるかを先に見られます。
      --repo=<リポジトリの根>（既定はこの道具の親。cwd から走らせても殻を数えられる）
 
    ⚠ この環境の数字は**この機械のもの**です（2 コア・ヘッドレス Chromium・localhost）。
@@ -33,6 +37,7 @@ const opt = (name, dflt) => {
 };
 const URL_ = String(opt("url", "http://127.0.0.1:8770/index.html"));
 const RUNS = Math.max(1, Number(opt("runs", 1)) || 1);
+const CPU_RATE = Math.min(20, Math.max(1, Number(opt("cpu", 1)) || 1));   /* trk361：1＝絞らない */
 const JSON_OUT = opt("json", null);
 /* 殻を数える根は「index.html がある所」を順に探す（cwd から走らせても当たるように） */
 const SELF_DIR = path.dirname(fs.realpathSync(process.argv[1] || ""));
@@ -115,6 +120,8 @@ for (let i = 0; i < RUNS; i++) {
   try {
     const page = await browser.newPage();
     await page.setViewport({ width: 1280, height: 900 });
+    /* 🔬 trk361：--cpu=N で CPU を N 倍遅く見る（安い端末の代わり）。既定は絞らない */
+    if (CPU_RATE > 1) { const cdp = await page.createCDPSession(); await cdp.send("Emulation.setCPUThrottlingRate", { rate: CPU_RATE }); }
     /* 毎回まっさら（キャッシュ無し）で測る */
     await page.setCacheEnabled(false);
     await page.evaluateOnNewDocument(() => {
@@ -201,7 +208,7 @@ const kb = n => `${(n / 1024).toFixed(1)} KB`;
 const mb = n => `${(n / 1048576).toFixed(2)} MB`;
 
 const shell = shellWeight();
-console.log(`🔬 初期読み込みの計測（${URL_}）`);
+console.log(`🔬 初期読み込みの計測（${URL_}${CPU_RATE > 1 ? `・CPU ${CPU_RATE} 倍遅く` : ""}）`);
 console.log(`\n① 殻の重さ（index.html がそのまま読む物・静的）`);
 console.log(`   ファイル ${shell.count} 本・${mb(shell.raw)}（gzip ${mb(shell.gzip)}）＋ index.html ${kb(shell.htmlRaw)}`);
 for (const r of shell.top) {
