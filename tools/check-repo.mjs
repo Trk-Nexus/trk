@@ -2307,7 +2307,8 @@ if (!read("js/main.js").includes("guideEggKind") ||
   const fx = read("js/fx-dock.js");
   if (!fx.includes("bgAntennaView") || !fx.includes('["off", "antenna", "corner"]') ||
       !fx.includes('cornerAnt.addEventListener("click", () => toggleAntenna())') ||
-      !fx.includes("headTools.prepend(cornerAnt)") ||
+      /* 🧰 trk339：並びは登録で決まる（prepend をやめた）。📡 が登録されていることを見る */
+      !fx.includes('id: "cornerAnt", order: 10') ||
       !fx.includes('dockBackgroundCorner:"') ||
       !read("js/media-player-mode.js").includes('dockBackgroundCorner:"') ||
       !read("js/core.js").includes('["off", "antenna", "corner"]') ||
@@ -2345,7 +2346,11 @@ if (!read("js/main.js").includes("guideEggKind") ||
   const requiredWiring = [
     '$("language").addEventListener("change"',
     '$("mediaFile").addEventListener("change"',
-    '$("openSettingsBtn").addEventListener("click"',
+    /* 🧰 trk339：⚙ は index.html のベタ書きをやめ、見出しの道具箱へ登録する形になった */
+    'headTools.register({ id: "openSettingsBtn", order: 20',
+    /* ⚠ read() は `const core = window.Trk.core;` の別名を解いて `core.` を落とすので、
+       ここは `core.` を付けない綴りで見ます */
+    'onActivate: () => openSettings()',
     '$("modePicker").addEventListener("click"'
   ];
   if (requiredWiring.some(fragment => !main.includes(fragment)) ||

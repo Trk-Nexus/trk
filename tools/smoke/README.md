@@ -157,3 +157,14 @@ cd /tmp/browser && LD_LIBRARY_PATH=/tmp/al2023x/lib timeout 200 node settings-se
 見ること：`<search>` は 1 つ・`role="search"` は無い・可視の見出しと結ばれている → 打つと欄が絞られ（実測 24 → 6 欄）、当たった欄は開いて**中の行まで**絞られる → 0 件で「見つかりません」 → 空に戻すと**行まで含めて**元どおり → Esc と ✕（焦点は欄へ） → `/` で欄へ（段が「シンプル」でも、絞っているあいだは段を無視） → ことばを変えるとその場で引き直す → 開き直すと絞り込みは残っていない → 320px ではみ出さない。期待は **19 OK / 0 NG**、errors 0。スクリーンショットは `/home/user/smoke-settings-search.png` と `/home/user/smoke-settings-search-320.png`。
 
 ⚠ Puppeteer の `keyboard.press("/")` は `code: "NumpadDivide"`（動画のキー）として届きます。本物の `/` を押すには **`press("Slash")`**。
+
+## 14. 見出しの道具箱を登録で並べる（trk339）
+
+`tools/smoke/head-tools-smoke.mjs`。選曲画面の右上（`.headTools`）を、3 か所からの差し込みから**登録**へ変えたのを確かめます。
+
+```sh
+cp /home/user/trk/tools/smoke/head-tools-smoke.mjs /tmp/browser/head-tools.mjs
+cd /tmp/browser && LD_LIBRARY_PATH=/tmp/al2023x/lib timeout 200 node head-tools.mjs
+```
+
+見ること：既定は role を名乗らない・4 つが order の順（📡 → ⚙ → ⛶ → 📱）・4 つとも Tab の列 → 画面を開いたまま `Trk.headTools.register()` すると ⚙ と ⛶ の間に入り、押すと動き、`unregister` で消える → 設定の 1 行でツールバーにすると `role="toolbar"`・読み上げ名・**Tab は箱に 1 回だけで次の欄へ抜ける** → ← → が端で折り返す・Home/End・0 は常に 1 つ・Esc は横取りしない → ことばを変えると箱の名前も変わる（4 言語）→ 外すと role も tabindex も残らない → 320px ではみ出さない。期待は **14 OK / 0 NG**、errors 0。スクリーンショットは `/home/user/smoke-head-tools.png`。

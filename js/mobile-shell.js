@@ -506,6 +506,7 @@
   }
   function ensureModeButton() {
     if (modeButton && modeButton.isConnected) return;
+    /* 🧰 trk339：見出しの道具箱は登録で並ぶ。📱／🖥 は 40＝いちばん右（前は append でした） */
     const tools = document.querySelector("#selectScreen .headTools");
     if (!tools) return;
     modeButton = document.createElement("button");
@@ -516,7 +517,7 @@
       toggleUiMode();
       syncUiControls();   /* 設定の欄（⚙ → 🖥 画面と再生バー）も同じ値を見せる */
     });
-    tools.append(modeButton);
+    window.Trk.headTools.register({ id: "uiModeBtn", order: 40, el: modeButton });
     uiButtonSync();
   }
   function syncUiControls() {
