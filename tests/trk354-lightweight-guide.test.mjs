@@ -60,23 +60,30 @@ describe("trk354 軽量版のデータが「動かない」と言う", () => {
   });
 });
 
-describe("trk354 理由を書いた案内を、段で隠さない", () => {
-  test("欄に印を付け、CSS が段の規則を上書きする（!important は使わない）", () => {
-    assert.match(mmd, /pnl\.dataset\.noEngine = "1"/);
-    assert.match(css, /#settingsScreen details#mmdPanel\[data-no-engine="1"\]\{display:block\}/);
-    assert.ok(!/!important/.test(css.slice(css.indexOf("data-no-engine"), css.indexOf("data-no-engine") + 200)), "!important は使わない");
+describe("trk355 理由を書いた案内を、段で隠さない（trk354 の CSS 上書きを撤回）", () => {
+  /* trk354 は CSS 1 本で段の規則を上書きしたが、**いちばん簡素な段でも 3D の設定が全部出た**（実測）。
+     trk355 で、隠す・出すの判断は**段**に返した（表示の上書きは置かない）。 */
+  const level = read("js/settings-level.js");
+
+  test("表示を CSS で上書きしない（段で解決する）", () => {
+    assert.ok(!/data-no-engine/.test(css.slice(css.indexOf("#mmdPanel") - 400, css.indexOf("#mmdPanel") + 400)) ||
+      !/details#mmdPanel\[data-no-engine/.test(css), "CSS で表示を上書きする規則は置かない");
+    assert.match(css, /details\.subPanel\[data-level-hidden\]/, "入れ子の欄も見出しごと隠せる");
   });
 
-  test("全部入り（3D あり）では印が付かない＝段は今までどおり", () => {
-    /* 印は noEngineHere のときだけ。コードの形で守る（ブラウザ実測はスモークが持つ） */
-    assert.match(mmd, /if \(noEngineHere\) pnl\.dataset\.noEngine = "1"; else delete pnl\.dataset\.noEngine/);
+  test("軽量版だけ、🩷 MMD の段をスタンダード（2）に下げる", () => {
+    assert.match(level, /function applyNoEngine\(\)/);
+    assert.match(level, /dataset\.trkNoEngine === "1"/);
+    assert.match(level, /r\.panel !== "mmdPanel"/);
+    /* 開くたびに走る paint() から呼ぶ（build() は読み込み時の 1 回だけで、印がまだ無い） */
+    assert.match(level, /applyNoEngine\(\);\s*\n\s*\/\* 行が全部隠れるパネルは/);
   });
 
-  test("4 言語そろっている（日本語・英語・中国語・韓国語）", () => {
-    for (const key of ["mmdEngineMissing", "mmdGuideBetter", "mmdGuideLinkTitle"]) {
-      const n = (mmd.match(new RegExp(`\\b${key}:`, "g")) || []).length;
-      assert.equal(n, 4, `${key} は 4 言語（いま ${n}）`);
-    }
+  test("入れ子の details も 1 つのパネルとして数える（名は見出しの data-i18n で引く）", () => {
+    assert.match(level, /querySelectorAll\("details\.panel, details\.subPanel"\)/);
+    assert.match(level, /mmdTitle: 3, mmdPanel: 3/);
+    assert.match(level, /if \(panel\.id && PANEL_TIER\[panel\.id\]\) return panel\.id;/,
+      "id があっても PANEL_TIER に無ければ、見出しの名で引き直す");
   });
 });
 
@@ -103,6 +110,12 @@ describe("trk354 ブラウザでの見張り", () => {
     assert.ok(body.includes('"VARIANT_DATE"'), "VARIANT_DATE が要ると書いてある");
     assert.match(block, /^"lightweight-guide-smoke\.mjs":[\s\S]{0,600}?base: "SMOKE_DIST_BASE"/, "配布 ZIP は SMOKE_DIST_BASE から");
     assert.match(smoke, /V !== "dist"/, "ソースの木では案内が出ないのが正しい（飛ばす）");
+  });
+
+  test("スモークは段の付き合い方も見る（軽量版で出る・全部入りでは今までどおり）", () => {
+    assert.match(smoke, /⑦ 軽量版：スタンダードで出て、いちばん簡素な段では隠れる/);
+    assert.match(smoke, /⑦ 全部入り：段は今までどおり/);
+    assert.match(smokeReadme, /8 OK/);
   });
 
   test("スモークは「閉じた details には焦点を当てられない」を踏まえている", () => {

@@ -2079,11 +2079,11 @@ dialog.plDialog .plCard{max-height:min(86dvh,720px);overflow:auto}
 #settingsScreen[data-set-level="standard"] [data-tier="4"]:not([data-changed]),
 #settingsScreen[data-set-level="pro"] [data-tier="4"]:not([data-changed]){display:none}
 /* 中の行が全部隠れるパネルは、見出しごと隠す（1 行でも残るパネルは出したまま） */
-#settingsScreen details.panel[data-level-hidden]{display:none}
-/* 🩷 trk354：3D の部品が入っていない版（軽量版）では、🩷 MMD の欄を**段で隠さない**。
-   隠すと「モデルを入手しても動かない理由」を書いた案内ごと消え、利用者は理由を知る手段を失う。
-   段の規則（#settingsScreen[data-set-level] [data-tier]）より**id 2 つで強い**ので、!important は使わない。 */
-#settingsScreen details#mmdPanel[data-no-engine="1"]{display:block}
+/* 🩷 trk355：入れ子の details（subPanel）も、中の行が全部隠れるときは見出しごと隠す */
+#settingsScreen details.panel[data-level-hidden],#settingsScreen details.subPanel[data-level-hidden]{display:none}
+/* 🩷 trk355：軽量版で 🩷 MMD を隠さないのは、**段を 2 に下げる**ことで行う（js/settings-level.js）。
+   CSS で上書きすると、いちばん簡素な段（simple）でも死んだ 3D の設定まで出てしまった（trk354 の実測）。
+   ここに表示の上書きは置かない。 */
 
 /* 🔄 trk242：新しい版の知らせ（画面の下の小さな帯）。窓で覆わない・遊びを止めない */
 .swUpdateBar{position:fixed;left:50%;transform:translateX(-50%);

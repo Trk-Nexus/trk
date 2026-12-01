@@ -120,7 +120,8 @@ test("段のボタンと CSS の規則がそろっている", () => {
     assert.match(css, new RegExp(`#settingsScreen\\[data-set-level="${lv}"\\]`), `${lv} の規則がある`);
   }
   assert.match(css, /:not\(\[data-changed\]\)/, "触った行は隠さない");
-  assert.match(css, /details\.panel\[data-level-hidden\]\{display:none\}/, "パネルごと隠せる");
+  /* 🩷 trk355：入れ子の欄（subPanel）も、中の行が全部隠れるときは見出しごと隠す */
+  assert.match(css, /details\.panel\[data-level-hidden\],#settingsScreen details\.subPanel\[data-level-hidden\]\{display:none\}/, "パネルごと隠せる（入れ子の欄も）");
 });
 
 test("文言は 4 言語そろっている", () => {

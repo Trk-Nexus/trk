@@ -36,6 +36,9 @@
     uiPanel: 1, secSound: 1, secControls: 1, updatePanel: 1, installPanel: 1, storagePanel: 1, hideSettingsPanel: 1,
     secDisplay: 2, secOptions: 2, mediaKeepPanel: 2, backupPanel: 2, libSharePanel: 2, favPanel: 2,
     packPanel: 3, trkPanel: 3, ghostPanel: 3,
+    /* 🩷 trk355：🩷 MMD の欄は `<details id="mmdPanel">` だが、見出しの名は `mmdTitle`。
+       ここに無いと名が空になり、**親（🎨 表示）の 1 行**として数えられていた（＝段 3 で親ごと隠れる）。 */
+    mmdTitle: 3, mmdPanel: 3,
     /* ⌨ trk283：ターミナルは**ウィザードの段から**（マスターでは隠す＝段の差を作る） */
     cliPanel: 5, vrmPanel: 4, iosPanel: 4, addonPanel: 4, emergencyPanel: 4,
   };
@@ -96,13 +99,30 @@
   }
 
   /* ---------- 画面を調べる ---------- */
-  const panels = () => [...pane.querySelectorAll("details.panel")];
+  /* 🔎 trk355：**入れ子の details（subPanel）も 1 つのパネル**として数える。
+     これまでは直下の details.panel だけを見ていたので、🩷 MMD（details.panel > details.subPanel）は
+     「行が全部隠れるパネル」に入らず、**親の段で親ごと**隠れるだけだった
+     （＝軽量版のスタンダードで、理由を書いた案内に届かない。trk354 の実測）。 */
+  const panels = () => [...pane.querySelectorAll("details.panel, details.subPanel")];
 
   function panelKey(panel) {
-    if (panel.id) return panel.id;
+    /* ⚠ id があるときも、**PANEL_TIER に載っている id のときだけ**それを使う。
+       ここで無条件に返していたので、`mmdPanel`（PANEL_TIER は `mmdTitle` で登録）は名が付かず、
+       親パネルの行として扱われていた（trk355 で実測）。 */
+    if (panel.id && PANEL_TIER[panel.id]) return panel.id;
     const summary = [...panel.children].find(el => el.tagName === "SUMMARY");
     const key = summary && (summary.dataset.i18n || (summary.querySelector("[data-i18n]") || {}).dataset?.i18n);
-    return key || "";
+    if (key && PANEL_TIER[key]) return key;
+    /* 🩷 trk355：名（data-i18n）が PANEL_TIER に無い欄は、**中身の名**で引く。
+       🩷 MMD の summary は `mmdTitle` で、PANEL_TIER には `mmdPanel` しか無い。
+       これまでは空の名になり、`mmdPanel` は 1 つのパネルとして数えられず、
+       **親（🎨 表示）の 1 行**として扱われていた（＝段 3 で親ごと隠れ、理由の案内に届かない）。 */
+    const inner = panel.querySelector("[data-i18n]");
+    const innerKey = inner && inner.dataset.i18n;
+    if (innerKey && PANEL_TIER[innerKey]) return innerKey;
+    if (key) return key;
+    const outer = panel.parentElement && panel.parentElement.closest("details.panel, details.subPanel");
+    return outer && outer !== panel ? panelKey(outer) : "";
   }
   function controlOf(row) { return row.querySelector("input[id],select[id],textarea[id]"); }
   function blockKeyOf(row) {
@@ -124,10 +144,16 @@
     if (built) return;
     const touched = new Set(Array.isArray(core.settings.setTouched) ? core.settings.setTouched : []);
     for (const panel of panels()) {
-      const base = PANEL_TIER[panelKey(panel)] || 2;
+      const pkey = panelKey(panel);
+      const base = PANEL_TIER[pkey] || 2;
+      /* ⚠ ここでは「3D の部品が無い版か」を見ない。build() は**読み込み時**に 1 回だけ走り、
+         その時点では 🩷 mmd.js がまだ preset.json を読んでいない（印がまだ無い）。
+         軽量版の段下げは、**開くたびに走る paint()** が行う（下の applyNoEngine）。 */
       let tier = base, prev = base;
       for (const row of [...panel.children]) {
         if (row.tagName === "SUMMARY") continue;
+        /* 入れ子の details は**子パネル**が自分で数える（親の行にすると、子の段が親を隠す） */
+        if (row.tagName === "DETAILS") continue;
         const block = blockKeyOf(row);
         if (block) tier = BLOCK_TIER[block] || tier;
         const control = controlOf(row);
@@ -137,7 +163,7 @@
         const key = control ? control.id : "";
         const changed = !!(key && touched.has(key));
         if (changed) row.dataset.changed = "1"; else delete row.dataset.changed;
-        rows.push({ el: row, panel: panelKey(panel), tier: rowTier, key: key || `${panelKey(panel)}#${rows.length}`, changed });
+        rows.push({ el: row, panel: pkey, tier: rowTier, key: key || `${pkey}#${rows.length}`, changed });
         prev = rowTier;
       }
     }
@@ -150,11 +176,29 @@
   const buttons = [...pane.querySelectorAll("[data-set-level-btn]")];
   let wholeView = false;      /* 🔍 で探しているあいだ（段を無視して全部出す） */
 
+  /* 🩷 trk355：軽量版の 🩷 MMD だけ、段 3 → 2（スタンダード）に下げる。冪等。 */
+  function applyNoEngine() {
+    const noEngine = document.documentElement.dataset.trkNoEngine === "1";
+    for (const r of rows) {
+      if (r.panel !== "mmdPanel" || r.changed) continue;
+      const want = noEngine ? Math.min(Number(r.tier) || 2, 2) : (PANEL_TIER.mmdTitle || 3);
+      if (Number(r.tier) === want) continue;
+      r.tier = want;
+      r.el.dataset.tier = String(want);
+    }
+  }
+
   function paint() {
     const level = wholeView ? "master" : (core.settings.setLevel || "standard");
     const rank = levelRank(level);
     pane.dataset.setLevel = wholeView ? "master" : level;
     for (const b of buttons) b.setAttribute("aria-pressed", b.dataset.setLevelBtn === level ? "true" : "false");
+
+    /* 🩷 trk355：3D の部品が入っていない版（軽量版）では、🩷 MMD の段を **2（スタンダード）**にそろえる。
+       段 3 のままだと、スタンダード（既定）で欄ごと隠れ、「入手しても動かない」理由を書いた案内に届かない。
+       build() ではなくここで行う理由：印 `data-trk-no-engine` は mmd.js が preset.json を読んだ**あと**に付く。
+       paint() は設定を開くたびに走るので、そのときには印がそろっている。何度呼んでも同じ結果（冪等）。 */
+    applyNoEngine();
 
     /* 行が全部隠れるパネルは、見出しごと隠す（1 行でも残るパネルは出したまま） */
     const plan = levelPlan(rows, rank);
