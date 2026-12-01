@@ -223,3 +223,18 @@ cd /tmp/browser && LD_LIBRARY_PATH=/tmp/al2023x/lib timeout 200 node tabular-num
 
 ⚠ **この環境の代替フォントは数字が元から同じ幅**なので、幅の実測だけでは差が出ません（`tabular` を外しても同じ幅になる）。計算値と併せて見てください。
 ⚠ `.libTab .libTabN` のような**子孫の選択子**は、親（`.libTab`）の中に置かないと当たりません。
+
+## 19. 並び順・日付・数字が「いまのことば」に追随するか（trk344・M5-c）
+
+`tools/smoke/locale-intl-smoke.mjs`。ことばを en に切り替えて、並び・日付・数字が変わるかを見ます。
+
+```sh
+cp /home/user/trk/tools/smoke/locale-intl-smoke.mjs /tmp/browser/locale-intl.mjs
+cd /tmp/browser && LD_LIBRARY_PATH=/tmp/al2023x/lib timeout 200 node locale-intl.mjs
+```
+
+見ること：`core.localeOf()` が `<html lang>` → ことばを変えると `localeOf` も変わる → **並びが変わる**（漢字 3 つで ja＝王李张 / en＝张李王）→ `曲2 < 曲10` は どちらでも → **日付が変わる** → Collator は作り直さない → エラー 0。期待は **8 OK / 0 NG**、errors 0。スクリーンショットは `/home/user/smoke-locale-intl.png`。
+
+⚠ **並びが ことばで変わる組**は漢字（ピンイン順か字の順か）。ローマ字や「あ」は、どの ことばでも同じ順でした（実測）。
+⚠ **桁区切りは ja／en／zh-CN／ko の 4 つとも同じ**（`1,234,567`）。数字で差を見ようとしないでください。
+⚠ vm の文脈には `Intl` が最初から生えています。「Intl が無い環境」は**明示的に `Intl: undefined`** を入れて作ります。

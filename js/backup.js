@@ -616,7 +616,7 @@
       try { info = await readBackupMeta(f); }
       catch (error) { say(keyOfError(error)); return; }
       const m = info.meta;
-      const date = (() => { const d = new Date(m.createdAt); return isNaN(d) ? "?" : d.toLocaleString(); })();
+      const date = (() => { const d = new Date(m.createdAt); return isNaN(d) ? "?" : d.toLocaleString(core.localeOf()); })();
       const addons = info.addons || { known:false, count:0, names:[], omitted:0 };
       const addonCount = addons.known ? addons.count : window.tr("backupRestoreAddonCountUnknown");
       const addonNames = !addons.known ? window.tr("backupRestoreAddonListUnknown") : addons.count

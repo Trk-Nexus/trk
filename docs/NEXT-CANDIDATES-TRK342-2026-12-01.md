@@ -60,7 +60,7 @@
 |---|---|---|---|---|---|---|
 | **trk342** ✅ | M5-a 明暗 | A-1・A-2 | `index.html`（`color-scheme`）・`css/style.css`（変数 3 個と `forced-colors` 1 か所） | 低 | 暗いままで、白黒でも焦点が見える。**スキンの色は 1 つも変えない** | `tests/trk342-*` 8 件＋smoke |
 | **trk343** ✅ | M5-b 数字 | A-3 | `css/style.css`・`css/player-bar.css`・`js/library.js`（クラスを 1 つ足すだけ） | 低 | スコアと時刻が**幅でびくつかない** | `tests/trk343-*` 6 件＋smoke（幅の実測） |
-| **trk344** | M5-c ことば | A-4 | `js/core.js`（`collator`／`fmtNumber`）・`js/library.js`（並べ替え）・`js/game.js`（記録の並び） | 中 | 4 言語で並びと日付が変わる。無い環境は今までどおり | `tests/trk344-*` 10 件＋smoke |
+| **trk344** ✅ | M5-c ことば | A-4 | `js/core.js`（`collator`／`fmtNumber`）・`js/library.js`（並べ替え）・`js/game.js`（記録の並び） | 中 | 4 言語で並びと日付が変わる。無い環境は今までどおり | `tests/trk344-*` 10 件＋smoke |
 | **trk345** | M6-a 土台 | B-1 | `js/core.js`（`confirmDialog`／`promptDialog`）・`css/style.css`（入力欄の 1 行だけ） | 中 | trk340 と同じ見た目・Esc は「やめる」・`Promise` が 1 回だけ解決 | `tests/trk345-*` 12 件＋smoke |
 | **trk346** | M6-b 破壊的な確認① | B-2（`custom.js`・`game.js`・`library.js`） | 3 ファイル | 中 | 移した所だけが変わる・**空の confirm が残っていない**を一覧で | `tests/trk346-*` 10 件＋smoke |
 | **trk347** | M6-c 破壊的な確認② | B-2 の残り・B-3 | `study-room.js`・`tv-dock.js`・`synth-mode.js`・`addons.js`・`custom.js`（合言葉） | 中 | 同上＋**打たせた文字が合わなければ消さない** | `tests/trk347-*` 12 件＋smoke |

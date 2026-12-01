@@ -1258,8 +1258,44 @@ function safeLink(cls, url, text) {
    （__proto__ を代入すると、そのオブジェクトの継承先ごと入れ替わってしまう） */
 const UNSAFE_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 function fmtTime(s) { s = Math.max(0, Math.floor(s || 0)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; }
+/* 🌏 trk344：ことば（ロケール）の扱いを**1 か所**に。
+   ・`localeOf()` は**アプリで選んだことば**（`document.documentElement.lang`＝ja／en／zh-CN／ko）。
+     OS の設定ではなく、画面の言葉に合わせます（並び順と日付が、読んでいる言葉と食い違わないように）。
+   ・`collator()` は「数字を数として見る」並べ方（`曲2` < `曲10`）。作るのに少し重いので、ことばごとに 1 つだけ作って使い回します。
+   ・知らない環境（`Intl` が無い・`Collator` が無い）では、今までどおり `localeCompare` に素通りさせます。 */
+function localeOf() {
+  try { return document.documentElement.lang || "ja"; } catch (_) { return "ja"; }
+}
+let collatorCache = { key: "", col: null };
+function collator(opts) {
+  const key = localeOf() + "|" + JSON.stringify(opts || {});
+  if (collatorCache.key === key) return collatorCache.col;
+  let col = null;
+  try {
+    if (typeof Intl !== "undefined" && typeof Intl.Collator === "function")
+      /* 🌏 trk344：既定は「数字を数として見る」だけ。大小・濁点の扱いは、今までの `localeCompare` と同じにします
+         （ここを変えると、既存の並びが静かに変わるため。必要になった所だけ opts で指定します）。 */
+      col = new Intl.Collator(localeOf(), Object.assign({ numeric: true }, opts || {}));
+  } catch (_) { col = null; }
+  collatorCache = { key, col };
+  return col;
+}
+/* 文字列を、いまのことばの作法で並べる（比べる関数を返す）。Intl が無ければ localeCompare へ */
+function cmpText(a, b, opts) {
+  const x = String(a == null ? "" : a), y = String(b == null ? "" : b);
+  const col = collator(opts);
+  if (col) { try { return col.compare(x, y); } catch (_) {} }
+  try { return x.localeCompare(y, localeOf(), Object.assign({ numeric: true }, opts || {})); } catch (_) { return x < y ? -1 : x > y ? 1 : 0; }
+}
+/* 数（スコア・回数）を、いまのことばの桁区切りで。読めない値は「—」ではなく素の文字列を返す */
+function fmtNumber(n, opts) {
+  if (n == null || n === "") return "";          /* 無い値は「0」にしない（— と 0 を取り違えない） */
+  const v = Number(n);
+  if (!Number.isFinite(v)) return String(n);
+  try { return v.toLocaleString(localeOf(), opts); } catch (_) { return String(v); }
+}
 function fmtDate(t) {
-  try { return new Date(t).toLocaleString(document.documentElement.lang || undefined, { month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit" }); }
+  try { return new Date(t).toLocaleString(localeOf(), { month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit" }); }
   catch (_) { return ""; }
 }
 function formatKey(code) {
@@ -3120,7 +3156,7 @@ window.view = view;
 window.windows = windows;
 /* 領域（window.Trk.core）：コア状態の正規の場所。window直下の旧互換名は frozen js/fx.js が読む5件だけ。 */
 window.Trk = window.Trk || {};
-window.Trk.core = Object.assign(window.Trk.core || {}, { cleanMediaQueue, clampCrossfade, $, applyUiScale, fitStage, uiScaleValue, UI_SCALES, UI_DENSITIES, UI_DENSITY_CHOICES, DENSITY_BY_SCALE, DENSITY_WINDOW_STEPS, densityFromScale, densityFromWindow, libListHeight, applyDensityClasses, uiDensityValue, uiDensityAuto, uiScaleCompactOn, uiScaleShrinks, renderStoragePersist, storageLimitsIgnored, requestStoragePersist, storagePersistState, BEST_KEY, CAPTION_MS, CUSTOM_SKIN_MAX, KEY_PRESETS, PAD_DEFAULTS, SKIN_FORMAT, TRK_ENUM_VALUES, TV_PARAM_FAV_MAX, VIDEO_KEY_DEFAULTS, activeMascot, applyLanguage, applyNoteVars, baseName, buildSkinGrid, buildSkinNow, chartSummary, clampTvBlur, clampTvDim, cleanTvParamFavorites, closeSettings, ctx, customSkinDefs, downloadBlob, downloadJSON, el, emit, esc, extOf, fmtDate, fmtTime, fontFamily, formatKey, formatPadBind, fx, gameplayFxMultiplier, gameplayFxPower, hashString, idbStore, isPclMascot, keyCodeOf, keysLabel, laneCol, laneColor, laneName, modsUnranked, mulberry32, noteShape, num, on, openSettings, pick, prefsForSave, refreshSeedSecrets, rememberMusicVolume, renderAllStatuses, renderStatus, safeHttpUrl, safeLink, safeModeHref, safeName, saveCustomSkins, saveUserPrefs, savedSkinAtBoot, setPhase, setStatus, settings, showScreen, skin, slotLane, slotOfKey, stage, syncPickers, syncTypeClass, buildDialog, announce, tr, takeAmpReset, travelMs, updateChartButtons, updateKeyUI, updateTouchKeys, validCode, validPadBind, vctx, video, view, windows });
+window.Trk.core = Object.assign(window.Trk.core || {}, { cleanMediaQueue, clampCrossfade, $, applyUiScale, fitStage, uiScaleValue, UI_SCALES, UI_DENSITIES, UI_DENSITY_CHOICES, DENSITY_BY_SCALE, DENSITY_WINDOW_STEPS, densityFromScale, densityFromWindow, libListHeight, applyDensityClasses, uiDensityValue, uiDensityAuto, uiScaleCompactOn, uiScaleShrinks, renderStoragePersist, storageLimitsIgnored, requestStoragePersist, storagePersistState, BEST_KEY, CAPTION_MS, CUSTOM_SKIN_MAX, KEY_PRESETS, PAD_DEFAULTS, SKIN_FORMAT, TRK_ENUM_VALUES, TV_PARAM_FAV_MAX, VIDEO_KEY_DEFAULTS, activeMascot, applyLanguage, applyNoteVars, baseName, buildSkinGrid, buildSkinNow, chartSummary, clampTvBlur, clampTvDim, cleanTvParamFavorites, closeSettings, ctx, customSkinDefs, downloadBlob, downloadJSON, el, emit, esc, extOf, fmtDate, fmtTime, localeOf, collator, cmpText, fmtNumber, fontFamily, formatKey, formatPadBind, fx, gameplayFxMultiplier, gameplayFxPower, hashString, idbStore, isPclMascot, keyCodeOf, keysLabel, laneCol, laneColor, laneName, modsUnranked, mulberry32, noteShape, num, on, openSettings, pick, prefsForSave, refreshSeedSecrets, rememberMusicVolume, renderAllStatuses, renderStatus, safeHttpUrl, safeLink, safeModeHref, safeName, saveCustomSkins, saveUserPrefs, savedSkinAtBoot, setPhase, setStatus, settings, showScreen, skin, slotLane, slotOfKey, stage, syncPickers, syncTypeClass, buildDialog, announce, tr, takeAmpReset, travelMs, updateChartButtons, updateKeyUI, updateTouchKeys, validCode, validPadBind, vctx, video, view, windows });
 /* catch.js／stage.js はこの正規アクセサを差し替える（旧window.activeMods別名はtrk90で廃止）。 */
 Object.defineProperty(window.Trk.core, "activeMods", { configurable:true, get:() => activeMods, set:v => { activeMods = v; } });
 Object.defineProperty(window.Trk.core, "analysis", { configurable:true, get:() => analysis, set:v => { analysis = v; } });

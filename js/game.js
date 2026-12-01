@@ -177,7 +177,7 @@ function failGame() {
 function currentScore() { const total = runNoteTotal || core.chart.length || 1, points = core.stats.perfect + core.stats.good * .5, bonus = (core.stats.blastBonus || 0) * .1; return Math.min(1e6, Math.round(1e6 * (points + bonus) / total)); }   /* 🕹️ ショートは窓内のノーツ数で割る */
 function currentAcc() { const j = core.stats.perfect + core.stats.good + core.stats.miss; return j ? (core.stats.perfect + core.stats.good * .5) / j * 100 : 100; }
 function updateHud() {
-  core.$("scoreVal").textContent = currentScore().toLocaleString();
+  core.$("scoreVal").textContent = core.fmtNumber(currentScore());
   core.$("comboVal").textContent = core.stats.combo;
   core.$("accVal").textContent = currentAcc().toFixed(2) + "%";
 }
@@ -217,7 +217,7 @@ function endGame(failed = false) {
       const star = rec.chart.ap ? ` ${icon}⭐` : "";
       const rk = rateKey() ? ` (${rateKey()}x)` : "";
       if (rec.isNew) html = `<div class="best new">${core.esc(tr("newBest"))}${rk}${star}${shTag}</div>`;
-      else if (rec.prev) html = `<div class="best">${core.esc(tr("best"))}${rk}${shTag}: ${Number(rec.prev.score).toLocaleString()} · ${Number(rec.prev.acc).toFixed(2)}%${star}</div>`;
+      else if (rec.prev) html = `<div class="best">${core.esc(tr("best"))}${rk}${shTag}: ${core.fmtNumber(rec.prev.score)} · ${Number(rec.prev.acc).toFixed(2)}%${star}</div>`;
       if (rec.newSpeed) html += `<div class="best new">${core.esc(tr("newSpeed", { r:core.settings.rate.toFixed(2) + "x" }))}</div>`;
       html += `<div class="best">${core.esc(tr("recPlayCount", { n:rec.plays }))}</div>`;
     }
@@ -241,7 +241,7 @@ function endGame(failed = false) {
   const starHtml = showStar() ? `<small style="display:block;font-size:14px;opacity:.85">${core.esc(tr("starCount", { n:core.stats.star || 0 }))}</small>` : "";
   core.$("result").innerHTML = `
     <div class="gradeRow"><div class="grade" aria-label="${core.esc(tr("grade"))}">${grade}</div>
-      <div style="text-align:left"><div class="bigScore">${score.toLocaleString()}</div>
+      <div style="text-align:left"><div class="bigScore">${core.fmtNumber(score)}</div>
         <div class="hint">${core.esc(meta.join(" · "))}</div><div class="badges">${badges}</div></div></div>
     <div class="statGrid">
       <div><span>${core.esc(tr("accuracy"))}</span><b>${acc.toFixed(2)}%</b></div>
@@ -275,7 +275,7 @@ function endGame(failed = false) {
      画面（#endScreen）は [hidden] を外すだけなので、焦点は押した所（または本文）に残ります。
      `role="status"` の箱へ文を置くだけなので、キーボードの位置も見た目も動きません。 */
   core.announce(tr("resultAnnounce", {
-    grade, score: Number(score).toLocaleString(), acc: acc.toFixed(2),
+    grade, score: core.fmtNumber(score), acc: acc.toFixed(2),
     perfect: core.stats.perfect || 0, good: core.stats.good || 0, miss: core.stats.miss || 0,
     combo: core.stats.maxCombo || 0,
   }));
@@ -547,7 +547,7 @@ function recordPlay(r) {
   return out;
 }
 function slotCell(t, icon) {
-  return t && t.best ? `${Number(t.best.score).toLocaleString()}${t.ap ? ` ${icon}⭐` : t.fc ? " FC" : ""}` : "—";
+  return t && t.best ? `${core.fmtNumber(t.best.score)}${t.ap ? ` ${icon}⭐` : t.fc ? " FC" : ""}` : "—";
 }
 const SLOT_COLS = [["truck", "🚚", "recTruck"], ["orbit", "🪐", "recOrbit"], ["stage", "🎪", "recStage"], ["catch", "🚛", "recCatch"]];
 function renderRecords() {
@@ -561,7 +561,7 @@ function renderRecords() {
   const top = core.el("div", "recTop");
   const extra = SLOT_COLS.map(([m, i]) => s[MODE_PLAYS[m]] ? i + s[MODE_PLAYS[m]] : "").filter(Boolean).join(" ");
   const plays = `${s.plays || 0}${extra ? ` (${extra})` : ""}`;
-  [[tr("recPlays"), plays], [tr("recPerfTotal"), (s.perfectTotal || 0).toLocaleString()], [tr("recLast"), s.lastPlayed ? core.fmtDate(s.lastPlayed) : "—"]]
+  [[tr("recPlays"), plays], [tr("recPerfTotal"), core.fmtNumber(s.perfectTotal || 0)], [tr("recLast"), s.lastPlayed ? core.fmtDate(s.lastPlayed) : "—"]]
     .forEach(([k, v]) => { const d = core.el("div"); d.append(core.el("span", "", k), core.el("b", "", String(v))); top.append(d); });
   sum.append(top);
   const ck = core.chart.length ? chartKeyOf() : "", tbl = core.el("table", "recTable"), head = core.el("tr");
@@ -574,7 +574,7 @@ function renderRecords() {
     const bestMods = c.best && Array.isArray(c.best.mods) && c.best.mods.length ? ` [${c.best.mods.join(" ")}]` : "";
     row.append(
       core.el("td", "", `${tr(c.diff)} Lv.${c.level}${badge}${genName ? " · " + genName : ""}`),
-      core.el("td", "", c.best ? Number(c.best.score).toLocaleString() + bestMods : "—"),
+      core.el("td", "", c.best ? core.fmtNumber(c.best.score) + bestMods : "—"),
       core.el("td", "", c.best ? Number(c.best.acc).toFixed(2) + "%" : "—"),
       core.el("td", "", String(c.bestPerfect || 0)),
       core.el("td", "", String(c.plays || 0)),
@@ -587,7 +587,7 @@ function renderRecords() {
     for (const [slot, icon] of [[c, "🥁"], ...SLOT_COLS.map(([m, i]) => [c[m], i]), ...Object.entries(c.short || {}).map(([l, sl]) => [sl, `🕹️${l}s`])]) {
       if (!slot) continue;
       const parts = Object.entries(slot.rates || {}).sort((a, b) => +a[0] - +b[0]).filter(([, x]) => x.best)
-        .map(([k, x]) => `${k}x ${Number(x.best.score).toLocaleString()}${x.ap ? " ⭐" : x.fc ? " FC" : ""}`);
+        .map(([k, x]) => `${k}x ${core.fmtNumber(x.best.score)}${x.ap ? " ⭐" : x.fc ? " FC" : ""}`);
       if ((slot.maxRate || 1) > 1) parts.push(`🏁${slot.maxRate.toFixed(2)}x`);
       if (parts.length) lines.push(`${tr(c.diff)} ${icon} ${parts.join(" · ")}`);
     }
@@ -606,7 +606,7 @@ function renderRecords() {
     const star = h.star ? ` ✦${h.star}` : "", crash = h.crash ? ` 💥${h.crash}` : "";
     const tags = [mark, mods, h.auto ? tr("recAuto") : "", h.practice && !h.failed && !h.auto ? tr("recPractice") : ""].filter(Boolean).join(" · ");
     hist.append(core.el("div", "histRow" + (h.auto || h.failed ? " auto" : ""),
-      `${core.fmtDate(h.t)} · ${tr(h.diff)} · ${Number(h.score).toLocaleString()} · ${Number(h.acc).toFixed(2)}% · P${h.perfect}${star}/G${h.good}/M${h.miss}${crash} · ${h.grade}${tags ? " · " + tags : ""}`));
+      `${core.fmtDate(h.t)} · ${tr(h.diff)} · ${core.fmtNumber(h.score)} · ${Number(h.acc).toFixed(2)}% · P${h.perfect}${star}/G${h.good}/M${h.miss}${crash} · ${h.grade}${tags ? " · " + tags : ""}`));
   }
 }
 core.on("chart", renderRecords);

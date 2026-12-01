@@ -74,6 +74,10 @@ function runEndGameWithRecordFailure() {
     baseName:name => name,
     /* 🗣 trk333：結果の知らせ（焦点は動かさない）。呼ばれた文だけ覚える */
     announce(text) { announced.push(text); },
+    /* 🌏 trk344：スコアの桁区切りは core.fmtNumber。この検査は**画面が出ること**を見るので、
+       区切り無しの素直な代役を渡す（数字そのものは変えない）。 */
+    /* 区切りを出すこともこの検査が見ている（123,456）ので、OS のことばの桁区切りで返す */
+    fmtNumber(n) { return Number(n).toLocaleString("en-US"); },
   };
   const sandbox = {
     core, leadIn:null, runShort:0,

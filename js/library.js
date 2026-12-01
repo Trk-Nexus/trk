@@ -1949,7 +1949,8 @@ function trkGuideBackfill() {
   if (changed) core.saveUserPrefs();
 }
 function trkOrderedPlaylists(list) {
-  if (core.settings.trkSortABC) return list.slice().sort((a,b) => a.name.localeCompare(b.name, 'ja'));
+  /* 🌏 trk344：`'ja'` 固定をやめ、いまのことばで（英語の画面で日本語の並びになっていた） */
+  if (core.settings.trkSortABC) return list.slice().sort((a,b) => core.cmpText(a.name, b.name));
   const order = core.settings.playlistOrder || [];
   if (!order.length) return list.slice().sort((a,b) => (a.createdAt||0)-(b.createdAt||0));
   const idx = new Map(order.map((id,i)=>[id,i]));
@@ -2864,7 +2865,7 @@ function plAuthorMenu() {
     const authors = new Map();
     for (const p of core.settings.playlists) if (p.by) { if (!authors.has(p.by)) authors.set(p.by, []); authors.get(p.by).push(p); }
     for (const n of core.settings.plAuthorBlock) if (!authors.has(n)) authors.set(n, []);   /* プレイリストが無くなってもブロック解除できるように */
-    const names = [...authors.keys()].filter(n => !q || n.toLowerCase().includes(q)).sort((a, b) => a.localeCompare(b));
+    const names = [...authors.keys()].filter(n => !q || n.toLowerCase().includes(q)).sort((a, b) => core.cmpText(a, b));   /* 🌏 trk344 */
     if (!names.length) { list.append(el("div", "libEmpty", tr("plAuthorNone"))); hint.textContent = ""; return; }
     let hidden = 0;
     for (const name of names) {
@@ -3114,7 +3115,7 @@ function plShareText(v) {
     const bits = [s.title];
     if (s.badges) bits.push(s.badges);
     if (s.auto) bits.push(tr("plAutoMark"));
-    else if (s.best) bits.push(s.best.toLocaleString());
+    else if (s.best) bits.push(core.fmtNumber(s.best));
     lines.push("♪ " + bits.join(" "));
     if (s.srcUrl) lines.push(s.srcUrl);   /* 曲ごとの入手先（Esports名場面集など） */
   }
@@ -3278,7 +3279,7 @@ function plViewer(v) {
     const row = el("div", "plShareRow" + (it ? "" : " miss"));
     row.append(el("b", "", s.title));
     const sub = [s.artist, s.album].filter(Boolean).join(" · ");
-    const marks = [s.badges, s.auto ? tr("plAutoMark") : (s.best ? s.best.toLocaleString() : "")].filter(Boolean).join(" ");
+    const marks = [s.badges, s.auto ? tr("plAutoMark") : (s.best ? core.fmtNumber(s.best) : "")].filter(Boolean).join(" ");
     row.append(el("div", "plHint", [sub, marks].filter(Boolean).join("　")));
     if (s.srcUrl) {
       const lb = el("button", "plLinkMini", "🔗"); lb.type = "button"; lb.title = tr("plLinkOpen");
@@ -3736,7 +3737,8 @@ function libGroupCmp(mode, fallback) {
     if (tb != null && ta == null) return 1;
     return 0;
   };
-  const byName = (x, y) => String(x || "").localeCompare(String(y || ""), undefined, { numeric:true });
+  /* 🌏 trk344：`undefined`（＝OS のことば）に任せず、**アプリで選んだことば**で並べる */
+  const byName = (x, y) => core.cmpText(x, y);
   return (a, b) => {
     const ga = libGroupKeyOf(a.it, mode), gb = libGroupKeyOf(b.it, mode);
     if (!ga && gb) return 1;                      /* 「タグなし」は最後 */
@@ -3917,7 +3919,7 @@ function renderLib() {
   if (progMode !== "all") { const pos = libPositions(); items = items.filter(x => libProgressOf(x, pos) === progMode); }
   const v = (x, k) => (x.info ? x.info[k] : 0);
   const cmp = {
-    name:(a, b) => songDisplayTitle(a.it).localeCompare(songDisplayTitle(b.it), undefined, { numeric:true }),
+    name:(a, b) => core.cmpText(songDisplayTitle(a.it), songDisplayTitle(b.it)),   /* 🌏 trk344：いまのことばで */
     plays:(a, b) => v(b, "plays") - v(a, "plays"),
     recent:(a, b) => v(b, "last") - v(a, "last"),
     best:(a, b) => v(b, "best") - v(a, "best")
@@ -4050,7 +4052,7 @@ function renderLib() {
     if (it.chartBlobs && Object.keys(it.chartBlobs).length) meta.append(el("i", "libTag", "📦"));
     if (it.builtinDemo && Object.keys(firstSparkChartMap).length) meta.append(el("i", "libTag", "🎼"));   /* 🎼 trk!手づくりのデモ譜面がいっしょに入っている印 */
     if (info && info.plays) meta.append(el("i", "libTag", tr("libPlays", { n:info.plays })));
-    if (info && info.best) meta.append(el("i", "libTag", info.best.toLocaleString()));
+    if (info && info.best) meta.append(el("i", "libTag", core.fmtNumber(info.best)));
     {   /* ⭐ trk215：お気に入りのフォルダの状態を、行にも出す（📌ピン／🧊フリーズ） */
       const F = window.TrkFavs;
       if (F) {

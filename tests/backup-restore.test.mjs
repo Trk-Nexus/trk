@@ -104,7 +104,9 @@ function mockIDB(packStore, events, extraStores = new Map()) {
 function loadBackup({ idb, custom, tr = (key, vars = {}) => `${key}:${JSON.stringify(vars)}`, elements = {},
   confirmFn = () => true, alertFn = () => {}, reloadFn = () => {}, limitsIgnored = true, localStore = new Map(),
   studyLimits = { shelf:500, pages:3000, imageBytes:600 * 1048576, imageFileBytes:100 * 1048576, textBytes:12 * 1048576 } }) {
-  const window = { tr, alert:alertFn, Trk:{ core:{ storageLimitsIgnored:() => limitsIgnored, $:() => null, setStatus() {} }, custom, zipIO:Z, studyLimits } };
+  /* 🌏 trk344：日付は `core.localeOf()`（いまのことば）で書く。この検査は控えの**中身**を見るので、
+     ことばは今までと同じ（OS のことば＝未指定）の小さな代役を渡す。 */
+  const window = { tr, alert:alertFn, Trk:{ core:{ storageLimitsIgnored:() => limitsIgnored, $:() => null, setStatus() {}, localeOf:() => undefined }, custom, zipIO:Z, studyLimits } };
   const sandbox = {
     window, document:{ readyState:"complete", getElementById:id => elements[id] || null, addEventListener() {} },
     confirm:confirmFn, location:{ reload:reloadFn },

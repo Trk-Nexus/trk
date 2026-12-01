@@ -18,6 +18,8 @@
  */
 (function () {
   "use strict";
+  /* 🌏 trk344：並べ替えは、アプリで選んだことばで（core が無い環境では、今までどおりの比較へ素通り） */
+  const collate = (a, b) => (window.Trk && window.Trk.core && window.Trk.core.cmpText ? window.Trk.core.cmpText(a, b) : String(a).localeCompare(String(b)));
   const CATALOG_FORMAT = "trk-avatar-library", CATALOG_VERSION = 1;
   const MAX_PACKS = 500, MAX_STR = 300;
   /* 🔤 trk236／trk237：書体の「ひとこと」「タグ」の上限（倉庫の L10／L15 と同じ値） */
@@ -97,7 +99,7 @@
     const counts = new Map();
     for (const f of catalogFonts(catalog)) for (const t of (Array.isArray(f.tags) ? f.tags : [])) counts.set(t, (counts.get(t) || 0) + 1);
     return [...counts.entries()].map(([tag, n]) => ({ tag, n }))
-      .sort((a, b) => b.n - a.n || String(a.tag).localeCompare(String(b.tag), "ja"));
+      .sort((a, b) => b.n - a.n || collate(a.tag, b.tag));   /* 🌏 trk344：いまのことばで */
   }
 
   /* 🔤 trk237：タグでパックを絞る（空なら全部）。タグは「そのパックの書体」に付いているもの */
@@ -142,7 +144,7 @@
   /* 🔤 trk238：並べ替え（family＝名前順／pack＝パック名順／size＝大きい順） */
   function sortFontRows(rows, order = "family") {
     const list = (Array.isArray(rows) ? rows : []).slice();
-    const ja = (a, b) => String(a).localeCompare(String(b), "ja");
+    const ja = (a, b) => collate(a, b);   /* 🌏 trk344：名前は変えないが中身はいまのことばで */
     if (order === "size") return list.sort((a, b) => (b.bytes - a.bytes) || ja(a.family, b.family) || (a.weight - b.weight));
     if (order === "pack") return list.sort((a, b) => ja(a.packName, b.packName) || ja(a.family, b.family) || (a.weight - b.weight));
     return list.sort((a, b) => ja(a.family, b.family) || (a.weight - b.weight));
@@ -576,7 +578,7 @@
     if (!counts.size) { wrap.hidden = true; fontTag = ""; return; }
     if (fontTag && !counts.has(fontTag)) fontTag = "";
     wrap.hidden = false;
-    const tags = [...counts.entries()].map(([tag, n]) => ({ tag, n })).sort((a, b) => b.n - a.n || String(a.tag).localeCompare(String(b.tag), "ja"));
+    const tags = [...counts.entries()].map(([tag, n]) => ({ tag, n })).sort((a, b) => b.n - a.n || collate(a.tag, b.tag));   /* 🌏 trk344 */
     const all = document.createElement("button"); all.type = "button";
     all.className = fontTag ? "" : "selected"; all.textContent = tr("catalogTagAll", { n:rows.length });
     all.setAttribute("aria-pressed", String(!fontTag));
