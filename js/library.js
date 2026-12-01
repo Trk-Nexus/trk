@@ -2410,9 +2410,13 @@ function plDialog(title) {
   const titleEl = el("b", "plCardTitle", title);
   titleEl.id = "plDialogTitle";
   card.append(titleEl);
+  /* 🎯 trk337：`close()` の**あと同じ処理の中で** `remove()` すると、ブラウザが
+     「開いた人へ焦点を戻す」前に要素が消え、焦点が body に落ちます（Chromium で実測）。
+     modern-web-guidance（ui-components/dialog）は「戻すコードを書くな・ブラウザに任せろ」なので、
+     消すのは**戻したあと**＝次のタスクへ回します。 */
   const close = () => {
     try { if (dlg.open) dlg.close(); } catch (_) {}
-    try { dlg.remove(); } catch (_) {}
+    setTimeout(() => { try { dlg.remove(); } catch (_) {} }, 0);
   };
   /* closedby="any" を知らないブラウザだけ、外側クリックで閉じる */
   dlg.addEventListener("click", e => {

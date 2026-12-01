@@ -16,8 +16,10 @@ const i18n = fs.readFileSync(`${ROOT}/js/i18n.js`, "utf8");
 const main = fs.readFileSync(`${ROOT}/js/main.js`, "utf8");
 const sw = fs.readFileSync(`${ROOT}/sw.js`, "utf8");
 
-/* #welcomeBox の塊（`<div id="welcomeBox"` から対応する閉じまで＝次の `id="guideCelebrate"` まで） */
-const welcomeBox = html.slice(html.indexOf('<div id="welcomeBox"'), html.indexOf('<div id="guideCelebrate"'));
+/* #welcomeBox の塊（`id="welcomeBox"` を含む要素の開始から、次の `id="guideCelebrate"` まで）
+   🌏 trk337：div → 素の `<dialog>` になった（modern-web-guidance の ui-components/dialog）。
+   塊の取り方は、要素の種類に寄らないようにする。 */
+const welcomeBox = html.slice(html.indexOf('id="welcomeBox"'), html.indexOf('<div id="guideCelebrate"'));
 
 describe("初回案内の1行", () => {
   test("welcomeBackup が列表の中にある（新しい dialog を増やさない）", () => {
@@ -25,7 +27,9 @@ describe("初回案内の1行", () => {
     const list = welcomeBox.slice(welcomeBox.indexOf('<ul class="welcomeList">'), welcomeBox.indexOf("</ul>"));
     assert.ok(list.indexOf("welcomeOffline") < list.indexOf("welcomeBackup"), "オフラインの話の直後に置く");
     assert.equal((html.match(/id="welcomeBox"/g) || []).length, 1, "初回案内は1枚のまま");
-    assert.equal((welcomeBox.match(/role="dialog"/g) || []).length, 1, "dialog はこの1つだけ");
+    /* trk337：素のモーダルは role="dialog" を**書かない**（モーダルが自分で持つ）。
+       「役割を名乗る手作りの dialog を増やさない」ことが元の狙いなので、そう書き換える。 */
+    assert.equal((welcomeBox.match(/role="dialog"/g) || []).length, 0, "手作りの role=dialog を持たない");
     assert.match(welcomeBox, /aria-labelledby="welcomeTitle"/, "a11y の名前もそのまま");
   });
 
