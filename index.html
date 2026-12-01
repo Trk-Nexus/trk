@@ -39,7 +39,7 @@
 <meta name="theme-color" content="#07080d">
 <!-- 🏷 trk255：いまの版。設定の「🔄 アプリの更新」だけに出す（帯には出さない）。
      sw.js の CACHE と同じ番号にそろえる（tools と tests が見張ります）。 -->
-<meta name="trk-build" content="trk358">
+<meta name="trk-build" content="trk359">
 <!-- 🍎 iOS のホーム画面アプリ（standalone）として開くための指定。
      iOS 26 以降は manifest が無くても standalone で開きますが、古い iOS のために残します。 -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2586,6 +2586,8 @@
 <script src="js/remodern-registry.js"></script>
 <script src="js/remodern-paint.js"></script>
 <script src="js/core.js"></script>
+<!-- 🪶 trk359：起動直後に要らない画面の JS を、使うときに読む道具（BACKLOG M5 の①） -->
+<script src="js/lazy-script.js"></script>
 <!-- 🪶 軽量化（スマホ・低出力端末向け。描画する側より前に読みます） -->
 <script src="js/lite.js"></script>
 <!-- player.js：AUTO・練習中の再生操作。各モードより先にキーを受け取るため、core.js のすぐ後 -->
@@ -2642,13 +2644,16 @@
 <script src="js/vrm.js"></script>
 <script src="js/mmd.js"></script>
 <!-- ===== 📊 スペクトラム → 🎹 シンセ演奏モード（TrkFX.tap() を使うため末尾） ===== -->
+<!-- 🪶 trk359：synth-mode.js（99 KB）は**ここに書かない**。⏻ の長押しで js/fx-dock.js が
+     js/lazy-script.js から読む（起動の列から外す。sw.js の先読み一覧には入れてある） -->
 <script src="js/spectrum.js"></script>
-<script src="js/synth-mode.js"></script>
 <!-- ✨ フレーム補完（動き補償・光学フロー／WebGL2） -->
 <script src="js/frame-interp.js"></script>
 <script src="js/media-player-mode.js"></script>
 <script src="js/cli-pure.js"></script>
-<script src="js/cli.js"></script>
+<!-- 🪶 trk359：cli.js（105 KB）は**ここに書かない**。⚙ の「⌨ ターミナルを開く」と
+     呼び出しキーを押した瞬間に、js/cli-open.js が js/lazy-script.js で読む -->
+<script src="js/cli-open.js"></script>
 <!-- 📚 端末内の画像・テキスト閲覧モード（外部ライブラリ／アップロードなし） -->
 <script src="js/study-room-utils.js"></script>
 <script src="js/study-room.js"></script>

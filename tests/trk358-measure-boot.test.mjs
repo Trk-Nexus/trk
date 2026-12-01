@@ -65,36 +65,39 @@ describe("trk358 は測っただけで、読み込み順を変えていない", 
     assert.deepEqual(lazy, [], "defer / async は付けていない（見送りの判断が戻っていない）");
   });
 
-  test("殻の数（91 本）と記録の数字が合っている", () => {
+  test("殻の数と記録の数字が合っている（trk359 も 91 本＝2 本外して 2 本足した）", () => {
     const { refs } = shellRefs();
     const onDisk = refs.filter(r => fs.existsSync(r));
-    assert.equal(onDisk.length, 91, "殻のファイル数");
+    assert.equal(onDisk.length, 91, "殻のファイル数（trk359 は 2 本外して 2 本足した＝同じ）");
     assert.equal(onDisk.filter(r => r.endsWith(".js")).length, 82, "script の数（コメントの例は数えない）");
     assert.equal(onDisk.filter(r => r.endsWith(".css")).length, 4, "CSS の数");
-    /* 記録の側 */
+    /* 記録の側：trk358 の計測（4.82 MB）と trk359 の①（4.63 MB）が両方残っている */
     assert.match(handoff, /91 ファイル・4\.82 MB・gzip 1\.54 MB/);
     assert.match(backlog, /91 ファイル・4\.82 MB（gzip 1\.54 MB）/);
     assert.match(quality, /91 ファイル・4\.82 MB（gzip 1\.54 MB）/);
+    assert.match(backlog, /4\.82 → 4\.63 MB/);
   });
 
   test("見送った理由が残っている（次にやる人が同じ道を試さないように）", () => {
     assert.match(handoff, /全部に `defer` を付けた写しを作って測った/);
     assert.match(handoff, /ほぼ誤差/);
-    assert.match(backlog, /`defer` を全部に付ける案は実測で見送り/);
+    assert.match(quality, /全部 `defer` を付ける案は、測ったら \*\*FCP 816 ms でほぼ誤差\*\*/);
     assert.match(quality, /FCP 816 ms でほぼ誤差/);
   });
 
   test("次の一手（順番つき）が BACKLOG M5 に残っている", () => {
     const row = backlog.split("\n").find(l => l.startsWith("| **M5**"));
     assert.ok(row, "M5 の行");
-    assert.match(row, /済（計測）/);
-    for (const step of ["skins-volumes.js", "library.js", "i18n.js"]) assert.ok(row.includes(step), step);
+    assert.match(row, /①済/);
+    for (const step of ["tv-dock.js", "library.js", "i18n.js"]) assert.ok(row.includes(step), step);
+    /* 外せなかった理由（次の人が同じ道を試さないように） */
+    assert.ok(row.includes("tvDockSkin"), "tv-dock を外すと落ちる理由");
   });
 });
 
 describe("trk358 の版の印", () => {
-  test("trk-build と CACHE が trk358 でそろっている", () => {
-    assert.match(html, /<meta name="trk-build" content="trk358">/);
-    assert.match(sw, /const CACHE = "trk-v2026\.12\.01-trk358"/);
+  test("trk-build と CACHE がいまの版（trk359）でそろっている", () => {
+    assert.match(html, /<meta name="trk-build" content="trk359">/);
+    assert.match(sw, /const CACHE = "trk-v2026\.12\.01-trk359"/);
   });
 });

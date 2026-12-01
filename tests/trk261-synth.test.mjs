@@ -189,7 +189,13 @@ describe("trk261：配線（本文の目印）", () => {
     }
   });
 
-  test("index.html は core.js の後で synth-mode.js を読む", () => {
-    assert.ok(html.indexOf('src="js/core.js"') < html.indexOf('src="js/synth-mode.js"'));
+  test("synth-mode.js は起動の列から外れ、⏻ の長押しで読む（🪶 trk359）", () => {
+    /* 起動の列（index.html の <script src>）には無い。core.js より後で読まれるのは変わらない */
+    assert.ok(!html.includes('src="js/synth-mode.js"'), "index.html には書かない");
+    const dock = read("js/fx-dock.js");
+    assert.ok(dock.indexOf('LazyScript.load("js/synth-mode.js")') > 0, "⏻ の長押しで読む");
+    assert.ok(dock.includes("openOnce"), "読み終えたら openOnce() で開く");
+    /* 先読みには入れておく（オフラインでも開ける） */
+    assert.match(read("sw.js"), /const PRECACHE_LAZY = \["js\/cli\.js", "js\/synth-mode\.js"\];/);
   });
 });
