@@ -238,3 +238,16 @@ cd /tmp/browser && LD_LIBRARY_PATH=/tmp/al2023x/lib timeout 200 node locale-intl
 ⚠ **並びが ことばで変わる組**は漢字（ピンイン順か字の順か）。ローマ字や「あ」は、どの ことばでも同じ順でした（実測）。
 ⚠ **桁区切りは ja／en／zh-CN／ko の 4 つとも同じ**（`1,234,567`）。数字で差を見ようとしないでください。
 ⚠ vm の文脈には `Intl` が最初から生えています。「Intl が無い環境」は**明示的に `Intl: undefined`** を入れて作ります。
+
+## 20. confirm()／prompt() の置き換えの土台（trk345・M6-a）
+
+`tools/smoke/confirm-prompt-smoke.mjs`。`core.confirmDialog`／`confirmThen`／`promptDialog` が trk340 の作法どおりに動くかを見ます。
+
+```sh
+cp /home/user/trk/tools/smoke/confirm-prompt-smoke.mjs /tmp/browser/confirm-prompt.mjs
+cd /tmp/browser && LD_LIBRARY_PATH=/tmp/al2023x/lib timeout 200 node confirm-prompt.mjs
+```
+
+見ること：素の `<dialog>`・`:modal`・名前は見出し・説明を結ぶ・危ない側に焦点 → Esc で `false` → 二度押しでも 1 回 → 入力欄に焦点・今の値・上限・読み上げ名 → **IME の変換中の Enter では閉じない** → 390px ではみ出さない。期待は **9 OK / 0 NG**、errors 0。スクリーンショットは `/home/user/smoke-confirm-prompt.png`。
+
+⚠ `confirm()` は**同期**です。`await` に書き換えると**呼び出し側の流れが全部変わる**ので、移すときは `core.confirmThen(opt, accept)` の形（返事が来たら accept を呼ぶ）を使ってください。
