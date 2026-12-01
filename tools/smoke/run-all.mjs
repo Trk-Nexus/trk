@@ -44,6 +44,12 @@ const NEEDS = {
        ソースを見る本が全部「アプリが無い」で落ちる（trk353 で実際に踏んだ）。 */
     base: "SMOKE_DIST_BASE",
   },
+  "lightweight-guide-smoke.mjs": {
+    env: ["VARIANT_DATE"],
+    why: "配布 ZIP（軽量版）を展開した先を配信していること（SMOKE_DIST_BASE）",
+    hint: "README §29。ZIP を作り、`--name=…-2026-12-01g` で /tmp/g/{full,slim} に展開して配る",
+    base: "SMOKE_DIST_BASE",
+  },
 };
 /* 既定で流さない本（理由つき）。--only= で名指しすれば流す */
 const OPTIONAL = {

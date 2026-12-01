@@ -725,6 +725,10 @@ body.trkNoMascot #vrmCanvas,body.trkNoMascot #vrmPreview{display:none!important}
 #speedPanel .libHead b{color:var(--ui-gold);font-size:1.25rem}
 /* シードを探す道具・小さいボタンの並び */
 .miniActions .hint{margin:0}
+/* 🩷 trk354：軽量版の案内は**手順のリスト**（読み上げが「3 項目」と言い、順に数えられる）。見た目は .hint のまま（字も色も変えない） */
+#mmdPresetHint .mmdGuideList{margin:0;padding-left:1.4em;list-style:decimal outside}
+#mmdPresetHint .mmdGuideList li{margin:2px 0}
+#mmdPresetHint a{overflow-wrap:anywhere}
 .miniActions button.selected{border-color:var(--ui-accent);color:var(--ui-text)}
 /* 📤 trk208：共有フォルダーの一覧（写真フォルダーを何本も覚えたときに、どれが生きているか一目で） */
 .libSharedFolders{display:flex;flex-direction:column;gap:4px;margin-top:8px}
@@ -2076,6 +2080,10 @@ dialog.plDialog .plCard{max-height:min(86dvh,720px);overflow:auto}
 #settingsScreen[data-set-level="pro"] [data-tier="4"]:not([data-changed]){display:none}
 /* 中の行が全部隠れるパネルは、見出しごと隠す（1 行でも残るパネルは出したまま） */
 #settingsScreen details.panel[data-level-hidden]{display:none}
+/* 🩷 trk354：3D の部品が入っていない版（軽量版）では、🩷 MMD の欄を**段で隠さない**。
+   隠すと「モデルを入手しても動かない理由」を書いた案内ごと消え、利用者は理由を知る手段を失う。
+   段の規則（#settingsScreen[data-set-level] [data-tier]）より**id 2 つで強い**ので、!important は使わない。 */
+#settingsScreen details#mmdPanel[data-no-engine="1"]{display:block}
 
 /* 🔄 trk242：新しい版の知らせ（画面の下の小さな帯）。窓で覆わない・遊びを止めない */
 .swUpdateBar{position:fixed;left:50%;transform:translateX(-50%);
