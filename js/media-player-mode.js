@@ -1947,8 +1947,10 @@ function checkChapterSleep() {
 function renderInterp() {
   const FI = window.TrkFrameInterp;
   if (!interpBox) return;
-  const supported = !!(FI && FI.supported());
+  /* ✨ trk360：ここで `supported()` を呼ぶと、起動の重い処理（GL の作成）が設定を開いた瞬間に走る。
+     欄は「いま動いているモード」をそのまま出し、効かない端末では setMode が off に戻す。 */
   const m = core.settings.frameInterp || "off";
+  const supported = !!FI && (m !== "off" || !!FI.supported());
   if (interpModeNode) {
     interpModeNode.value = m;
     interpModeNode.disabled = !supported;

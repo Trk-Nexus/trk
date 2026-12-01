@@ -104,9 +104,10 @@ describe("trk359 設定の読み込み（⌨ の呪文）が遅れて読んで�
 });
 
 describe("trk359 版の印", () => {
-  test("trk-build と CACHE は trk359 でそろっている", () => {
+  test("trk-build と CACHE はそろっている（trk359 以降ずっと）", () => {
     const v = (sw.match(/const CACHE = "trk-v[\d.]+-(trk\d+)"/) || [])[1];
-    assert.equal(v, "trk359");
-    assert.ok(html.includes(`<meta name="trk-build" content="${v}">`));
+    const build = (html.match(/<meta name="trk-build" content="(trk\d+)">/) || [])[1];
+    assert.ok(Number(v.slice(3)) >= 359, `版は trk359 以降（いま ${v}）`);
+    assert.equal(build, v, "trk-build と CACHE の版が同じ");
   });
 });

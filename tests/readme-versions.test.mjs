@@ -26,7 +26,7 @@ test("README の一覧は、docs/HANDOFF.md §7 の見出しと 1 行も違わ�
   assert.deepEqual(got, expected);
 });
 
-test("一覧は trk255 から始まり、抜けが無い（18 行以上）", () => {
+test("一覧は §7 の先頭（trk258）から始まり、抜けが無い", () => {
   const versions = handoffVersions(handoff);
   assert.equal(versions[0].v, FROM, `最初は trk${FROM}`);
   const nums = versions.map(v => v.v);
