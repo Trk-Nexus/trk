@@ -123,9 +123,10 @@ describe("trk362 記録と版", () => {
     assert.match(sec, /実機|未確認/, "確かめていないことを書く");
   });
 
-  test("版の印は trk362 でそろっている", () => {
+  test("版の印はそろっている（trk362 以降ずっと）", () => {
     const v = (sw.match(/const CACHE = "trk-v[\d.]+-(trk\d+)"/) || [])[1];
-    assert.equal(v, "trk362");
-    assert.ok(html.includes(`<meta name="trk-build" content="${v}">`));
+    const build = (html.match(/<meta name="trk-build" content="(trk\d+)">/) || [])[1];
+    assert.ok(Number(v.slice(3)) >= 362, `版は trk362 以降（いま ${v}）`);
+    assert.equal(build, v, "trk-build と CACHE の版が同じ");
   });
 });
