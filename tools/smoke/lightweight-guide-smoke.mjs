@@ -3,7 +3,7 @@
 
    `npm run check` には入れていません（Chromium が要るため）。立て方は tools/smoke/README.md。
      cp tools/smoke/lightweight-guide-smoke.mjs /tmp/browser/lg.mjs
-     cd /tmp/browser && LD_LIBRARY_PATH=/tmp/al2023x/lib SMOKE_DIST_BASE=http://127.0.0.1:8781 BUILD=trk354 VARIANT_DATE=2026-12-01g node lg.mjs
+     cd /tmp/browser && LD_LIBRARY_PATH=/tmp/al2023x/lib SMOKE_DIST_BASE=http://127.0.0.1:8781 BUILD=trk366 VARIANT_DATE=2026-12-02a node lg.mjs
    ソース（軽量）で見るときは SMOKE_VARIANT=slim SMOKE_BASE=http://127.0.0.1:8770（index.html 直下）。
    runner（run-all.mjs）からは、どちらの環境変数も自動で渡ります。
 
@@ -25,7 +25,7 @@ import chromium from "@sparticuz/chromium";
    ソース（軽量版ではない）を開いて 3 NG・さらに 404 で落ちた）。 */
 const SRC = process.env.SMOKE_BASE || "http://127.0.0.1:8770";
 const DIST = process.env.SMOKE_DIST_BASE || "http://127.0.0.1:8781";
-const DATE = process.env.VARIANT_DATE || "2026-12-01g";
+const DATE = process.env.VARIANT_DATE || "2026-12-02a";
 const V = process.env.SMOKE_VARIANT || "dist";
 const distIfExists = rel => {
   /* 展開先が無いときは、runner でも落ちないよう分かりやすく止める */

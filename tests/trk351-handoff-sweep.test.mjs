@@ -27,10 +27,10 @@ function section7(text) {
 const entryNumbers = text => [...text.matchAll(/^- \*\*.+?trk(\d+)：/gm)].map(m => Number(m[1]));
 
 describe("trk351 HANDOFF §7 の棚卸し", () => {
-  test("§7 は直近（trk255 以降）だけを持つ", () => {
+  test("§7 は直近（trk276 以降）だけを持つ", () => {
     const nums = entryNumbers(section7(handoff));
     assert.ok(nums.length > 0, "見出しがある");
-    assert.deepEqual(nums.filter(n => n < 255), [], "trk255 より前の記録は残っていない");
+    assert.deepEqual(nums.filter(n => n < 276), [], "trk276 より前の記録は残っていない（trk366 の棚卸し）");
     /* 版番号の順は「大きい方が上」＝降順（trk328〜330 は追補で並びが前後するので、その 3 つだけは順不問） */
     const sorted = [...nums].sort((a, b) => b - a);
     const relaxed = (arr) => arr.filter(n => n < 328 || n > 330);
@@ -59,7 +59,7 @@ describe("trk351 HANDOFF §7 の棚卸し", () => {
     const sec = section7(handoff);
     assert.match(sec, /HANDOFF-ARCHIVE\.md/, "アーカイブへのリンクがある");
     assert.match(sec, /当時の状態のまま/, "数字が当時のものだと書いてある");
-    assert.match(sec, /trk(255|258|261|291) 以降はここに残します/, "残す範囲を書いてある");
+    assert.match(sec, /trk(255|258|261|276|291) 以降はここに残します/, "残す範囲を書いてある");
   });
 
   test("README の一覧（§7 にある版）は §7 の見出しと一致したまま", async () => {
@@ -77,7 +77,7 @@ describe("trk351 §1.5「いまの状態」が古い数字を言っていない"
   })();
 
   test("見出しの日付とテスト件数がいまのもの", () => {
-    assert.match(sec15, /## 1\.5 .*（2026-12-01）/, "日付が trk351 の日");
+    assert.match(sec15, /## 1\.5 .*（2026-12-02）/, "日付がいまの日（trk366）");
     assert.match(sec15, /2591 pass \/ 0 fail/, "trk362 時点の件数");
     assert.ok(!/1762 pass/.test(sec15), "trk289 時点の古い件数は残っていない");
   });
@@ -89,7 +89,7 @@ describe("trk351 §1.5「いまの状態」が古い数字を言っていない"
 
   test("Service Worker の行は sw.js の cache と同じ（trk351）", () => {
     const cache = (read("sw.js").match(/const CACHE = "([^"]+)"/) || [])[1];
-    assert.equal(cache, "trk-v2026.12.01-trk365");
+    assert.equal(cache, "trk-v2026.12.01-trk366");
     assert.ok(sec15.includes(cache), "§1.5 が同じ cache 名を名乗る");
   });
 });
