@@ -732,6 +732,8 @@ trk330〜trk351 の「実機で見てほしいこと」のうち、**端末の�
 | 🧭 trk223：テストの道具 | `tests/helpers/css-rules.mjs`（CSS を規則として当てる）、`tests/helpers/player-bar-harness.mjs`（偽 DOM）、`tests/trk223-review.test.mjs`（33件） |
 | 📝 レビューと実機確認の依頼（2026-10-31） | [`REVIEW-REQUEST-2026-10-31.md`](REVIEW-REQUEST-2026-10-31.md)（trk220〜trk222：レビューしてほしいコード・実機で見てほしいこと・判断してほしいこと）、[`REVIEW-RESPONSE-2026-10-31.md`](REVIEW-RESPONSE-2026-10-31.md)（指摘ごとの対応）、[`REVIEW-REQUEST-TRK223-2026-10-31.md`](REVIEW-REQUEST-TRK223-2026-10-31.md)（trk223 を実機で見る手順） |
 | 全体・安全検査 | `tools/check-repo.mjs`、`tools/check-security.mjs`、`tools/check-a11y.mjs`、`tools/check-lite.mjs` |
+| 🔀 trk-apk へ渡す差分の地図（trk367） | `tools/diff-for-apk.mjs`（**唯一の持ち主**。`treeHashes`／`compareTrees`／`themeOf`／`scriptList`／`renderReport`、`--apk=` で相手の checkout・`--out=` で Markdown） |
+| Android 版（trk-apk）への受け渡しの記録（trk367） | [`TRK-APK-HANDOFF-TRK366-2026-12-02.md`](TRK-APK-HANDOFF-TRK366-2026-12-02.md)（Drive の 7 本と ID・数えた数字・確かめたこと・実機は未確認） |
 
 ## 6. 直近の検証
 
@@ -909,6 +911,17 @@ trk330〜trk351 の「実機で見てほしいこと」のうち、**端末の�
 | PC／スマホ実機で 1.1.2 のUIを操作（📂 の共有・🔓） | **未確認** | ヘッドレスsmokeは実機のタッチ・許可ダイアログを再現しない。#43・#44・#45 の手順で確認する |
 
 ## 7. 最近の変更
+
+- **🔀 trk367：trk-apk へ渡す「差分の地図」を道具にし、trk366 を渡した記録を残す（2026-12-02）**
+  - **なぜ**：`main` を安定版にしてから（§0.2）、別系統の Android 版 `trk-apk`（土台は `trk-v2026.10.29-trk220`）へ**何をどの順で渡すか**を毎回手で数えていました。数え間違いは、あちらの `js/apk-*.js` を消す事故に直結します。
+  - **道具**：[`tools/diff-for-apk.mjs`](../tools/diff-for-apk.mjs)（新規）。`--apk=<trk-apk の checkout>` で `js/`・`css/`・`index.html` の `<script src>` を **同じ・こちらだけ・中身が違う・あちらだけ**の 4 つに分け、テーマ別（12 分類）の表にします。`--out=` で Markdown に。順番の注意（`core.js` → `lazy-script.js` → `cli-open.js`）は**そのときの `index.html` の並びから作ります**。`tools/check-repo.mjs` の必須一覧にも入れました。
+  - **渡した物**（Drive `倉庫 / trk366 trk-apk への受け渡し（2026-12-02）`＝`1tLSjKsj_mDZayBsC8sUQKAE2J6y1dLUH`）：`00-まず読む.txt`・`trk366-apk-handoff.md`・`trk366-apk-diff-map.md`・`trk366-handoff-guide.md`・full／slim の ZIP（`-2026-12-02a`・trk366 §7 と同じ 2 本）・`SHA256SUMS-2026-12-02a.txt` の **7 本**。ID と中身は [`TRK-APK-HANDOFF-TRK366-2026-12-02.md`](TRK-APK-HANDOFF-TRK366-2026-12-02.md)。
+  - **数えた数字（trk220 → trk366・`js`/`css`/`<script src>` のみ）**：js は 同じ 28／こちらだけ 28（約 879 KB）／違い 30／あちらだけ 5、css は 同じ 0／こちらだけ 2／違い 3／あちらだけ 1。`<script src>` は 83 対 62。
+  - **気をつけたこと**：`js/synth-mode.js` は「あちらだけの script」に数えられますが、**trk359 で起動の列から外した**（⏻ の長押しで `js/lazy-script.js` が読む）ためで、こちらが消したのではありません。文面にもそう書きました。
+  - **試験** `tests/trk367-diff-for-apk.test.mjs` **18 件**。書いていて道具の弱点が 2 つ見つかり、直しました：①`<script src="js/x.js?v=1">` のように `?`／`#` が付くと**その 1 本だけ黙って数から消えていた**（落として同じファイルとして数える）②`--apk=` に存在しないパスを渡すと**黙って `/tmp/trk-apk` へ逃げて別の相手の地図を作っていた**（渡したらその 1 つだけを見る）。
+  - **版は上げていません**（trk366 のまま）。アプリのコード・`sw.js`・`index.html` は**変えていない**ので、配布 ZIP（`-2026-12-02a`）も作り直していません（trk353 の約束＝「ZIP を作り直す回は版を上げる」の逆）。
+  - **`npm run check` 2621 pass / 0 fail**（trk366 は 2603）・static 0/0。
+  - **確かめていないこと**：⚠ **Android 実機・エミュレーターでの動作**、⚠ **trk-apk 側が取り込むかどうか**。どちらもこの環境の外です。
 
 - **📦 trk366：配布 ZIP を `-2026-12-02a` に作り直し、配った物で 22 本を通す（2026-12-02）**
   - **なぜ**：ZIP は `-2026-12-01i`（trk359 の中身）のまま止まっていました。trk360〜trk365 の変更（frame-interp の遅延・CPU の物差し・`seeable` の撤去・閉じた欄を開いたときに作る・ことばの辞書の 1 か所化・`cli-open.js` の先読みの絞り込み）は**まだ ZIP に入っていません**。`--skip-if-docs-only` の条件（`sw.js`・`index.html`・`js/`・`css/`）が変わったので、作り直す回です。
