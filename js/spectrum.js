@@ -1207,20 +1207,34 @@ const specLive = () => core.settings.specOn && !isSafe() && !liteOff();
 function onSelectScreen() { return (typeof core.screen === "string" ? core.screen : "") === "select"; }
 function seeable(n) { return !!n && n.isConnected && n.clientWidth > 0 && n.clientHeight > 0 && !document.hidden; }
 function drawable(n) { return seeable(n) && (!GATES.has(n) || GATES.get(n)()); }
-/* ✨ trk361：`drawable()` は `clientWidth/clientHeight` を読むので、**読むたびにレイアウトを取り直します**
-   （7000 要素の画面で 1 回 0.3〜0.5 ms）。前は毎フレーム 2 回（`filter` と `for` の中）呼んでいました。
-   見え方は画面の切替でしか変わらないので、**400 ms に 1 回だけ数え直す**形にしました。 */
-let visMap = new Map(), visAt = -1e9;
-function visibleSet(list, now) {
-  if (now - visAt > 400) {
-    visAt = now;
-    visMap = new Map();
-    for (const cv of list) visMap.set(cv, drawable(cv));
+/* ✨ trk361/362：`drawable()` は `clientWidth/clientHeight` を読むので、**読むたびにレイアウトを取り直します**
+   （7000 要素の画面で 1 回 0.3〜3 ms）。しかも起動の間は、画面の組み立てのたびに `syncAll()` が走るので
+   何度も払っていました（実測 500 ms 超）。いまは:
+     ・**その場では読まない**（前回の答えを使う）
+     ・読むのは**1 フレームに 1 枚まで**（`refreshVisibility()` が順番に確かめる）
+   見え方は CSS のクラスで変わるので、その変化（`watchShell`）と resize では「読み直す」印だけ付けます。 */
+const visMap = new Map();          /* cv → { v: 見えているか, t: 確かめた時刻 } */
+let visCursor = 0;
+function markStale() { for (const rec of visMap.values()) rec.t = -1e9; }
+function refreshVisibility(now = performance.now()) {
+  const list = panelCanvases;
+  if (!list.length) return;
+  /* 1 回の呼び出しで見るのは 1 枚（読み直しが要る物だけ） */
+  for (let k = 0; k < list.length; k++) {
+    const i = (visCursor + k) % list.length;
+    const cv = list[i];
+    const rec = visMap.get(cv);
+    if (rec && now - rec.t < 400) continue;
+    visCursor = i + 1;
+    let v = false;
+    try { v = !document.hidden && cv.isConnected && !cv.closest("[hidden]") && drawable(cv); } catch (_) { v = false; }
+    visMap.set(cv, { v, t: now });
+    return;
   }
-  return visMap;
 }
-const visibleNow = (cv, now) => visibleSet(panelCanvases, now).get(cv) === true;
-function panelOn() { const now = performance.now(); return panelCanvases.some(cv => visibleNow(cv, now)); }
+/* 見えているか（読まない。まだ確かめていなければ「見えていない」） */
+function visibleQuick(cv) { const rec = visMap.get(cv); return !!(rec && rec.v); }
+function panelOn() { for (const cv of panelCanvases) if (visibleQuick(cv)) return true; return false; }
 /* ✨ trk361：`seeable()` は毎回レイアウトを読みます。TV の缶は 1 枚なので、これも 400 ms に 1 回で足ります。 */
 let tvVis = false, tvVisAt = -1e9;
 function tvOn(now = performance.now()) {
@@ -1232,8 +1246,21 @@ function tvOn(now = performance.now()) {
 }
 /* 表示したい場所があるか（アナライザーを作る判断にも使う） */
 function wantLive() { return specLive() && (panelOn() || (tvCanvas && core.settings.specTv && onSelectScreen())); }
-/* ✨ trk361：画面の切替（resize・スキン・欄を開く）では、待たずに数え直す */
-addEventListener("resize", () => { visAt = -1e9; tvVisAt = -1e9; }, { passive: true });
+/* ✨ trk361/362：画面の切替（resize・スキン・欄を開く）では、待たずに数え直す */
+addEventListener("resize", () => { markStale(); tvVisAt = -1e9; }, { passive: true });
+/* ✨ trk362：**タブや層が切り替わったら数え直す**。見えているかは CSS のクラス（`data-trk-view`・
+   `data-set-level`・スキン）で変わるので、`class`/`style` の変化だけを見張ります（子の増減は見ない）。
+   これが無いと「400 ms のあいだ古い答え」を使い、切り替えた直後に描き始めが遅れます。 */
+let visObs = null;
+function watchShell() {
+  if (visObs || typeof MutationObserver !== "function" || !document.body) return;
+  visObs = new MutationObserver(() => {
+    markStale(); tvVisAt = -1e9;
+    if (specLive() && !raf && !document.hidden) kick();   /* 見えるようになったら描き始める */
+  });
+  visObs.observe(document.body, { attributes: true, attributeFilter: ["class", "style", "data-trk-view", "data-set-level"] });
+}
+watchShell();
 function clearOne(cv) { const g = cv.getContext && cv.getContext("2d"); if (g) { try { g.clearRect(0, 0, cv.width, cv.height); } catch (_) {} } }
 
 /* 「曲を再生すると動きます」／「このブラウザでは音を見られません」の1行 */
@@ -1255,11 +1282,11 @@ function frame(t) {
   const now = t || performance.now();
   const idle = !an;
   const skip = idle && now - lastIdle < 250;
-  const vis = on ? visibleSet(panelCanvases, now) : null;     /* ✨ trk361：数え直しは 400 ms に 1 回 */
-  const all = on ? panelCanvases.filter(cv => vis.get(cv) === true) : [];   // オフのときは1枚も描かない
+  if (on) refreshVisibility(now);                 /* ✨ trk362：1 フレームに 1 枚だけ確かめ直す */
+  const all = on ? panelCanvases.filter(visibleQuick) : [];   // オフのときは1枚も描かない
   const tv = on && tvOn(now);
   for (const cv of panelCanvases) {
-    if (!on || vis.get(cv) !== true) {
+    if (!on || !visibleQuick(cv)) {
       if (cv.isConnected && DIRTY.has(cv)) { clearOne(cv); DIRTY.delete(cv); }
       continue;
     }
@@ -1303,7 +1330,11 @@ function mkCheck(key, get, set, cls) {
   SYNCS.push(() => { inp.checked = !!get(); });
   return lab;
 }
+/* ✨ trk362：設定の欄は**開いたとき**に組み立てる（起動では作らない）。
+   中身は選択肢 100 個ぶんあり、実測で起動の 200 ms 超がここに寄っていました。 */
+let boxBuilt = false, spBoxHost = null, spPanelEl = null, dockBoxHost = null, dockPanelEl = null;
 function buildBox(host, withCanvas) {
+  boxBuilt = true;
   /* いちばん上に「🚫 スペクトラムを使用しない」。硬派な人が1か所で確実に切れるように。
      オフのときは、ほかの設定をうすくして「いま効いていない」ことを見せる（.specBox.specOff） */
   host.append(mkCheck("specOff", () => !core.settings.specOn, v => { core.settings.specOn = !v; core.saveUserPrefs(); syncAll(); }, "specOffRow"));
@@ -1457,7 +1488,9 @@ function buildBannerSkin() {
       const tip = tr(THEME_KEYS[b.dataset.specVal] || "specTheme");
       if (b.title !== tip) { b.title = tip; b.setAttribute("aria-label", tip); }
     }
-    if (bannerCanvas && !drawable(bannerCanvas) && DIRTY.has(bannerCanvas)) { clearOne(bannerCanvas); DIRTY.delete(bannerCanvas); }
+    /* ✨ trk362：`drawable()`（＝レイアウトを読む）を `syncAll` の中で呼ばない。
+       バナーがまだ一度も描かれていなければ、消す物も無いので何もしなくて足ります。 */
+    if (bannerCanvas && DIRTY.has(bannerCanvas) && !visibleQuick(bannerCanvas)) { clearOne(bannerCanvas); DIRTY.delete(bannerCanvas); }
   });
 }
 
@@ -1473,28 +1506,50 @@ addEventListener("DOMContentLoaded", () => {
   const moreBtn = document.querySelector('button[data-i18n="dockMore"]');
   const dockMore = moreBtn ? moreBtn.closest("details") : null;
   if (dockMore) {
-    const box = core.el("div", "specBox");
-    box.append(tx("h3", "specTitle"));
-    buildBox(box, true);
-    const dockStatus = core.el("div", "hint specStatus");
-    statusNodes.push(dockStatus);
-    box.append(dockStatus);
-    if (moreBtn) moreBtn.before(box); else dockMore.append(box);
-    dockMore.addEventListener("toggle", () => syncAll());
+    /* ✨ trk362：中身は開いたときに作る（閉じたままの人には 1 つも作らない） */
+    const buildDock = () => {
+      if (dockBoxHost) return;
+      const box = core.el("div", "specBox");
+      dockBoxHost = box;
+      box.append(tx("h3", "specTitle"));
+      buildBox(box, true);
+      const dockStatus = core.el("div", "hint specStatus");
+      statusNodes.push(dockStatus);
+      box.append(dockStatus);
+      if (moreBtn) moreBtn.before(box); else dockMore.append(box);
+    };
+    dockPanelEl = dockMore;
+    if (dockMore.open) buildDock();
+    dockMore.addEventListener("toggle", () => { buildDock(); syncAll(); });
   }
 
   /* ② 設定画面「🔊 サウンド」の下（fx.js の #fxPanel の直後） */
   const panel = core.el("details", "panel"); panel.id = "specPanel";
+  /* ✨ trk362：中身を開くまで作らないので、**設定の検索には「空の欄」として見せない**
+     （見せると 0 件のときに「まだ空の欄」が残り、検索の検査が崩れます）。作ったら印を外す。
+     ⚠ 絞っていないときは隠しません（欄の見出しだけは最初から見えている＝今までどおり）。 */
+  panel.dataset.setFindDefer = "1";
   panel.append(tx("summary", "specTitle"));
-  const spBox = core.el("div", "specBox");
-  buildBox(spBox, true);      // いちばん上に「🚫 スペクトラムを使用しない」。開いているときだけ描く
-  const spStatus = core.el("div", "hint specStatus");
-  statusNodes.push(spStatus);
-  spBox.append(spStatus);
-  spBox.append(tx("div", "specWebAudio", "hint specWebAudio"));
-  spBox.append(tx("div", "specWhere", "hint specWhere"));
-  panel.append(spBox);
-  panel.addEventListener("toggle", () => syncAll());
+  /* ✨ trk362：表題だけ先に置き、中身は開いたときに作る（初回の起動で 200 ms 超を消す） */
+  const buildPanel = () => {
+    if (spBoxHost) return;
+    const spBox = core.el("div", "specBox");
+    spBoxHost = spBox;
+    buildBox(spBox, true);    // いちばん上に「🚫 スペクトラムを使用しない」。開いているときだけ描く
+    const spStatus = core.el("div", "hint specStatus");
+    statusNodes.push(spStatus);
+    spBox.append(spStatus);
+    spBox.append(tx("div", "specWebAudio", "hint specWebAudio"));
+    spBox.append(tx("div", "specWhere", "hint specWhere"));
+    panel.append(spBox);
+    delete panel.dataset.setFindDefer;   /* 中身ができたら、検索の対象に戻す */
+  };
+  spPanelEl = panel;
+  if (panel.open) buildPanel();
+  /* 設定の検索（settings-find.js）は**後から読み込まれて**欄を数えるので、`core` に予約を置いて、
+     絞る直前に中身を作らせます（＝`data-set-find-defer` の印が外れ、「空の欄」が残らない）。 */
+  core.buildDeferredSettings = () => { buildPanel(); };
+  panel.addEventListener("toggle", () => { buildPanel(); syncAll(); });
   if (fxPanel) fxPanel.after(panel);
   else if (secSound && secSound.closest("details.panel")) secSound.closest("details.panel").after(panel);
   else if (col) col.append(panel);

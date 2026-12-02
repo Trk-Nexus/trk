@@ -65,17 +65,17 @@ describe("trk361 画面の切り替えでレイアウトを取り直さない", 
 });
 
 describe("trk361 毎フレーム レイアウトを読まない", () => {
-  test("spectrum の見えているかの判定は 400 ms に 1 回", () => {
-    assert.match(spec, /function visibleSet\(list, now\)/);
-    assert.match(spec, /if \(now - visAt > 400\)/);
+  test("spectrum の見えているかの判定は、その場でレイアウトを読まない（trk362 でさらに）", () => {
+    assert.match(spec, /function refreshVisibility\(now = performance\.now\(\)\)/);
+    assert.match(spec, /function visibleQuick\(cv\)/);
     const frame = noComments(bodyOf(spec, "frame"));
     assert.ok(!/filter\(drawable\)/.test(frame), "毎フレーム drawable() を呼ばない");
-    assert.ok(!/for \(const cv of panelCanvases\) \{\s*\n\s*if \(!on \|\| !drawable\(cv\)\)/.test(frame));
+    assert.ok(!/\bdrawable\(/.test(frame), "frame では読まない（確かめるのは refreshVisibility）");
   });
 
   test("TV の缶も同じ（400 ms・resize では待たない）", () => {
     assert.match(spec, /if \(now - tvVisAt > 400\)/);
-    assert.match(spec, /addEventListener\("resize", \(\) => \{ visAt = -1e9; tvVisAt = -1e9; \}/);
+    assert.match(spec, /addEventListener\("resize", \(\) => \{ markStale\(\); tvVisAt = -1e9; \}/);
   });
 });
 
@@ -112,9 +112,10 @@ describe("trk361 記録と版", () => {
     assert.match(sec, /実機|未確認/, "確かめていないことを書く");
   });
 
-  test("版の印は trk361 でそろっている", () => {
+  test("版の印はそろっている（trk361 以降ずっと）", () => {
     const v = (sw.match(/const CACHE = "trk-v[\d.]+-(trk\d+)"/) || [])[1];
-    assert.equal(v, "trk361");
-    assert.ok(html.includes(`<meta name="trk-build" content="${v}">`));
+    const build = (html.match(/<meta name="trk-build" content="(trk\d+)">/) || [])[1];
+    assert.ok(Number(v.slice(3)) >= 361, `版は trk361 以降（いま ${v}）`);
+    assert.equal(build, v, "trk-build と CACHE の版が同じ");
   });
 });

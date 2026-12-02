@@ -1088,3 +1088,13 @@ unzip -t /home/user/work/rel114/dist/trk-1.1.4.zip && sha256sum /home/user/work/
   - `tests/trk255-polish.test.mjs`（**28件**）。`npm run check` **1313 pass / 0 fail**（167 suites）、辞書 **1118 キー ×4**、`sw.js` の cache は **`trk-v2026.11.02-trk255`**。**実機は未確認**（見る所は設計メモ §4＝`/` と IME・密度の見え方・読み上げ・24時間の帯）。
   - **対外**：返事15（r9）への返答を [`2026-11-02-レビューへの返事-trk255.md`](2026-11-02-レビューへの返事-trk255.md) に書き、Drive の手紙フォルダと `trk-PWA-trk255-2026-11-02`（`1rnq-DdwspVt9JQz0rodHRkFUudPCoO8a`）へ。配布物は `trk-standalone-2026-11-02-trk255.zip`（7,415,056 B・307）・`trk-handover-2026-11-02-trk255.zip`（949,152 B・82）・`SHA256SUMS`・`README-まず読む`。**実機の通しは未測**（前回からの持ち越し）
   - **残り**：U8（書体の size／tracking／leading・`ctx.font`）は実機の後。A の S2〜S6・B の M1・M2 はこれから。
+
+## §7 の続き 4（trk261・2026-11-02。trk362 の棚卸しで `docs/HANDOFF.md` §7 から移した）
+
+- **🎹 trk261：シンセの鍵盤を 25／49／61／88 鍵に、MIDI キーボードに対応（2026-11-02）**：記録＝[`SYNTH-TRK261-2026-11-02.md`](SYNTH-TRK261-2026-11-02.md)、洗い出し＝[`PLAN-TRK261-2026-11-02.md`](PLAN-TRK261-2026-11-02.md)。
+  - **鍵盤の広さ**：25（C3–C5・従来）／49（C2–C6）／61（C2–C7）／88（A0–C8）。設定 `synthModeKeyRange`（既定 `25`）。
+  - **幅の合わせ方**：`fit`（収まるなら広げ・はみ出せば縮める・下限 0.45 倍）／`scroll`（等倍で横スクロール）／`shrink`（いつも1画面・下限 0.28 倍）。設定 `synthModeKeyFit`（既定 `fit`）。`.instPiano` の `min-width:630px` は廃止し、JS が決める。
+  - **キー割り当ての移行**：配列（C3 基準・25 個）→ `{ 音番号: キー }`。旧データは読み込み時に自動で読み替え（利用者の割り当ては消えない）。
+  - **MIDI（Web MIDI）**：ノートオン/オフ（ベロシティを音量へ）・CC64 サステイン・CC120/123 オールノートオフ・ピッチベンド（±2半音）。抜き差しに追随し、閉じている間は鳴らさない。設定 `synthMidiAuto`（既定オン・許可済みのときだけ黙ってつなぐ）。
+  - **対応端末**：Chrome／Edge などは可、**Safari（iPhone・iPad を含む）は不可**（画面に理由を出す）。実物の鍵盤での確認は残る。
+  - 見張り：`tests/trk261-synth.test.mjs` **19 件**（純粋関数を切り出して読む）。`npm run check` **1374 pass / 0 fail**。cache は **`trk-v2026.11.02-trk261`**。
