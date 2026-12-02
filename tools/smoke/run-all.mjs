@@ -39,7 +39,7 @@ const NEEDS = {
   "dist-smoke.mjs": {
     env: ["BUILD", "VARIANT_DATE"],
     why: "配布 ZIP を展開した先を配信していること（SMOKE_DIST_BASE）",
-    hint: "README §26 の手順で ZIP を作り、`--name=…-2026-12-01g` で展開した先を配ること",
+    hint: "README §26 の手順で ZIP を作り、`--name=…-2026-12-02a` で展開した先を配ること",
     /* 配布物は**別の根**（例：8781）で配る。SMOKE_BASE をそちらへ向けると、
        ソースを見る本が全部「アプリが無い」で落ちる（trk353 で実際に踏んだ）。 */
     base: "SMOKE_DIST_BASE",
@@ -47,7 +47,7 @@ const NEEDS = {
   "lightweight-guide-smoke.mjs": {
     env: ["VARIANT_DATE"],
     why: "配布 ZIP（軽量版）を展開した先を配信していること（SMOKE_DIST_BASE）",
-    hint: "README §29。ZIP を作り、`--name=…-2026-12-01g` で /tmp/g/{full,slim} に展開して配る",
+    hint: "README §29。ZIP を作り、`--name=…-2026-12-02a` で /tmp/g/{full,slim} に展開して配る",
     base: "SMOKE_DIST_BASE",
   },
 };

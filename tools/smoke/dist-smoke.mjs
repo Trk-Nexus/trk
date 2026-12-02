@@ -5,11 +5,11 @@
  * ソース（/home/user/trk）ではなく **ZIP を展開した先** を配信して開くこと。
  *
  *   cd /home/user/trk && npm run pack:full -- --name=... && npm run pack:slim -- --name=...
- *   unzip -q dist/trk-standalone-full-2026-12-01g.zip -d /tmp/g/full   （slim も同様）
+ *   unzip -q dist/trk-standalone-full-2026-12-02a.zip -d /tmp/g/full   （slim も同様）
  *   python3 -m http.server 8781 --bind 0.0.0.0 --directory /tmp/g
  *   cp tools/smoke/dist-smoke.mjs /tmp/browser/dist.mjs
  *   cd /tmp/browser && LD_LIBRARY_PATH=/tmp/al2023x/lib \
- *     SMOKE_DIST_BASE=http://127.0.0.1:8781 BUILD=trk352 VARIANT_DATE=2026-12-01g \
+ *     SMOKE_DIST_BASE=http://127.0.0.1:8781 BUILD=trk366 VARIANT_DATE=2026-12-02a \
  *     timeout 300 node dist.mjs
  *   SMOKE_ALLOW_OLDER=1 を付けると、ZIP が前の版のままでも通します（文書だけの回）。
  *
@@ -21,7 +21,7 @@ import chromium from "@sparticuz/chromium";
 const exe = await chromium.executablePath();
 const BASE = process.env.SMOKE_BASE || "http://127.0.0.1:8781";
 const BUILD = process.env.BUILD || "trk350";
-const DATE = process.env.VARIANT_DATE || "2026-12-01g";
+const DATE = process.env.VARIANT_DATE || "2026-12-02a";
 const CACHE = process.env.CACHE_NAME || `trk-v2026.12.01-${BUILD}`;
 /* SMOKE_ALLOW_OLDER=1：文書だけの回で、ZIP が前の版のままなのを許す（表示は必ず出す） */
 const ALLOW_OLDER = process.env.SMOKE_ALLOW_OLDER === "1";

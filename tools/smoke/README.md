@@ -324,13 +324,13 @@ cd /tmp/browser && LD_LIBRARY_PATH=/tmp/al2023x/lib timeout 240 node menu.mjs
 
 ```sh
 cd /home/user/trk
-node tools/pack-standalone.mjs --variant=full --name=trk-standalone-full-2026-12-01g --date=2026-12-01T12:00:00Z
-node tools/pack-standalone.mjs --variant=slim --name=trk-standalone-slim-2026-12-01g --date=2026-12-01T12:00:00Z
-cd dist && sha256sum trk-standalone-*-2026-12-01g.zip > SHA256SUMS-2026-12-01g.txt
-rm -rf /tmp/g && mkdir -p /tmp/g && for v in full slim; do unzip -q trk-standalone-$v-2026-12-01g.zip -d /tmp/g/$v; done
+node tools/pack-standalone.mjs --variant=full --name=trk-standalone-full-2026-12-02a --date=2026-12-02T09:00:00Z
+node tools/pack-standalone.mjs --variant=slim --name=trk-standalone-slim-2026-12-02a --date=2026-12-02T09:00:00Z
+cd dist && sha256sum trk-standalone-*-2026-12-02a.zip > SHA256SUMS-2026-12-02a.txt
+rm -rf /tmp/g && mkdir -p /tmp/g && for v in full slim; do unzip -q trk-standalone-$v-2026-12-02a.zip -d /tmp/g/$v; done
 # 別のプロセスで: python3 -m http.server 8781 --bind 0.0.0.0 --directory /tmp/g
 cp /home/user/trk/tools/smoke/dist-smoke.mjs /tmp/browser/dist.mjs
-cd /tmp/browser && LD_LIBRARY_PATH=/tmp/al2023x/lib SMOKE_BASE=http://127.0.0.1:8781 BUILD=trk350 VARIANT_DATE=2026-12-01g timeout 300 node dist.mjs
+cd /tmp/browser && LD_LIBRARY_PATH=/tmp/al2023x/lib SMOKE_BASE=http://127.0.0.1:8781 BUILD=trk366 VARIANT_DATE=2026-12-02a timeout 300 node dist.mjs
 ```
 
 見ること（各 7 つ・2 版で **14 OK / 0 NG**）：起動して `trk-build` が期待どおり → ⭐ のメニューが開き、**外側を押すと遷移を待たずに消える**（trk350 が ZIP に入っている）→ プレイリスト以外では ↑／↓ を出さない（trk349）→ ことばを変えるとその場で切り替わる（⭐ の読み上げ名が ja→en で変わる）→ **MMD の欄が版どおり**（全部入り＝同梱モデルのボタン 1 つ／軽量＝入手先のリンク 1 つ・ボタンは出さない）→ ページのエラー 0 → 失敗した取得 0。
@@ -348,7 +348,7 @@ cd /tmp/browser && LD_LIBRARY_PATH=/tmp/al2023x/lib SMOKE_BASE=http://127.0.0.1:
 cp /home/user/trk/tools/smoke/run-all.mjs /tmp/browser/run-all.mjs
 cd /tmp/browser && LD_LIBRARY_PATH=/tmp/al2023x/lib \
   SMOKE_REPO=/home/user/trk SMOKE_BASE=http://127.0.0.1:8770 \
-  SMOKE_DIST_BASE=http://127.0.0.1:8781 BUILD=trk353 VARIANT_DATE=2026-12-01g \
+  SMOKE_DIST_BASE=http://127.0.0.1:8781 BUILD=trk366 VARIANT_DATE=2026-12-02a \
   timeout 1700 node run-all.mjs > /tmp/runall.log 2>&1; echo "exit=$?"
 ```
 
@@ -387,7 +387,7 @@ node tools/pack-standalone.mjs --variant=full --skip-if-docs-only
 ```sh
 cp /home/user/trk/tools/smoke/lightweight-guide-smoke.mjs /tmp/browser/lg.mjs
 cd /tmp/browser && LD_LIBRARY_PATH=/tmp/al2023x/lib \
-  SMOKE_DIST_BASE=http://127.0.0.1:8781 SMOKE_VARIANT=dist VARIANT_DATE=2026-12-01g timeout 200 node lg.mjs
+  SMOKE_DIST_BASE=http://127.0.0.1:8781 SMOKE_VARIANT=dist VARIANT_DATE=2026-12-02a timeout 200 node lg.mjs
 ```
 
 見ること（**8 OK / 0 NG**）：①案内は `<ol>` の **3 項目**で、`<br>` の羅列ではない → ②1 項目目が「**この版には 3D の部品が入っていません**（入手しても動きません・全部入りで）」→ ③入手先リンクに `title`「外部サイト（別のタブで開きます）」と `aria-describedby` → ④⚙ を開いて欄を開くとリンクに焦点が当たり、そのとき**手順 3 項目が結ばれている** → ⑤エラー 0 → ⑥**全部入りでは案内が出ない**（同梱モデルのボタンだけ）→ ⑦**段の付き合い方**（軽量版はスタンダードで出て、いちばん簡素な段では隠れる／全部入りは今までどおりスタンダードで隠れ、プロで出る）。
