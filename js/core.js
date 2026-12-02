@@ -2367,7 +2367,10 @@ function buildSkinGrid() {
     cell.append(b, quick);
     grid.append(cell);
   }
-  buildSkinManage();
+  /* ✨ trk363：整理の一覧（1 行 6〜8 ノード × 全スキン）は**開いたときだけ**作ります。
+     閉じたまま作ると、起動のたびに 1456 ノードを組み立ててスタイルとレイアウトを払うので。 */
+  wireSkinManage();
+  if (skinManageBox() && skinManageBox().open) buildSkinManage();
 }
 /* 🧺 棚の横に置く「整理」の一覧（名前・回数・最後に使った日時・⭐・🚫）
    🧺 trk241：スキンが増えたときのために、**一覧にも さがす・絞り込み・まとめて**を足しました。 */
@@ -2376,15 +2379,24 @@ const skinToast = text => { try { const p = window.Trk && window.Trk.play; if (p
 let skinManageQuery = "";              /* 整理の一覧の検索語（保存しない） */
 let skinManageFilter = "all";          /* all／fav／hidden／unused（保存しない） */
 let skinManageWired = false;
+const skinManageBox = () => $("skinManage");   /* 整理の一覧を包む <details>（trk363） */
 function wireSkinManage() {
   if (skinManageWired) return;
   const q = $("skinManageSearch"), f = $("skinManageFilter"),
     bHide = $("skinManageHideUnused"), bRestore = $("skinManageRestoreAll");
   if (!q || !f) return;
   skinManageWired = true;
-  q.addEventListener("input", () => { skinManageQuery = q.value; buildSkinManage(); });
+  /* ✨ trk363：閉じているあいだは作らず、開いたときに 1 回だけ作る（中身は開いたまま使えます） */
+  const box = $("skinManage");
+  if (box) box.addEventListener("toggle", () => {
+    const list = $("skinManageList");
+    if (box.open && list && !list.childElementCount) buildSkinManage();
+  });
+  q.addEventListener("input", () => { skinManageQuery = q.value; if (box && !box.open) return; buildSkinManage(); });
   f.addEventListener("change", () => {
-    skinManageFilter = SKIN_MANAGE_FILTERS.includes(f.value) ? f.value : "all"; buildSkinManage();
+    skinManageFilter = SKIN_MANAGE_FILTERS.includes(f.value) ? f.value : "all";
+    if (box && !box.open) return;
+    buildSkinManage();
   });
   if (bHide) bHide.addEventListener("click", () => {
     const plan = skinBulkPlan(window.Trk.data.SKINS, {
@@ -2406,6 +2418,8 @@ function wireSkinManage() {
 }
 function buildSkinManage() {
   const box = $("skinManageList"); if (!box) return;
+  /* ✨ trk363：呼ばれても、欄が閉じていれば**作らない**（開いたときの toggle が作ります）。 */
+  const wrap = skinManageBox(); if (wrap && !wrap.open) return;
   box.textContent = "";
   wireSkinManage();
   const skins = window.Trk.data.SKINS;

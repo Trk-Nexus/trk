@@ -1098,3 +1098,32 @@ unzip -t /home/user/work/rel114/dist/trk-1.1.4.zip && sha256sum /home/user/work/
   - **MIDI（Web MIDI）**：ノートオン/オフ（ベロシティを音量へ）・CC64 サステイン・CC120/123 オールノートオフ・ピッチベンド（±2半音）。抜き差しに追随し、閉じている間は鳴らさない。設定 `synthMidiAuto`（既定オン・許可済みのときだけ黙ってつなぐ）。
   - **対応端末**：Chrome／Edge などは可、**Safari（iPhone・iPad を含む）は不可**（画面に理由を出す）。実物の鍵盤での確認は残る。
   - 見張り：`tests/trk261-synth.test.mjs` **19 件**（純粋関数を切り出して読む）。`npm run check` **1374 pass / 0 fail**。cache は **`trk-v2026.11.02-trk261`**。
+
+## §7 の続き 5（trk262・2026-11-02。trk363 の棚卸しで `docs/HANDOFF.md` §7 から移した）
+
+- **🎬 trk262：映像の操作パネルの出かたと、字幕の置き場所・大きさ（2026-11-02）**：記録＝[`VIEWER-TRK262-2026-11-02.md`](VIEWER-TRK262-2026-11-02.md)、洗い出し＝[`PLAN-TRK262-2026-11-02.md`](PLAN-TRK262-2026-11-02.md)、自動字幕の案内＝[`AUTO-CAPTIONS-TRK262-2026-11-02.md`](AUTO-CAPTIONS-TRK262-2026-11-02.md)。
+  - **操作パネルの出かた**：`full`（触れると上下・今までどおり）／`bottom`（触れると下だけ）／`always`（下だけ常に）／`none`（何も出さない）。設定 `videoMaxChrome`（既定 `full`）。**暗くする膜は作らない**。🖥 全画面と ▶ メディアプレーヤーの映像の両方に効く。
+  - **逃げ道**：`none` でも ESC・映像の外のクリック・画面の上下 24px に触れる（3 秒）・一時停止中は操作を出せる。▶ 側は「再生中だけ隠し、止めれば必ず出る」。
+  - **下のバー**（🖥 全画面）：⏪10秒／⏩10秒／シーク線／時間／🔍／⛶／✕。操作は 1 か所だけ（上と下で二重に持たない）。
+  - **字幕**：置き場所 `bottom`／`middle`／`top`（`mediaSubsPos`・既定 `bottom`）、大きさ `small`／`normal`／`large`（`mediaSubsSize`・既定 `normal`）。trk が描く字幕だけに効く（📌 画中画・OS のライブキャプションは向こうの設定）。
+  - **自動字幕**：trk は音を聞かない（マイクも取らない）。Windows 11 `Windows+Ctrl+L`・macOS のライブキャプション・Chrome のライブキャプション・Android の手順を文書にまとめ、💬 字幕 パネルに「ℹ 自動字幕について」を置いた。
+  - 見張り：`tests/trk262-viewer.test.mjs` **18 件**（`js/viewer-chrome.js` を vm で読む純粋な計算＋配線の目印）。`npm run check` **1392 pass / 0 fail**。cache は **`trk-v2026.11.02-trk262`**。
+
+- **📌 trk264：Safari でも画中画を使えるようにする（2026-11-02）**：記録＝[`VIEWER-TRK264-2026-11-02.md`](VIEWER-TRK264-2026-11-02.md)、洗い出し＝[`PLAN-TRK264-2026-11-02.md`](PLAN-TRK264-2026-11-02.md)。
+  - **2 つの API**：標準（`requestPictureInPicture`）を先に、**断られたら Safari の `webkitSetPresentationMode` へ**（通ったほうを覚える）。出る・状態・イベント（`webkitpresentationmodechanged`）も両対応。
+  - **押せない理由**：ホーム画面アプリ（`navigator.standalone`／`display-mode: standalone`）では `webkitSupportsPresentationMode` を信じて 📌 を閉じ、`mediaPipHomeApp` を title に出す。開けなかったときは `mediaPipFailed`（「非対応」と分ける）。
+  - 判断は純粋な関数 `pipBackend`／`pipRunning`（`js/media-player-mode.js` の「純粋な計算（trk264）」）。`core.js` は触らない＝**localStorage のキーは増えていません**。
+  - 見張り：`tests/trk264-pip-safari.test.mjs` **22 件**。jsdom で 7 場面・24 項目（標準／Safari の振り分け／旧 Safari／ホーム画面アプリ／終了／ゲーム開始／設定オフ）を実測し **0 NG・例外 0**。`npm run check` **1429 pass / 0 fail**。cache は **`trk-v2026.11.02-trk264`**。
+
+- **📌 trk263：画中画をメディアプレーヤーの外でも残す・画中画の間は映像を隠す（2026-11-02）**：記録＝[`VIEWER-TRK263-2026-11-02.md`](VIEWER-TRK263-2026-11-02.md)、洗い出し＝[`PLAN-TRK263-2026-11-02.md`](PLAN-TRK263-2026-11-02.md)。
+  - **閉じても残す**：`mediaPipKeep`（既定**オン**）。✕／ESC でプレーヤーを閉じても小窓が残り、再生も音量もそのまま。**ゲーム開始・タイトル以外の画面・設定オフ・小窓の ✕ では閉じる**。
+  - **映像を隠す**：`mediaPipHideStage`（既定**オン**）。画中画を出している間はプレーヤー側の映像を隠し、**1 行の案内**（「ここにも表示」「画中画を終了」）を出す。小窓が閉じれば自動で戻る。
+  - 判断は純粋な関数 `pipExitPlan`／`stageVisible`／`pipNoticeVisible`（`js/media-player-mode.js` の「純粋な計算」の範囲）。
+  - 見張り：`tests/trk263-pip.test.mjs` **15 件**。`tests/trk206-media-exit.test.mjs` は「画中画を残すときは keep へ寄せる」ことを足して更新。`npm run check` **1407 pass / 0 fail**。cache は **`trk-v2026.11.02-trk263`**。
+- **📌 trk265：trk264 レビューの手当て（2026-11-03）**：記録＝[`VIEWER-TRK265-2026-11-03.md`](VIEWER-TRK265-2026-11-03.md)、レビューへの返事＝[`REVIEW-RESPONSE-TRK264-2026-11-03.md`](REVIEW-RESPONSE-TRK264-2026-11-03.md)、洗い出し＝[`PLAN-TRK265-2026-11-03.md`](PLAN-TRK265-2026-11-03.md)。
+  - **M1（必須）**：閉じる側を `leavePipBoth()` に寄せ、**標準 → webkit を if / else にせず両方**試す。`pipActive` は `pipActuallyOn()`（実際に出ているか）に合わせる。`closeMedia()` の未処理の reject も解消。
+  - **R1**：`webkitSetPresentationMode` は `webkitpresentationmodechanged` を**先に待ってから**呼ぶ（上限 2.5 秒・時間切れは実状態）。`togglePip()` は `pipActive = ok || pipIsOn()`、トーストは `!pipActive` のときだけ。
+  - **R3**：押せない理由を `#mediaPipWhy`（操作列のすぐ下）に**見える 1 行**で出し、`aria-describedby` で読み上げにも繋ぐ。
+  - **Q4**：`pipHomeApp()` → **`pipStandaloneApp()`**（iphone/ipad のホーム画面と macOS の Dock）。文言も 4 言語で修正。**Q1 は変更なし・Q2 は実機待ち（駄目なら trk266）・R2／R4 は実機の項目**。
+  - 判断は `tests/trk265-pip-close.test.mjs` **14 件**（切り出し範囲「画中画の出入り（trk265）」）。jsdom で Safari の橋渡し（標準 exit が reject）を作り **22 項目 0 NG**。`npm run check` **1443 pass / 0 fail**。cache は **`trk-v2026.11.03-trk265`**。
+  - **`/trk/` に当てる版は保留**（Skin 側との応答後に決める）。`js/core.js` は差分 0 行。

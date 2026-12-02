@@ -5823,6 +5823,10 @@ function trkPickAdd(entry) {
 function trkPickRender() {
   const select = core.$("trkPickSelect"), button = core.$("trkPickAdd");
   if (!select || !button) return;
+  /* ✨ trk363：まだ開いていない欄（＋中身が空）なら作らない。ことばの切替（起動時にも鳴る
+     `language`）から呼ばれても、閉じた欄の中に 190 個の選択肢を作らないため。 */
+  const owner = core.$("trkPanel");
+  if (owner && !owner.open && !select.options.length) return;
   const hint = core.$("trkPickHint"), status = core.$("trkPickStatus");
   if (hint) hint.textContent = tr("trkPickHint");
   const label = core.$("trkPickLabel");
@@ -5867,8 +5871,10 @@ if (trkPickSelect && trkPickAddBtn) {
   });
   if (typeof on === "function") on("language", trkPickRender);
   const panel = core.$("trkPanel");
+  /* ✨ trk363：選択肢（全リスト分・190 個ほど）は**開いたときだけ**作ります。
+     閉じたまま作ると起動のたびに DOM とレイアウトを払うので（開いたときの見え方は今までどおり）。 */
   if (panel) panel.addEventListener("toggle", () => { if (panel.open) trkPickRender(); });
-  trkPickRender();
+  if (!panel || panel.open) trkPickRender();
 }
 
 
