@@ -260,12 +260,16 @@
     if (next === view && document.body.dataset.trkView === next) return;   /* 何も変わらない＝触らない */
     view = next;
     document.body.dataset.trkView = view;
-    /* ✨ trk361：`scrollTop = 0` は**既に 0 でも強制的にレイアウトを取り直します**（実測 6.5 ms／回・
-       7000 要素の画面）。起動では view が変わらないのに毎回書いていたので、「画面が変わったとき」かつ
-       「0 でないとき」だけにしました。 */
+    /* ✨ trk361/362：`scrollTop = 0` は**既に 0 でも強制的にレイアウトを取り直します**（実測 6.5 ms／回・
+       7000 要素の画面）。しかも `dataset` を書いた直後に読むと、その場で組み直しが走ります。
+       そこで「0 でないときだけ」かつ「**次のフレームで**」書く形にしました（見た目は同じ）。 */
     if (next === "library") {
-      const card = document.querySelector("#selectScreen .card");
-      if (card && card.scrollTop) card.scrollTop = 0;
+      /* ⚠ 次のフレームが無い環境（検査用の偽ブラウザ）では、今までどおりその場で書く */
+      const reset = () => {
+        const card = document.querySelector("#selectScreen .card");
+        if (card && card.scrollTop) card.scrollTop = 0;
+      };
+      if (typeof requestAnimationFrame === "function") requestAnimationFrame(reset); else reset();
     }
   }
   /* 🎛 trk330：プレイヤーの外で、共有の再生要素を再生／一時停止する（音は止めずに操作できる）。
@@ -353,10 +357,19 @@
     try { Object.defineProperty(overlay, "__trkMobileWatched", { value: true }); } catch (_) {}
   }
 
+  /* ✨ trk362：**中身が同じなら作り直さない**。`replaceChildren` で全部捨てて作り直すと、
+     要素の生成とレイアウトの取り直しが毎回走ります（起動でこの関数に 108 ms）。 */
   function fillSelect(select, entries, value, fallback) {
-    select.replaceChildren();
-    if (fallback) { const option = document.createElement("option"); option.value = value; option.textContent = fallback; select.append(option); }
-    for (const [id, name] of entries) { const option = document.createElement("option"); option.value = id; option.textContent = name; select.append(option); }
+    const sig = JSON.stringify([fallback ? value : "", entries, value]);
+    if (select.dataset.fillSig === sig) { select.value = value; return; }
+    select.dataset.fillSig = sig;
+    /* ⚠ 断片（DocumentFragment）を作れない環境（検査用の偽ブラウザ）では、要素を直接入れる */
+    const canFrag = typeof document.createDocumentFragment === "function";
+    const frag = canFrag ? document.createDocumentFragment() : null;
+    const put = el => (frag || select).append(el);
+    if (fallback) { const option = document.createElement("option"); option.value = value; option.textContent = fallback; put(option); }
+    for (const [id, name] of entries) { const option = document.createElement("option"); option.value = id; option.textContent = name; put(option); }
+    if (frag) select.replaceChildren(frag);
     select.value = value;
   }
   function syncEqControls() {
@@ -604,7 +617,15 @@
     applyMode();
   }
   for (const event of ["language", "screen", "phase", "studyOpen", "studyClose"]) core.on(event, sync);
-  for (const event of ["fxRack", "tvChange", "songSelected", "mediaReady", "songTags", "skin", "lite"]) core.on(event, syncEffects);
+  /* ✨ trk362：起動の間は、これらの知らせが続けざまに来ます。`syncEffects` は選択肢を作り直すので、
+     1 フレームに 1 回へまとめます（中身が同じなら `fillSelect` は何もしません）。 */
+  let syncEffectsQueued = false;
+  function syncEffectsSoon() {
+    if (syncEffectsQueued) return;
+    syncEffectsQueued = true;
+    requestAnimationFrame(() => { syncEffectsQueued = false; syncEffects(); });
+  }
+  for (const event of ["fxRack", "tvChange", "songSelected", "mediaReady", "songTags", "skin", "lite"]) core.on(event, syncEffectsSoon);
   /* 🎛 trk330：設定（通常タブの曲名・再生ボタン）を変えたら、開き直さずに出し入れする */
   core.on("options", syncEffects);
   /* ⚠ プレイヤーを閉じたときの曲名・再生ボタンの向きは、既存の watchOverlay（overlay の開閉 → sync）が

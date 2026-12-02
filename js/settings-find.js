@@ -107,7 +107,9 @@
      取りこぼすと、空に戻したときに隠れたままの行が残る。 */
   let saved = null;            /* Map<要素, {open, hidden}> */
 
-  function panels() { return [...pane.querySelectorAll("details.panel")]; }
+  /* ✨ trk362：中身を「開いたときに作る」欄（`data-set-find-defer`）は、まだ空なので数えない
+     （スペクトラムの欄。作られたら印が外れ、ふつうに検索できます）。 */
+  function panels() { return [...pane.querySelectorAll("details.panel")].filter(el => !el.dataset.setFindDefer); }
 
   /* パネルの見出し（summary）の言葉。行の絞り込みではなく「欄そのもの」に当たったかを見るため。 */
   function titleOf(el) {
@@ -169,6 +171,9 @@
       showMeta({ active:false, count:0 });
       return;
     }
+    /* ✨ trk362：中身を「開いたときに作る」欄は、絞る前に作らせてから数えます
+       （作らないまま数えると、見出しだけの欄が「見つかりません」のときにも残ってしまいます）。 */
+    if (typeof core.buildDeferredSettings === "function") core.buildDeferredSettings();
     if (!saved) snapshot();
     const els = panels();
     const list = els.map(el => ({

@@ -19,7 +19,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const README = "release/README-standalone.txt";
 export const HANDOFF = "docs/HANDOFF.md";
-export const FROM = 261;   /* README に並べる最初の版（trk360 の棚卸しで §7 は trk258 以降だけになった。trk255〜257 は HANDOFF-ARCHIVE の「§7 の続き 3」） */
+export const FROM = 262;   /* README に並べる最初の版（trk362 の棚卸しで §7 は trk262 以降だけになった。trk261 は HANDOFF-ARCHIVE の「§7 の続き 4」） */
 export const START_MARK = "（この一覧は docs/HANDOFF.md §7 の見出しから作る: node tools/readme-versions.mjs --write）";
 
 /* §7 の見出しから { v, title } を拾う（同じ版が複数あれば最初のものを採る） */
