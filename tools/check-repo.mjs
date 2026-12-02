@@ -3021,7 +3021,8 @@ for (const rel of [
   "package.json",
   "capacitor.config.ts",
   "tools/prepare-mobile-web.mjs",
-  "tools/check-mmd-motion-data.mjs"
+  "tools/check-mmd-motion-data.mjs",
+  "tools/diff-for-apk.mjs"
 ]) {
   if (!exists(rel)) fail(`required project file is missing: ${rel}`);
 }
