@@ -1127,3 +1127,23 @@ unzip -t /home/user/work/rel114/dist/trk-1.1.4.zip && sha256sum /home/user/work/
   - **Q4**：`pipHomeApp()` → **`pipStandaloneApp()`**（iphone/ipad のホーム画面と macOS の Dock）。文言も 4 言語で修正。**Q1 は変更なし・Q2 は実機待ち（駄目なら trk266）・R2／R4 は実機の項目**。
   - 判断は `tests/trk265-pip-close.test.mjs` **14 件**（切り出し範囲「画中画の出入り（trk265）」）。jsdom で Safari の橋渡し（標準 exit が reject）を作り **22 項目 0 NG**。`npm run check` **1443 pass / 0 fail**。cache は **`trk-v2026.11.03-trk265`**。
   - **`/trk/` に当てる版は保留**（Skin 側との応答後に決める）。`js/core.js` は差分 0 行。
+
+## §7 の続き 6（trk266・2026-11-03。trk364 の棚卸しで `docs/HANDOFF.md` §7 から移した）
+
+- **📌 trk266：trk265 レビューの小さな推奨（2026-11-03）**：記録＝[`VIEWER-TRK266-2026-11-03.md`](VIEWER-TRK266-2026-11-03.md)、レビューへの返事＝[`REVIEW-RESPONSE-TRK265-2026-11-03.md`](REVIEW-RESPONSE-TRK265-2026-11-03.md)、洗い出し＝[`PLAN-TRK266-2026-11-03.md`](PLAN-TRK266-2026-11-03.md)。
+  - **F1**：押せない理由の見える行は `pipWhyVisible()` の判断に（**`mediaPipHomeApp` かつ読み込み後**のときだけ）。普通の非対応（Firefox など）は今までどおり `title` だけ＝行が出しっぱなしにならない。
+  - **F2**：`pipBusy` を足し、小窓を待つ間（最大 2.5 秒）の二度押しを無視（`togglePip()` の先頭・`finally` で必ず戻す）。
+  - **F3**：`mediaPipHint` の 4 言語に **Dock** を足した（「ホーム画面や Dock から起動したアプリ」）。
+  - 見張り：`tests/trk266-pip-why.test.mjs` **10 件**。jsdom で「Firefox（非対応）で行が出ない」「待っている間の二度押しで小窓が二重にならない」を実測。`npm run check` **1453 pass / 0 fail**。cache は **`trk-v2026.11.03-trk266`**。
+  - **`/trk/` に当てる版は保留**のまま（Skin 側との応答後）。`js/core.js` は差分 0 行。
+- **⌨ trk267：trk CLI（Wizard のターミナル）— Skin 側の設計書 v0.1 のフェーズ C（2026-11-03）**：記録＝[`VIEWER-TRK267-2026-11-03.md`](VIEWER-TRK267-2026-11-03.md)、洗い出しと判断＝[`PLAN-TRK267-2026-11-03.md`](PLAN-TRK267-2026-11-03.md)。元は Skin 側（`Trk-Nexus/trk-Avatar-Library`）の `docs/trk-cli-設計.md`（枝 `arena/890c19ec-trk-avatar-library`・未マージ・Drive `1gSPdwjz9p-6u7e2aodMvlzh-Zq5-QLN1`）。
+  - **入口は2つ（U1 `both`）**：⚙ の「⌨ ターミナル（trk CLI）」と、PC では **Ctrl+`**（Mac は ⌘+`）。選曲画面の上に重ねて出し、**Esc・`quit`・✕** で閉じる。
+  - **コマンドは設計書の10（U2 `full`）**：`play`（番号・曲名・next・prev・random・fav）・`list`・`skin`・`grimoire`（カテゴリで絞れる）・`volume`・`seek`・`spell`（`add`／`del` で登録）・`cast`（`;` で続けて唱える）・`help`・`quit`/`exit`。＋`repeat`・`shuffle`。最初から入っている呪文は 3 本（`shuffle-fav`・`repeat-all`・`midnight`）。
+  - **`play` の行き先は設定で選べる（U3 `both`）**：既定は **メディアプレイヤー**（開いて鳴らし、端末は 0.4 秒後に閉じる）。もう一つは曲リストの試聴。
+  - **見た目（U4）**：開いている間だけスキンを当てる。既定 `auto` は **`cat` に `wizard` を含むスキン → 無ければ `terminal`**、閉じたら元へ戻す。端末の中で `skin` を唱えたときは、そのスキンを残す（`state.userSkin`）。色・書体は CSS 変数（`--ui-*`・`--ui-accent-ink`）から取るので、**Skin 側が wizard-cli を足せば、こちらの規則を足さずに着られる**。
+  - **安全**：`play` は**生のパスを受け付けない**（`/` `\` `..` `~` `C:` を断り、`list` の番号か曲名だけ）。保存は `core.settings` の中だけ（`cliPlay`・`cliSkin`・`cliSpells`）＝**localStorage のキーは増やさない**。端末は `Trk.overlay` の名前に `cli` を足したので、開いている間はゲームのキー入力が止まる。ゲーム中・書斎・メディアプレーヤーを開いている間は開かない。
+  - **触ったファイル**：`js/cli.js`（新規・純関数と実行を「純粋な計算（trk267）」で切り出し）・`js/core.js`（重ね表示の名前1語・`cliPlay`／`cliSkin`／`cliSpells` の既定と、工場出荷の3行）・`js/media-player-mode.js`（`window.TrkMediaPlayer` に `play` を1つ）・`index.html`（⚙ の `#cliPanel` と `<script src="js/cli.js">`）・`css/style.css`（`.cli*`）。
+  - 見張り：`tests/trk267-cli.test.mjs` **37 件**。jsdom で **30 項目 0 NG**（開く→`list`→`play`→`volume`→`spell`→`cast`→履歴→閉じる／唱えたスキンは残る・唱えていなければ戻る／Ctrl+`・Esc／ゲーム中は開かない／メディアプレイヤーへ渡して閉じる／言語の追従）。`npm run check` **1490 pass / 0 fail**。cache は **`trk-v2026.11.03-trk267`**。
+  - **Skin 側へ返す文書（2026-11-03）**：[`SKIN-RETURN-TRK267-2026-11-03.md`](SKIN-RETURN-TRK267-2026-11-03.md)＝`TRK_PWA_REF` を `2b3637df…` へ／受け入れ条件（`cat` に `wizard` を 1 語・`ui` の 9 変数・コントラスト 4.5:1・目録はこちらが `data.js` に入れて `export-skin-gallery.mjs` で作り直す）／こちらの柔軟対応（判定語・id・`--cli-*`・パックの `cat`）。**先方の `catalog/skins.json` は trk の `js/data.js` の出力**なので、入力はこちらで持つことを明記した。
+  - **配布（2026-11-03）**：Drive の `trk-PWA-trk267-ターミナル（trk CLI）-2026-11-03`（`1Qc3kzRjwgDze2LZVt3DUofeerRRX0hE7`）に5本＝`trk-standalone-2026-11-03-trk267.zip`（337 ファイル・7,576,448 B・sha256 `34b54a27…ba18e3a`）・`SHA256SUMS-trk267-2026-11-03.txt`・`VIEWER-TRK267-2026-11-03.md`・`PLAN-TRK267-2026-11-03.md`・`00-まず読む.txt`。**ZIP を展開して中身の版も確認**（`trk-build=trk267`・`CACHE="trk-v2026.11.03-trk267"`・`trk-files/js/cli.js` 1007 行・展開先の `js/cli.js` で jsdom 30 項目 0 NG）。
+  - **`/trk/` に当てる版は保留**のまま（Skin 側との応答後）。

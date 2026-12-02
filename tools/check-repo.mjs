@@ -2310,10 +2310,12 @@ if (!read("js/main.js").includes("guideEggKind") ||
       /* 🧰 trk339：並びは登録で決まる（prepend をやめた）。📡 が登録されていることを見る */
       !fx.includes('id: "cornerAnt", order: 10') ||
       !fx.includes('dockBackgroundCorner:"') ||
-      !read("js/media-player-mode.js").includes('dockBackgroundCorner:"') ||
+      /* ✨ trk364：同じ文言は 1 か所だけ（media-player-mode.js の重複を消した。
+         2 か所に書くと、後から読まれた側が勝ち、片方だけ直しても画面に出ない） */
+      read("js/media-player-mode.js").includes('dockBackgroundCorner:"') ||
       !read("js/core.js").includes('["off", "antenna", "corner"]') ||
       !read("css/style.css").includes(".cornerAnt")) {
-    fail("background antenna corner option (top-right, left of Language) is missing");
+    fail("background antenna corner option (top-right, left of Language) is missing or duplicated");
   } else {
     ok("background antenna can sit in the top-right corner; cast hide never hides the playback antenna");
   }
