@@ -1795,6 +1795,16 @@
     insertOwn(e.key);
   }, false);
 
+  /* ✨ trk364：このファイルは**使うときに読む**（trk359）ので、読まれた時点では
+     設定の CLI の欄がまだ `data-i18n` のキーのままです（起動のことばの反映が
+     先に終わっているため）。`wireSettings()` が呼ばれたら、そのあとで 1 回埋めます
+     （欄そのものは配線のときに初めて作られるので、順番が要ります）。 */
+  const fillText = () => {
+    try {
+      if (typeof core.applyLanguageIn === "function") core.applyLanguageIn(document);
+      if (overlay) overlay.querySelectorAll("[data-i18n]").forEach(n => { n.textContent = tr(n.dataset.i18n); });
+    } catch (_) { /* 文言が入らなくても、機能は止めない */ }
+  };
   /* 言語を変えたら、端末の中の文言も入れ替える */
   core.on("language", () => {
     if (!state.built || !overlay) return;
@@ -1819,7 +1829,8 @@
      貼り付けなどを奪わないよう Period に戻す。未配布なので、影響は試した人だけ。 */
   if (cliKeyCode() && cliKeyReserved(cliKeyCode(), cliMod(), core.settings.cliShift === true)) { core.settings.cliKey = ""; core.saveUserPrefs(); }
   wireSettings();
-  if (!state.built && document.readyState === "loading") addEventListener("DOMContentLoaded", wireSettings, { once: true });
+  fillText();   /* ✨ trk364：欄ができたあとに、ことばを入れる（遅延読み込みのため） */
+  if (!state.built && document.readyState === "loading") addEventListener("DOMContentLoaded", () => { wireSettings(); fillText(); }, { once: true });
 
   window.Trk.cli = Object.assign(window.Trk.cli || {}, {
     open: openCli,

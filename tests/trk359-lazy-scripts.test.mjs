@@ -99,7 +99,9 @@ describe("trk359 設定の読み込み（⌨ の呪文）が遅れて読んで�
 
   test("cli.js 側は、読まれた時点で ⚙ の配線をする（読み込みの順に依存しない）", () => {
     assert.match(cli, /wireSettings\(\);/);
-    assert.match(cli, /document\.readyState === "loading"\) addEventListener\("DOMContentLoaded", wireSettings/);
+    /* ✨ trk364：`wireSettings` のあとにことばを入れる（`fillText`）ので、呼び出しの形は
+       `() => { wireSettings(); fillText(); }`。**wireSettings が含まれること**だけを見る。 */
+    assert.match(cli, /document\.readyState === "loading"\) addEventListener\("DOMContentLoaded", \(\) => \{ wireSettings\(\);/);
   });
 });
 

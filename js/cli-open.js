@@ -92,6 +92,20 @@
   }
 
   function wire() {
+    /* ✨ trk364：⚙ の ⌨ 欄は、**開いたときに読む**（cli.js は使うときに読む＝trk359 なので、
+       読むまで `data-i18n` のキーが生で見えていました）。開いたら先に読み込みだけ済ませ、
+       ボタン（⌨ ターミナルを開く）の行き先はそのまま `openWhenReady` です。 */
+    const panel = document.getElementById("cliPanel");
+    if (panel && !panel.dataset.cli314Wired) {
+      panel.dataset.cli314Wired = "1";
+      panel.addEventListener("toggle", () => {
+        if (!panel.open) return;
+        const LS = window.LazyScript;
+        if (READY() || !LS || typeof LS.load !== "function") return;
+        if (pending) return;
+        pending = LS.load(src).then(() => { pending = null; return true; }).catch(() => { pending = null; return false; });
+      });
+    }
     const btn = document.getElementById("cliOpenBtn");
     if (btn && !btn.dataset.cliOpenWired) {
       btn.dataset.cliOpenWired = "1";
@@ -99,6 +113,25 @@
         /* ⚙ は開いたままにして、板を上に重ねる（cli.js 側の配線と同じ振る舞い） */
         openWhenReady(true);
       });
+    }
+    /* ✨ trk364：設定を開いたら（⚙ の ⌨ 欄が生のキーのままで見えないよう）、**1 回だけ**
+       先に読み込みます。読むと cli.js が自分で `data-i18n` を埋めます（そのあとは
+       ここで何もしません＝クリックや呼び出しキーは今までどおり）。 */
+    const settings = document.getElementById("settingsScreen");
+    if (settings && !settings.dataset.cli314Prefetch) {
+      settings.dataset.cli314Prefetch = "1";
+      const prefetch = () => {
+        const LS = window.LazyScript;
+        if (READY() || pending || !LS || typeof LS.load !== "function") return;
+        pending = LS.load(src).then(() => { pending = null; return true; }).catch(() => { pending = null; return false; });
+      };
+      /* 入口：設定の画面が「出た」とき（`core.openSettings` は `stage.dataset.screen` を
+         `settingsScreen` にする）と、携帯の下のバー（`data-trk-view`）の両方を見ます。 */
+      const onScreen = () => { if ((document.getElementById("stage") || {}).dataset?.screen !== "settingsScreen") return; prefetch(); };
+      const core = window.Trk && window.Trk.core;
+      if (core && typeof core.on === "function") core.on("screen", onScreen);
+      if (window.MutationObserver) new MutationObserver(prefetch)
+        .observe(document.body, { attributes: true, attributeFilter: ["data-trk-view", "class"] });
     }
     const core = window.Trk && window.Trk.core;
     if (core && keyCodeOf(core)) addEventListener("keydown", onKey, true);
