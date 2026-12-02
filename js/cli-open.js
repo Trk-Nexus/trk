@@ -126,12 +126,20 @@
         pending = LS.load(src).then(() => { pending = null; return true; }).catch(() => { pending = null; return false; });
       };
       /* 入口：設定の画面が「出た」とき（`core.openSettings` は `stage.dataset.screen` を
-         `settingsScreen` にする）と、携帯の下のバー（`data-trk-view`）の両方を見ます。 */
+         `settingsScreen` にする）。携帯の下のバーの `data-trk-view` も見ますが、**中身が
+         変わったときだけ**（`class` の付け外しでも属性の通知が来るので、それでは読みません）。 */
       const onScreen = () => { if ((document.getElementById("stage") || {}).dataset?.screen !== "settingsScreen") return; prefetch(); };
       const core = window.Trk && window.Trk.core;
       if (core && typeof core.on === "function") core.on("screen", onScreen);
-      if (window.MutationObserver) new MutationObserver(prefetch)
-        .observe(document.body, { attributes: true, attributeFilter: ["data-trk-view", "class"] });
+      if (window.MutationObserver) {
+        let lastView = document.body.dataset.trkView || "";
+        new MutationObserver(() => {
+          const now = document.body.dataset.trkView || "";
+          if (now === lastView) return;
+          lastView = now;
+          prefetch();
+        }).observe(document.body, { attributes: true, attributeFilter: ["data-trk-view"] });
+      }
     }
     const core = window.Trk && window.Trk.core;
     if (core && keyCodeOf(core)) addEventListener("keydown", onKey, true);
