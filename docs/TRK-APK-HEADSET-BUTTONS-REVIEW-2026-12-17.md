@@ -13,7 +13,9 @@
 - **実害のある欠陥は見つからなかった。** ただし堅牢化したい点が 3 つある（§4。入れなくても動く）。
 - **上流 `trk` は原則そのままでよい。** ただし原因①の土台（受け口の上書き）だけは `trk370` として直した（§5）。
   下流パッチと競合しないこと・サブモジュールを上げてもステージングが壊れないことは確認済み。
-- **未了：** Android 実機（OpenRun Pro 2）、CI、PR のマージ。`smoke:buttons` はこの環境に Chrome が無く未実行（§3）。
+- **ブラウザー smoke は全項目通過**（2026-12-17、Drive の「trk-apk UX・smoke 検証手順書」の手順で実走）。
+  上流 PR #148 の CI（`check`）も通過。
+- **未了：** Android 実機（OpenRun Pro 2）と `TrkMediaKeysTest`（JDK が要る）。§3・§7。
 
 ## 1. 原因の確認
 
@@ -77,8 +79,43 @@ APK のブリッジ（`apk/js/native-bridge.js`）は index.html の **先頭**�
 
   パッチ有りのとき `hwkey: play(pause)` は `toggle` として `upstreamDispatch` に渡り、
   `hwkey: volume_up` は無視（`none`）されることも確認。
-- **未実行：** `smoke:buttons`（Chrome が無い）、`TrkMediaKeysTest`（JDK が無い）。
-  どちらも CI（`smoke.yml` と `build-apk`）で走る想定。**Android 実機は未確認。**
+### ブラウザー smoke（Drive の手順書どおりに実走）
+
+Drive の **「trk-apk UX・smoke 検証手順書（レビュー用）」** と `trk-apk/docs/SMOKE-TESTS.md` の手順に従い、
+一時領域の `trk-apk`（`0a4ed8e` + パッチ）で全 smoke を実行した。ブラウザーはリポジトリに入れず、
+`@sparticuz/chromium@141` を展開して使う（同手順書の方針どおり）。
+
+```sh
+git clone --recurse-submodules https://github.com/Trk-Nexus/trk-apk && cd trk-apk
+git am apk-headset-buttons.patch
+npm ci && npm run prepare:mobile && npm run test:bridge
+# ブラウザー（npm 依存としては入らない）
+npm i --no-save @sparticuz/chromium@141
+#   bin/al2023.tar.br を brotli 展開して /tmp/al2023 へ（共有ライブラリ）
+export SMOKE_CHROME=/tmp/chromium
+export SMOKE_CHROME_ARGS='["--no-sandbox","--disable-dev-shm-usage"]'
+export LD_LIBRARY_PATH=/tmp/al2023/lib:/tmp
+npm run smoke:buttons && npm run smoke:upstream && npm run smoke:mobile \
+  && npm run smoke:playback && npm run smoke:stability && npm run smoke:presets
+```
+
+| 実行 | 結果 |
+|---|---|
+| `prepare:mobile` | OK（`staged from trk@4c3c5fb`） |
+| `test:bridge` | `all tests passed` |
+| `smoke:buttons`（新設） | **OK**：OpenRun Pro 2 プロファイル・標準・カスタム、通知の次、bugcheck buttons |
+| `smoke:upstream` | **OK**：起動エラー 0・未解決 0・譜面 10・実音声解析 10・オフライン安全 |
+| `smoke:mobile` | **OK**：起動、ブリッジ注入順、模擬メディア状態・操作、スキン |
+| `smoke:playback` | **OK**：実音声でボタンの停止／再開、裏での継続、位置の戻し |
+| `smoke:stability` | **OK**：速度の維持、安定音声、再生健康ログ |
+| `smoke:presets` | **OK**：`debug trk1`、取り消し、設定の再読込 |
+
+**上流 trk370 を取り込んだ場合も同じ一式を再実行**（submodule の `js/media-player-mode.js` を差し替えて staging）。
+`smoke:buttons` / `smoke:mobile` / `smoke:playback` / `smoke:stability` すべて OK ＝ サブモジュールを上げても
+下流の挙動は変わらない。
+
+- **未実行：** `TrkMediaKeysTest`（JDK が無い。CI の `build-apk` で走る）。
+  **Android 実機は未確認**（ブラウザー smoke は WebView でも AVRCP でもない）。
 
 ## 4. 任意の堅牢化（入れなくても動く）
 
@@ -157,8 +194,8 @@ npm run smoke:upstream && npm run smoke:mobile && npm run smoke:playback && npm 
 
 ## 8. 未了・次の候補
 
-- **Android 実機での確認**（この文書では未実施）。§7 の 4 点。
-- **CI**：`smoke:buttons` の追加ステップが回ること、`build-apk` で `TrkMediaKeysTest` が通ること。
+- **Android 実機での確認**（この文書では未実施）。§7 の 4 点。ブラウザー smoke では原理的に届かない範囲。
+- **`build-apk` の `TrkMediaKeysTest`**：ローカルに JDK が無いため、CI の結果で確認する。
 - **PR**：`apk-headset-buttons.patch` を trk-apk の作業ブランチへ取り込み、レビューと CI を見てからマージする。
 - **上流 trk370**：このブランチの変更をマージしたあと、`trk-apk` の submodule を上げるかは別途判断
   （§5 のとおり急ぐ必要はない。上げるなら staging と smoke 一式をセットで）。
