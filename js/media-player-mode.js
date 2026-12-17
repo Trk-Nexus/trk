@@ -1165,7 +1165,21 @@ function wakeAudioContexts() {
   try { const fx = window.TrkFX; if (fx && typeof fx.wake === "function") fx.wake(false); } catch (_) {}
   try { if (typeof wakeAudio === "function") wakeAudio(); } catch (_) {}
 }
-window.TrkMediaDispatch = action => mediaDispatch(action);
+/* 🎧 trk370：受け口（window.TrkMediaDispatch）は、APK のブリッジなど外側の入口も使う。
+   ここで無条件に置き換えると、外側が先に入れた関数は捨てられ、上流が扱わない操作（次へ／前へ・
+   シーク）は toggle に読み替えられる＝イヤホンの 2 回押し（次）・3 回押し（前）が再生／一時停止に
+   なっていた（trk-apk のイヤホンのボタンの不具合）。先に置かれていた関数は捨てず、
+   上流が扱わない操作だけ渡す。外側が無いとき（ブラウザー単体）は今までどおり。 */
+let priorMediaDispatch = typeof window.TrkMediaDispatch === "function" ? window.TrkMediaDispatch : null;
+function trkMediaDispatch(action, data) {
+  if (DISPATCH_ACTIONS.includes(action)) return mediaDispatch(action);
+  if (priorMediaDispatch) {
+    try { return priorMediaDispatch(action, data); } catch (_) { return "none"; }
+  }
+  return mediaDispatch(action);              /* 外側が無いときの従来の振る舞い（未知の操作は toggle） */
+}
+if (priorMediaDispatch === trkMediaDispatch) priorMediaDispatch = null;   /* 二重に読み込まれたときの保険 */
+window.TrkMediaDispatch = trkMediaDispatch;
 
 function playPause() {
   if (!core.videoReady) return;

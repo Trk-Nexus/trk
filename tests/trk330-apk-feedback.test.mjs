@@ -309,7 +309,9 @@ describe("trk330：イヤホン・ロック画面の再生／一時停止", () =
   });
 
   test("受け口は 1 つで、画面のハンドラ登録に頼らず共有の再生要素を動かす", () => {
-    assert.ok(playerSrc.includes("window.TrkMediaDispatch = action => mediaDispatch(action);"), "窓口は 1 つ");
+    /* trk370：外側（APK のブリッジなど）が先に置いた受け口は捨てない。上流が扱わない操作はそちらへ渡す */
+    assert.ok(playerSrc.includes("window.TrkMediaDispatch = trkMediaDispatch;"), "窓口は 1 つ");
+    assert.equal(playerSrc.split("window.TrkMediaDispatch = ").length - 1, 1, "受け口を置くのは 1 か所だけ");
     const fn = pick(playerSrc, /function mediaDispatch\(action\) \{[\s\S]*?\n\}/, "mediaDispatch");
     assert.ok(fn.includes("window.Trk.audioKeep.cancel()"), "予約した自動の再開を取り消す");
     assert.ok(fn.includes("core.video.play()"));
