@@ -495,6 +495,7 @@ function syncOptionsUI() {
   if (core.$("escNoReturn")) core.$("escNoReturn").checked = !!core.settings.escNoReturn;
   if (core.$("judgeOrdered")) core.$("judgeOrdered").checked = !!core.settings.judgeOrdered;
   if (core.$("favQuickUnfreeze")) core.$("favQuickUnfreeze").checked = !!core.settings.favQuickUnfreeze;   /* ⭐ trk215 */
+  if (core.$("tvFavReplaceOnHold")) core.$("tvFavReplaceOnHold").checked = core.settings.tvFavReplaceOnHold !== false;
   if (core.$("mediaReloadOnExit")) core.$("mediaReloadOnExit").checked = !!core.settings.mediaReloadOnExit;   /* 🚪 trk206 */
   /* 🎛 trk330：プレイヤーの操作（既定オンのものは !== false で見る） */
   if (core.$("playerExitEffects")) core.$("playerExitEffects").checked = core.settings.playerExitEffects === false;
@@ -513,7 +514,7 @@ function syncOptionsUI() {
 function optionsChanged() { core.saveUserPrefs(); syncOptionsUI(); core.emit("options"); }
 [["countdown", "countdown"], ["countdownSE", "countdownSE"], ["resumeCountdown", "resumeCountdown"],
  ["optHidden", "hidden"], ["optSudden", "sudden"], ["optMirror", "modMirror"], ["optRandom", "modRandom"],
- ["swayAllModes", "swayAllModes"], ["escNoReturn", "escNoReturn"], ["judgeOrdered", "judgeOrdered"], ["favQuickUnfreeze", "favQuickUnfreeze"], ["mediaReloadOnExit", "mediaReloadOnExit"], ["playerExitEffects", "playerExitEffects"],   /* 🎛 trk330（画面では逆の意味で見せる：チェック＝従来の簡略画面） */
+ ["swayAllModes", "swayAllModes"], ["escNoReturn", "escNoReturn"], ["judgeOrdered", "judgeOrdered"], ["favQuickUnfreeze", "favQuickUnfreeze"], ["tvFavReplaceOnHold", "tvFavReplaceOnHold"], ["mediaReloadOnExit", "mediaReloadOnExit"], ["playerExitEffects", "playerExitEffects"],   /* 🎛 trk330（画面では逆の意味で見せる：チェック＝従来の簡略画面） */
  ["artWallpaperBg", "artWallpaperBg"], ["useStudyArtwork", "useStudyArtwork"], ["hideArtworkDuringChart", "hideArtworkDuringChart"]].forEach(([id, key]) => {
   const el = core.$(id);
   if (el) el.addEventListener("change", e => { core.settings[key] = e.target.checked; optionsChanged(); });

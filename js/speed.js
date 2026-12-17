@@ -102,7 +102,7 @@ function setRate(r) {
   r = Math.min(maxRate(), Math.max(.5, Math.round(Number(r) * 100) / 100));
   if (!isFinite(r)) return;
   core.settings.rate = r; core.saveUserPrefs();
-  if (core.phase === "title" && !core.video.paused) core.video.playbackRate = r;   // プレビューにもすぐ反映
+  if (core.phase === "title" && !core.video.paused && titleRateIsPreview()) core.video.playbackRate = r;   // プレビューにもすぐ反映（聴いている曲の速さは変えない）
   window.Trk.main.syncOptionsUI(); core.emit("options");
 }
 function stepRate(dir) {
@@ -157,7 +157,19 @@ core.on("phase", renderSpeed);
 /* 設定画面の速度バー：main.js の処理のあとに、上限を2.0x／3.0xに合わせて決め直す */
 core.$("rate").addEventListener("input", e => setRate(e.target.value));
 /* 選曲中のプレビューも、選んだ速度で流す */
-core.video.addEventListener("play", () => { if (core.phase === "title") core.video.playbackRate = core.settings.rate; });
+/* 🎵 trk369：選曲中のプレビューだけに当てる。
+   以前は title の play のたびに当てていた。プレイヤー（📻）はタイトル画面の上で動くので、
+   通知・イヤホン・ロック画面から一時停止→再開すると、プレイヤーの再生速度（mediaRate）が
+   ゲームの速度（settings.rate）へ書き換わり、曲の途中で音が速くなっていた。
+   曲を読み込み直す（loadstart。要素の速度は 1 に戻る）とプレビュー扱いに戻し、
+   プレイヤーで鳴らした曲は、閉じて流し続けても再開しても速度を変えない。 */
+let titleRateOwner = "preview";
+function titleRateIsPreview() { return window._trkMediaPlayerMode !== true && titleRateOwner === "preview"; }
+core.video.addEventListener("loadstart", () => { titleRateOwner = "preview"; });
+core.video.addEventListener("play", () => {
+  if (window._trkMediaPlayerMode === true) { titleRateOwner = "player"; return; }
+  if (core.phase === "title" && titleRateOwner === "preview") core.video.playbackRate = core.settings.rate;
+});
 
 /* ---------- 速度変更キー ---------- */
 let speedBinding = null;   // 0＝遅くする、1＝速くする
