@@ -293,6 +293,9 @@ function add(kind, id, opt) {
   for (const g of GROUPS) { const i = st[g].indexOf(id); if (i >= 0) { if (g === to) { /* 同じフォルダ：順番だけ動かす */ } else st[g].splice(i, 1); } }
   const arr = st[dest];
   const at = (typeof o.index === "number" && o.index >= 0) ? Math.min(o.index, arr.length) : (o.append === false ? 0 : arr.length);
+  /* 📺 棚ボタンの置換登録：指定位置にいたお気に入りを外してから差し込む。
+     ピン留めは「絶対に外れない」規則を優先し、従来どおり隣へ押し出す。 */
+  if (o.replaceIndex === true && at < arr.length && !pinned(kind, arr[at])) arr.splice(at, 1);
   arr.splice(at, 0, id);
   if (arr.length > MAX_ONE) arr.length = MAX_ONE;
   tidy(kind, st);

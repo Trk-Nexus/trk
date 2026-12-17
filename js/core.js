@@ -368,6 +368,7 @@ const settings = {
   /* ❓謎設定：🧊フリーズ（凍結）の解除をワンタップにする（trk215）。既定はオフ＝🔒を3秒長押しで解除する。
      凍結は「守る」ための仕組みなので、一括で管理・解除したい人向けの暫定の抜け道として置く。 */
   favQuickUnfreeze: prefs.favQuickUnfreeze === true,
+  tvFavReplaceOnHold: prefs.tvFavReplaceOnHold !== false,  /* 📺 長押し登録：既定はその枠を置換 */
   /* ⭐ お気に入りのフォルダ（1軍／2軍／🧊フリーズ／📤元お気に入り・📌ピン・凍結）の保存先（trk215）。
      1軍だけはこれまでどおり tvFav／fxFav／songFav。js/favs.js が保存のたびに書き込みます。 */
   favs: (prefs.favs && typeof prefs.favs === "object" && !Array.isArray(prefs.favs)) ? prefs.favs : {},
@@ -1096,6 +1097,7 @@ function resetAllPrefs() {
   settings.hidden = false; settings.sudden = false; settings.modMirror = false; settings.modRandom = false; settings.showMasterDiff = false; settings.escNoReturn = false; settings.judgeOrdered = false; settings.mediaReloadOnExit = false;
   settings.playerExitEffects = true; settings.effectsNow = true; settings.videoMaxHoldSeek = false;   /* 🎛 trk330：プレイヤーの操作も工場出荷状態へ */
   settings.favQuickUnfreeze = false;   /* ⭐ trk215：凍結の解除は3秒長押しへ戻す */
+  settings.tvFavReplaceOnHold = true;  /* 📺 長押し登録は枠を置換 */
   settings.favs = {}; settings.songFav = [];   /* ⭐ trk215：お気に入りのフォルダ（2軍〜ピン・凍結）も工場出荷状態へ */
   settings.mascot = "skin"; settings.vrmFrame = "full";
   settings.mmdScale = 1; settings.mmdTurn = 0; settings.mmdMotionBpm = 0; settings.mmdMotionKind = "faceSing";

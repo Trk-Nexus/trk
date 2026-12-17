@@ -1572,7 +1572,7 @@ addEventListener("DOMContentLoaded", () => {
     if (F) {
       /* ⭐ いま選んでいるフォルダ（1軍／2軍／🧊）へ入れる。上限なし。🧊は凍結中なら断る */
       const g = ["main", "sub", "frozen"].includes(F.activeOf("tv")) ? F.activeOf("tv") : "main";
-      const r = F.add("tv", id, { group:g, index:i });
+      const r = F.add("tv", id, { group:g, index:i, replaceIndex:core.settings.tvFavReplaceOnHold !== false });
       if (!r.ok) { lcdFlash(F.msg(r.why)); return; }
       core.emit("language");
       lcdFlash(tr("tvSaved", { n:i+1, name: tvPresetName(tvPresetById(id)) }));
@@ -1580,7 +1580,9 @@ addEventListener("DOMContentLoaded", () => {
       return;
     }
     const arr = (core.settings.tvFav || []).filter(x => x !== id);
-    arr.splice(Math.min(i, arr.length), 0, id);
+    const at = Math.min(i, arr.length);
+    if (core.settings.tvFavReplaceOnHold !== false && at < arr.length) arr.splice(at, 1);
+    arr.splice(at, 0, id);
     core.settings.tvFav = arr;
     core.saveUserPrefs();
     if (typeof emit === "function") core.emit("language");
