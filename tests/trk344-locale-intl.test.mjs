@@ -95,7 +95,7 @@ describe("trk344 OS のことば任せ・'ja' 固定を、いまのことばへ"
     for (const [name, src] of [["library.js", library], ["custom.js", custom], ["pack-catalog.js", catalog]])
       assert.doesNotMatch(src, /localeCompare\([^)]*,\s*undefined/, `${name} に OS 任せが残っていない`);
     assert.match(library, /const byName = \(x, y\) => core\.cmpText\(x, y\)/);
-    assert.match(library, /name:\(a, b\) => core\.cmpText\(songDisplayTitle\(a\.it\), songDisplayTitle\(b\.it\)\)/);
+    assert.match(library, /if \(sort === "name"\) return core\.cmpText\(songDisplayTitle\(a\.it\), songDisplayTitle\(b\.it\)\) \* direction;/);
   });
 
   test("'ja' 固定の並べ替えを残さない（ことばを変えたら並びも変わる）", () => {

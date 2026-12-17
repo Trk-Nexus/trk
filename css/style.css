@@ -376,6 +376,9 @@ select{padding:8px 10px;border-radius:10px;background:var(--ui-field);color:var(
 .libTools{display:grid;grid-template-columns:1fr auto auto;gap:8px;margin-top:10px}
 .libTools input,.libTools select{padding:9px 12px;border-radius:10px;background:var(--ui-field);color:var(--ui-text);border:1px solid var(--ui-border);font-size:1rem}
 .libTools button{padding:8px 14px;font-size:1rem}
+.libSortControls{display:flex;gap:6px;min-width:0}
+.libSortControls select{flex:1;min-width:0}
+#libSortOrderBtn{min-width:42px;padding:8px 10px;font-weight:700}
 /* 📐 trk245：高さはこの場で決めない。js/core.js の fitStage() が「ステージの設計高さ − ほかの欄」から
    --trk-lib-h を置いていく（拡大率で縮めたぶんはリストに返る）。無いとき（初回描画・js 無し）は 640px */
 #libList{display:flex;flex-direction:column;gap:calc(5px * var(--trk-dens-gap,1));margin-top:calc(10px * var(--trk-dens-pad,1));height:var(--trk-lib-h,640px);overflow:auto;padding-right:4px}

@@ -36,15 +36,16 @@ describe("trk357 安定版はこの main", () => {
     assert.ok(!/鏡で写したもの/.test(line), "古い「鏡で写した」は残っていない");
   });
 
-  test("冒頭の但し書きが、決定を先に言う", () => {
-    assert.match(handoff, /2026-12-01 の決定：`main` が安定版です（§0\.2）/);
+  test("冒頭の要約は main を公開元とし、現在の版を示す", () => {
+    assert.match(handoff, /このリポジトリの `main`（Pages）で、安定版の決定は §0\.2 を参照/);
+    assert.match(handoff, /最終更新：2026-12-17（trk368）/);
   });
 
   test("版の印（trk-build と cache）がそろっている", () => {
     const build = (html.match(/<meta name="trk-build" content="(trk\d+)">/) || [])[1];
     const cache = (sw.match(/const CACHE = "trk-v[\d.]+-(trk\d+)"/) || [])[1];
     assert.equal(build, cache, "index.html と sw.js が同じ版を名乗る");
-    assert.match(handoff, new RegExp(`\\*\\*${build}\\*\\*`), "HANDOFF も同じ版");
+    assert.ok(handoff.includes(`trk-build=${build}`), "HANDOFF も同じ版");
   });
 
   test("配る前の線が書いてある（fail 0・22 本・実機は「確認済み」と書かない）", () => {
