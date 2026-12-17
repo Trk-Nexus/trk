@@ -39,7 +39,7 @@
 <meta name="theme-color" content="#07080d">
 <!-- 🏷 trk255：いまの版。設定の「🔄 アプリの更新」だけに出す（帯には出さない）。
      sw.js の CACHE と同じ番号にそろえる（tools と tests が見張ります）。 -->
-<meta name="trk-build" content="trk366">
+<meta name="trk-build" content="trk368">
 <!-- 🍎 iOS のホーム画面アプリ（standalone）として開くための指定。
      iOS 26 以降は manifest が無くても standalone で開きますが、古い iOS のために残します。 -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -244,12 +244,17 @@
             <input id="libDirInput" type="file" webkitdirectory multiple hidden>
             <div class="libTools">
               <input id="libSearch" type="search" autocomplete="off" data-i18n-aria="libSearch">
-              <select id="libSort" data-i18n-aria="libSortLabel">
-                <option value="name" data-i18n="sortName"></option>
-                <option value="plays" data-i18n="sortPlays"></option>
-                <option value="recent" data-i18n="sortRecent"></option>
-                <option value="best" data-i18n="sortBest"></option>
-              </select>
+              <div class="libSortControls">
+                <select id="libSort" data-i18n-aria="libSortLabel">
+                  <option value="name" data-i18n="sortName"></option>
+                  <option value="plays" data-i18n="sortPlays"></option>
+                  <option value="recent" data-i18n="sortRecent"></option>
+                  <option value="best" data-i18n="sortBest"></option>
+                  <option value="added" data-i18n="sortAdded"></option>
+                  <option value="duration" data-i18n="sortDuration"></option>
+                </select>
+                <button id="libSortOrderBtn" type="button" data-i18n-aria="sortOrderLabel">↑</button>
+              </div>
               <!-- 📈 進捗フィルター（trk174）：未聴/継続/完了で曲リストを絞る（表示層だけ） -->
               <select id="libProgress" data-i18n-aria="libProgressLabel">
                 <option value="all" data-i18n="progAll"></option>
@@ -639,26 +644,6 @@
             <div><label><span data-i18n="displayModeLabel"></span> <select id="displayMode"><option value="simple" data-i18n="displaySimple"></option><option value="full" data-i18n="displayFull"></option></select></label></div>
             <p class="hint" data-i18n="displayModeHint"></p>
             <label class="check"><input id="devView" type="checkbox"><span data-i18n="devViewLabel"></span></label>
-            <!-- 🔤 trk246：書体の組み合わせ（見出し用の字を、相手の目録の14組から選ぶ。スキンの font はそのまま） -->
-            <label class="field">
-              <span data-i18n="typoLabel"></span>
-              <select id="typoPairing">
-                <option value="" data-i18n="typoOff"></option>
-                <!-- 14組の選択肢は js/typography.js の目録から足します（名前は今あるものだけ・外部取得なし） -->
-              </select>
-            </label>
-            <div class="hint" data-i18n="typoHint"></div>
-            <div id="typoState" class="hint status" role="status" aria-live="polite"></div>
-            <!-- 🔤 trk255：選んだ組の説明（上行）の下に、その組が合う曲を1行だけ（目録の trkUse） -->
-            <div id="typoUse" class="hint" hidden></div>
-            <!-- 🔤 trk326（R-TYP-1）：倉庫で調整した組み合わせ単体 JSON（trk-typography-pairing v1）を読む -->
-            <div class="miniActions"><button id="typoImportBtn" type="button" data-i18n="typoImportBtn"></button></div>
-            <input id="typoImportFile" type="file" accept="application/json,.json" hidden>
-            <div class="hint" data-i18n="typoImportHint"></div>
-            <div id="typoImportState" class="hint status" role="status" aria-live="polite"></div>
-            <!-- 🔤 trk315：題字の書体（利用者が導入する書体ファイル。同梱・自動取得はしない）。中身は js/title-font.js が作る -->
-            <h3 data-i18n="tfHeading"></h3>
-            <div id="titleFontPanel" class="titleFontPanel"></div>
             <h3 data-i18n="skin"></h3>
             <!-- 🎨 trk297：領域ごとの 3 行（js/remodern-ui.js）。初期はどれも現状維持 -->
             <div id="remodernRegions" class="remodernRegions">
@@ -1144,26 +1129,6 @@
             </div>
             <div id="swayReducedNote" class="hint" data-i18n="swayReduced" hidden></div>
 
-            <!-- 🚚🪐🎪 各モードの専用設定（TRUCK・ORBIT・STAGE） -->
-            <details id="modeViewPanel" class="subPanel">
-              <summary data-i18n="secModes"></summary>
-              <h3 data-i18n="secTruck"></h3>
-              <div class="hint" data-i18n="truckHint"></div>
-              <div class="inline">
-                <span data-i18n="laneTint" id="laneTintLabel"></span>
-                <input id="laneTint" type="range" min="0" max="0.5" step="0.01" aria-labelledby="laneTintLabel">
-                <span id="laneTintVal" class="mono"></span>
-              </div>
-              <label class="check"><input id="truckBounce" type="checkbox"><span data-i18n="truckBounce"></span></label>
-              <label class="check"><input id="swayTruck" type="checkbox"><span data-i18n="swayTruck"></span></label>
-
-              <!-- modes.js（🪐 ORBIT）の挿入位置 -->
-              <div id="orbitSettingsAnchor"></div>
-
-              <!-- stage.js（🎪 STAGE）・stagefx.js（🎭 演出）の挿入位置 -->
-              <div id="stageSettingsAnchor"></div>
-            </details>
-
             <!-- tv-dock.js が扱う：🎨 カスタムTVスキンのエディタ -->
             <details id="tvMaker" class="subPanel">
               <summary data-i18n="tvmTitle"></summary>
@@ -1289,6 +1254,51 @@
               <div class="hint" data-i18n="noteHint"></div>
             </details>
           </details>
+          <details class="panel" open>
+            <summary data-i18n="secFontsLogos"></summary>
+            <!-- 🔤 trk246：書体の組み合わせ（見出し用の字を、相手の目録の14組から選ぶ。スキンの font はそのまま） -->
+            <label class="field">
+              <span data-i18n="typoLabel"></span>
+              <select id="typoPairing">
+                <option value="" data-i18n="typoOff"></option>
+                <!-- 14組の選択肢は js/typography.js の目録から足します（名前は今あるものだけ・外部取得なし） -->
+              </select>
+            </label>
+            <div class="hint" data-i18n="typoHint"></div>
+            <div id="typoState" class="hint status" role="status" aria-live="polite"></div>
+            <!-- 🔤 trk255：選んだ組の説明（上行）の下に、その組が合う曲を1行だけ（目録の trkUse） -->
+            <div id="typoUse" class="hint" hidden></div>
+            <!-- 🔤 trk326（R-TYP-1）：倉庫で調整した組み合わせ単体 JSON（trk-typography-pairing v1）を読む -->
+            <div class="miniActions"><button id="typoImportBtn" type="button" data-i18n="typoImportBtn"></button></div>
+            <input id="typoImportFile" type="file" accept="application/json,.json" hidden>
+            <div class="hint" data-i18n="typoImportHint"></div>
+            <div id="typoImportState" class="hint status" role="status" aria-live="polite"></div>
+            <!-- 🔤 題字の書体は使うときに開く（候補・導入手順が長いため、設定パネルを短く保つ） -->
+            <details id="titleFontSettingsPanel" class="subPanel">
+              <summary data-i18n="tfHeading"></summary>
+              <div id="titleFontPanel" class="titleFontPanel"></div>
+            </details>
+          </details>
+          <!-- 🚚🪐🎪 各モードの専用設定（TRUCK・ORBIT・STAGE） -->
+          <details id="modeViewPanel" class="panel" open>
+            <summary data-i18n="secModes"></summary>
+            <h3 data-i18n="secTruck"></h3>
+            <div class="hint" data-i18n="truckHint"></div>
+            <div class="inline">
+              <span data-i18n="laneTint" id="laneTintLabel"></span>
+              <input id="laneTint" type="range" min="0" max="0.5" step="0.01" aria-labelledby="laneTintLabel">
+              <span id="laneTintVal" class="mono"></span>
+            </div>
+            <label class="check"><input id="truckBounce" type="checkbox"><span data-i18n="truckBounce"></span></label>
+            <label class="check"><input id="swayTruck" type="checkbox"><span data-i18n="swayTruck"></span></label>
+
+            <!-- modes.js（🪐 ORBIT）の挿入位置 -->
+            <div id="orbitSettingsAnchor"></div>
+
+            <!-- stage.js（🎪 STAGE）・stagefx.js（🎭 演出）の挿入位置 -->
+            <div id="stageSettingsAnchor"></div>
+          </details>
+
         </div>
 
         <!-- 右：プレイオプション・操作・パック・VRM・サウンド・エフェクト -->

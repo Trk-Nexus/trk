@@ -3924,6 +3924,50 @@ function libEnsureGroupTags(items) {
     loadSongTags(it).then(done, done);
   }
 }
+/* 📚 ライブラリの並び替え。
+   既定方向は従来どおり（名前・長さは昇順、回数・最近・スコア・追加日は降順）。
+   libSortOrder だけを反転させ、未設定の追加日・長さは常に末尾に置く。 */
+function libSortComparator(sort, order = 1) {
+  const reverse = order === -1 ? -1 : 1;
+  const descending = sort === "plays" || sort === "recent" || sort === "best" || sort === "added";
+  const direction = (descending ? -1 : 1) * reverse;
+  const value = (entry, key) => (entry.info ? Number(entry.info[key]) || 0 : 0);
+  const knownNumber = raw => {
+    const n = Number(raw);
+    return Number.isFinite(n) && n > 0 ? n : null;
+  };
+  return (a, b) => {
+    let left, right, cmp;
+    if (sort === "name") return core.cmpText(songDisplayTitle(a.it), songDisplayTitle(b.it)) * direction;
+    if (sort === "plays" || sort === "recent" || sort === "best") {
+      const field = sort === "plays" ? "plays" : sort === "recent" ? "last" : "best";
+      cmp = value(a, field) - value(b, field);
+    } else if (sort === "added") {
+      left = knownNumber(a.it && a.it.addedAt);
+      right = knownNumber(b.it && b.it.addedAt);
+      if (left === null || right === null) return left === right ? 0 : left === null ? 1 : -1;
+      cmp = left - right;
+    } else if (sort === "duration") {
+      left = knownNumber(a.it && a.it.duration);
+      right = knownNumber(b.it && b.it.duration);
+      if (left === null || right === null) return left === right ? 0 : left === null ? 1 : -1;
+      cmp = left - right;
+    } else return 0;
+    return cmp * direction;
+  };
+}
+function syncLibSortOrderButton() {
+  const button = core.$("libSortOrderBtn");
+  if (!button) return;
+  const sort = core.settings.libSort || "name";
+  const descending = sort === "plays" || sort === "recent" || sort === "best" || sort === "added";
+  const ascending = (descending ? core.settings.libSortOrder === -1 : core.settings.libSortOrder !== -1);
+  const orderKey = ascending ? "sortOrderAsc" : "sortOrderDesc";
+  const label = tr(orderKey);
+  button.textContent = ascending ? "↑" : "↓";
+  button.title = label;
+  button.setAttribute("aria-label", `${tr("sortOrderLabel")}: ${label}`);
+}
 function renderLib() {
   const artworkGeneration = beginLibArtworkRender();
   let eagerArtworkCount = 0;
@@ -3959,13 +4003,7 @@ function renderLib() {
   /* 📈 進捗フィルター（trk174）：未聴/継続/完了で絞る（検索・タブ・グループ棚のすべてと組み合わせられる。表示層だけ） */
   const progMode = core.settings.libProgress || "all";
   if (progMode !== "all") { const pos = libPositions(); items = items.filter(x => libProgressOf(x, pos) === progMode); }
-  const v = (x, k) => (x.info ? x.info[k] : 0);
-  const cmp = {
-    name:(a, b) => core.cmpText(songDisplayTitle(a.it), songDisplayTitle(b.it)),   /* 🌏 trk344：いまのことばで */
-    plays:(a, b) => v(b, "plays") - v(a, "plays"),
-    recent:(a, b) => v(b, "last") - v(a, "last"),
-    best:(a, b) => v(b, "best") - v(a, "best")
-  }[core.settings.libSort] || (() => 0);
+  const cmp = libSortComparator(core.settings.libSort, core.settings.libSortOrder);
   items.sort(cmp);
   /* 💿🎤 グループ棚（trk171）：アルバム別／アーティスト別に並べ直し、見出し行の材料（曲数・アーティスト名）を集める */
   const grouped = tabId === "albums" || tabId === "artists";
@@ -6068,7 +6106,11 @@ core.$("libReconnectBtn").addEventListener("click", async () => {
 /* ---------- 検索・並べ替え・ランダム ---------- */
 let libSearchTimer = 0;
 core.$("libSearch").addEventListener("input", () => { clearTimeout(libSearchTimer); libSearchTimer = setTimeout(renderLib, 150); });
-core.$("libSort").addEventListener("change", e => { core.settings.libSort = e.target.value; core.saveUserPrefs(); renderLib(); });
+core.$("libSort").addEventListener("change", e => { core.settings.libSort = e.target.value; core.saveUserPrefs(); syncLibSortOrderButton(); renderLib(); });
+core.$("libSortOrderBtn").addEventListener("click", () => {
+  core.settings.libSortOrder = core.settings.libSortOrder === -1 ? 1 : -1;
+  core.saveUserPrefs(); syncLibSortOrderButton(); renderLib();
+});
 core.$("libProgress").addEventListener("change", e => { core.settings.libProgress = e.target.value; core.saveUserPrefs(); renderLib(); });   /* 📈 進捗フィルター（trk174） */
 core.$("libRandomBtn").addEventListener("click", () => {
   /* 🎲 おまかせ：いまの一覧 ＋ 📌ピンの曲（ほかのタブにいても、必ず候補に入る）
@@ -6093,7 +6135,7 @@ on("options", () => {
   const song = core.currentSong;
   if (song) applySongBackground(song).then(ok => { if (ok && core.currentSong === song) core.emit("songArtwork", song); }).catch(() => {});
 });
-on("language", () => { core.$("libSearch").placeholder = tr("libSearch"); showReconnect(); syncShareUI();   /* syncShareUI が trk194 の文言も更新 */ syncTrkUI(); syncGhostUI(); renderLib(); renderBanner(); syncVideoButton(); syncMediaKeepCurrentButton(); void renderMediaKeep();
+on("language", () => { core.$("libSearch").placeholder = tr("libSearch"); syncLibSortOrderButton(); showReconnect(); syncShareUI();   /* syncShareUI が trk194 の文言も更新 */ syncTrkUI(); syncGhostUI(); renderLib(); renderBanner(); syncVideoButton(); syncMediaKeepCurrentButton(); void renderMediaKeep();
   const hint = core.$("mediaStartFromZeroHint"); if (hint) hint.textContent = tr("mediaStartFromZeroHint");
   if (!bannerStartPanel.hidden) { startBarLabels(); startBarSyncText(); }   /* 開いているバーの文言も今の言語へ（trk193） */
 });
@@ -6103,6 +6145,7 @@ function syncVideoButton() { const label = core.$("libVideoLabel"); if (label) l
 /* ---------- 起動時（main.js から呼びます） ---------- */
 async function initLibrary() {
   core.$("libSort").value = core.settings.libSort;
+  syncLibSortOrderButton();
   core.$("libProgress").value = core.settings.libProgress || "all";   /* 📈 進捗フィルター（trk174） */
   core.$("previewEnabled").checked = core.settings.previewEnabled;
   syncStartZeroInputs();   /* ⏮ 常に最初から再生（trk193）の3か所を今の値にそろえる */
